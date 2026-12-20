@@ -32,14 +32,14 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-jakarta)",
+          '"Plus Jakarta Sans"',
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
           "sans-serif",
         ],
         mono: [
-          "var(--font-jetbrains)",
+          '"JetBrains Mono"',
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
