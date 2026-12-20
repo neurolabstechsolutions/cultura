@@ -1,0 +1,20 @@
+name = "cultura-inventario-api"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[vars]
+APP_NAME = "SICP Secretaría de Cultura"
+ENVIRONMENT = "production"
+CORS_ORIGIN = "https://cultura-inventario-web.pages.dev,http://localhost:3000"
+
+# Los siguientes secretos deben configurarse exclusivamente con:
+#   npx wrangler secret put DATABASE_URL
+#   npx wrangler secret put AUTH_SECRET
+#   npx wrangler secret put MASTER_ADMIN_KEY

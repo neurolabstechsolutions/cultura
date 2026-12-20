@@ -490,7 +490,7 @@ export default function NuevoBienPage() {
               </Button>
               <Button
                 variant="outline"
-                onClick={() => router.push(`/dashboard/bienes/${successData.id}`)}
+                onClick={() => router.push(`/dashboard/bienes/detalle?id=${successData.id}`)}
               >
                 Ver Hoja de Vida
               </Button>

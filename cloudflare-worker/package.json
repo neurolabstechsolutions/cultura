@@ -1,0 +1,20 @@
+{
+  "name": "cultura-inventario-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST en Cloudflare Workers conectada a Neon PostgreSQL para Secretaría de Cultura - Neurolabs",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.176.0"
+  }
+}

@@ -260,7 +260,7 @@ export default function BienesListPage() {
                           <QrCode className="w-4 h-4" />
                         </button>
                         <Link
-                          href={`/dashboard/bienes/${b.id}`}
+                          href={`/dashboard/bienes/detalle?id=${b.id}`}
                           title="Ver Ficha Técnica y Expediente"
                           className="p-1 rounded text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                         >

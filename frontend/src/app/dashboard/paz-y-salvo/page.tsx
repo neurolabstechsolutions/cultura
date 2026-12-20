@@ -330,7 +330,7 @@ export default function PazYSalvoPage() {
                       {consulta.bienesPendientes.map((bien) => (
                         <tr key={bien.id} className="hover:bg-slate-50/80 transition-colors">
                           <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                            <Link href={`/dashboard/bienes/${bien.id}`} className="hover:underline">
+                            <Link href={`/dashboard/bienes/detalle?id=${bien.id}`} className="hover:underline">
                               {bien.placaInventario}
                             </Link>
                           </td>

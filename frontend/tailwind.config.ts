@@ -32,13 +32,18 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          "var(--font-jakarta)",
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
-          "Roboto",
-          "Helvetica",
-          "Arial",
           "sans-serif",
+        ],
+        mono: [
+          "var(--font-jetbrains)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace",
         ],
       },
     },

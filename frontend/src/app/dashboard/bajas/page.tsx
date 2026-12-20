@@ -95,7 +95,7 @@ export default function BajasPage() {
 
     setIsSubmittingAprobar(true);
     try {
-      await api.post(`/bajas/aprobar/${aprobarBien.id}`, {
+      await api.post(`/bajas/${aprobarBien.id}/aprobar`, {
         numeroActaComite,
         disposicionFinal,
         miembrosComite: miembrosComite.split(',').map((m) => m.trim()),

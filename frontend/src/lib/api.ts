@@ -1,10 +1,29 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+export function getApiBaseUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return 'https://cultura-inventario-api.neurolabs-tech-solutions.workers.dev/api/v1';
+  }
+  return 'http://localhost:4000/api/v1';
+}
+
+export function resolveApiAssetUrl(pathOrUrl: string): string {
+  if (pathOrUrl.startsWith('http')) return pathOrUrl;
+  const base = getApiBaseUrl();
+  const origin = base.replace(/\/api\/v1\/?$/, '');
+  return `${origin}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
+}
 
 export class ApiError extends Error {
   statusCode: number;
-  data: any;
+  data: unknown;
 
-  constructor(message: string, statusCode: number, data?: any) {
+  constructor(message: string, statusCode: number, data?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.statusCode = statusCode;
@@ -32,7 +51,10 @@ export async function fetchApi<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+  const base = getApiBaseUrl();
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : `${base}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
   const response = await fetch(url, {
     ...options,
@@ -40,32 +62,33 @@ export async function fetchApi<T>(
   });
 
   if (!response.ok) {
-    let errorData: any = {};
+    let errorData: Record<string, unknown> = {};
     try {
-      errorData = await response.json();
+      errorData = (await response.json()) as Record<string, unknown>;
     } catch {
       // Ignorar si no es JSON
     }
 
+    const nestedErr = errorData.error as { message?: string } | string | undefined;
+    const rawMsg = errorData.message;
     const message =
-      errorData?.error?.message ||
-      (Array.isArray(errorData?.message) ? errorData.message.join(', ') : errorData?.message) ||
-      errorData?.error ||
+      (typeof nestedErr === 'object' && nestedErr?.message) ||
+      (Array.isArray(rawMsg) ? rawMsg.join(', ') : typeof rawMsg === 'string' ? rawMsg : '') ||
+      (typeof nestedErr === 'string' ? nestedErr : '') ||
       `Error HTTP ${response.status}: ${response.statusText}`;
 
     throw new ApiError(message, response.status, errorData);
   }
 
-  // Si la respuesta es No Content (204) o vacía
   if (response.status === 204) {
     return {} as T;
   }
 
-  return response.json();
+  return (await response.json()) as T;
 }
 
 export const api = {
-  get: <T>(endpoint: string, params?: Record<string, any>) => {
+  get: <T>(endpoint: string, params?: Record<string, unknown>) => {
     let url = endpoint;
     if (params) {
       const searchParams = new URLSearchParams();
@@ -82,14 +105,14 @@ export const api = {
     return fetchApi<T>(url, { method: 'GET' });
   },
 
-  post: <T>(endpoint: string, body?: any) => {
+  post: <T>(endpoint: string, body?: unknown) => {
     return fetchApi<T>(endpoint, {
       method: 'POST',
       body: body instanceof FormData ? body : JSON.stringify(body),
     });
   },
 
-  patch: <T>(endpoint: string, body?: any) => {
+  patch: <T>(endpoint: string, body?: unknown) => {
     return fetchApi<T>(endpoint, {
       method: 'PATCH',
       body: body instanceof FormData ? body : JSON.stringify(body),
@@ -109,7 +132,10 @@ export const api = {
 
   download: async (endpoint: string, defaultFilename: string) => {
     const token = getToken();
-    const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+    const base = getApiBaseUrl();
+    const url = endpoint.startsWith('http')
+      ? endpoint
+      : `${base}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
     const headers: Record<string, string> = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;

@@ -392,7 +392,7 @@ export default function ReportesPage() {
                   {inventarioData.data?.map((row: any) => (
                     <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                        <Link href={`/dashboard/bienes/${row.id}`} className="hover:underline">
+                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="hover:underline">
                           {row.placaInventario}
                         </Link>
                       </td>
@@ -480,7 +480,7 @@ export default function ReportesPage() {
                   {depreciacionData.data?.map((row: any) => (
                     <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                        <Link href={`/dashboard/bienes/${row.id}`} className="hover:underline">
+                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="hover:underline">
                           {row.placaInventario}
                         </Link>
                       </td>
@@ -568,7 +568,7 @@ export default function ReportesPage() {
                   {patrimonioData.data?.map((row: any) => (
                     <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                        <Link href={`/dashboard/bienes/${row.id}`} className="hover:underline">
+                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="hover:underline">
                           {row.placaInventario}
                         </Link>
                       </td>

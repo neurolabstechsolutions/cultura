@@ -348,7 +348,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <Link
-                        href={`/dashboard/bienes/${bien.id}`}
+                        href={`/dashboard/bienes/detalle?id=${bien.id}`}
                         className="font-semibold text-slate-700 hover:text-slate-900 hover:underline"
                       >
                         Ver Ficha &rarr;

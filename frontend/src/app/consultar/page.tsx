@@ -1,24 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
-import { api } from '@/lib/api';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { api, resolveApiAssetUrl } from '@/lib/api';
+import { Card, CardHeader, CardContent } from '@/components/ui/Card';
 import { Badge, EstadoBadge } from '@/components/ui/Badge';
-import { formatMoney, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import {
   Landmark,
   ShieldCheck,
   CheckCircle2,
   AlertTriangle,
-  Building,
-  Tag,
   Camera,
-  Calendar,
-  Layers,
   MapPin,
   Loader2,
-  ExternalLink,
+  Search,
+  ArrowLeft,
 } from 'lucide-react';
 
 interface PublicBienResponse {
@@ -58,96 +56,128 @@ interface PublicBienResponse {
   };
 }
 
-export default function ConsultarBienPublicoPage() {
-  const params = useParams();
-  const placa = params?.placa as string;
+function ConsultarBienContent() {
+  const searchParams = useSearchParams();
+  const initialPlaca = searchParams.get('placa') || searchParams.get('id') || '';
 
+  const [queryInput, setQueryInput] = useState(initialPlaca);
   const [data, setData] = useState<PublicBienResponse | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(Boolean(initialPlaca));
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (placa) {
-      cargarInformacionPublica(placa);
-    }
-  }, [placa]);
-
   const cargarInformacionPublica = async (placaOrId: string) => {
+    const clean = placaOrId.trim();
+    if (!clean) return;
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await api.get<PublicBienResponse>(`/bienes/publico/${placaOrId}`);
+      const res = await api.get<PublicBienResponse>(`/bienes/publico/${encodeURIComponent(clean)}`);
       setData(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '';
+      setData(null);
       setErrorMsg(
-        err.message ||
-          `El activo con identificación '${placaOrId}' no fue encontrado en los registros públicos de la Secretaría.`,
+        msg ||
+          `El activo con placa '${clean}' no fue encontrado en los registros públicos de la Secretaría.`,
       );
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (initialPlaca) {
+      setQueryInput(initialPlaca);
+      cargarInformacionPublica(initialPlaca);
+    }
+  }, [initialPlaca]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    cargarInformacionPublica(queryInput);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-slate-100 flex flex-col justify-between p-4 sm:p-6 lg:p-8 font-sans">
       <div className="max-w-2xl mx-auto w-full space-y-6">
-        {/* Cabecera Oficial Institucional */}
-        <div className="bg-white rounded-lg border border-slate-300 p-6 shadow-sm text-center">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Ir al acceso institucional</span>
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-xs text-center">
           <div className="flex justify-center mb-3">
-            <div className="h-12 w-12 rounded-full bg-slate-900 flex items-center justify-center text-amber-500 shadow-inner">
+            <div className="h-12 w-12 rounded-full bg-slate-900 flex items-center justify-center text-amber-400">
               <Landmark className="h-6 w-6" />
             </div>
           </div>
           <span className="text-xs font-bold uppercase tracking-widest text-slate-500 block">
-            República de Colombia • Gestión Pública
+            República de Colombia &bull; Gestión Pública
           </span>
           <h1 className="text-xl font-extrabold text-slate-900 mt-1">
             Secretaría de Cultura
           </h1>
           <p className="text-xs text-slate-600 mt-1">
-            Sistema Oficial de Gestión de Inventario y Control de Patrimonio Cultural
+            Consulta pública de autenticidad y custodia de bienes institucionales
           </p>
 
+          <form onSubmit={handleSearch} className="mt-5 flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+            <input
+              type="text"
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              placeholder="Ingrese placa (ej. SEC-CULT-2026-00001)"
+              className="flex-1 px-3 py-2 text-xs font-mono border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+            <button
+              type="submit"
+              disabled={loading || !queryInput.trim()}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-50"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Consultar</span>
+            </button>
+          </form>
+
           <div className="mt-4 pt-4 border-t border-slate-200 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Portal Público de Verificación de Activos
+              Portal Público de Verificación
             </span>
           </div>
         </div>
 
-        {/* Loading */}
         {loading && (
-          <div className="bg-white rounded-lg border border-slate-300 p-12 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-slate-700 mx-auto mb-3" />
+          <div className="bg-white rounded-lg border border-slate-200 p-10 text-center">
+            <Loader2 className="h-7 w-7 animate-spin text-slate-700 mx-auto mb-3" />
             <p className="text-sm font-semibold text-slate-800">
-              Verificando autenticidad del activo...
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Consultando base de datos inmutable de la Secretaría de Cultura.
+              Verificando registro del activo...
             </p>
           </div>
         )}
 
-        {/* Error / Not Found */}
-        {errorMsg && (
-          <div className="bg-white rounded-lg border border-red-300 p-6 shadow-sm text-center space-y-3">
-            <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center text-red-600 mx-auto">
-              <AlertTriangle className="h-6 w-6" />
+        {errorMsg && !loading && (
+          <div className="bg-white rounded-lg border border-rose-200 p-6 shadow-xs text-center space-y-2">
+            <div className="h-11 w-11 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 mx-auto">
+              <AlertTriangle className="h-5 w-5" />
             </div>
-            <h2 className="text-base font-bold text-red-900">
-              Activo No Encontrado o Inválido
+            <h2 className="text-base font-bold text-rose-900">
+              Activo No Encontrado
             </h2>
-            <p className="text-xs text-red-700 max-w-md mx-auto">
+            <p className="text-xs text-rose-700 max-w-md mx-auto">
               {errorMsg}
             </p>
           </div>
         )}
 
-        {/* Ficha Pública del Activo */}
         {data && !loading && (
-          <div className="space-y-6">
-            <Card className="border-slate-300 shadow-sm overflow-hidden">
+          <div className="space-y-4">
+            <Card className="border-slate-200 shadow-xs overflow-hidden">
               <CardHeader className="bg-slate-900 text-white p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -158,17 +188,14 @@ export default function ConsultarBienPublicoPage() {
                       {data.bien.placaInventario}
                     </span>
                   </div>
-                  <div>
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-400 font-semibold">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      ACTIVO VERIFICADO
-                    </span>
-                  </div>
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-400 font-semibold self-start sm:self-auto">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    ACTIVO VERIFICADO
+                  </span>
                 </div>
               </CardHeader>
 
               <CardContent className="p-6 space-y-5">
-                {/* Nombre y Clasificación */}
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">
                     {data.bien.nombre}
@@ -183,7 +210,6 @@ export default function ConsultarBienPublicoPage() {
                   </div>
                 </div>
 
-                {/* Especificaciones Técnicas */}
                 <div className="grid grid-cols-2 gap-4 border-t border-b border-slate-200 py-4 text-xs">
                   <div>
                     <span className="text-slate-500 block">Marca:</span>
@@ -211,7 +237,6 @@ export default function ConsultarBienPublicoPage() {
                   </div>
                 </div>
 
-                {/* Ubicación Territorial */}
                 <div className="bg-slate-50 border border-slate-200 rounded p-4 text-xs">
                   <div className="flex items-start gap-2.5">
                     <MapPin className="h-4 w-4 text-slate-600 shrink-0 mt-0.5" />
@@ -231,7 +256,6 @@ export default function ConsultarBienPublicoPage() {
                   </div>
                 </div>
 
-                {/* Si es Patrimonio Cultural: Ficha Técnica */}
                 {data.bien.categoria.tipoBien === 'CULTURAL' && data.bien.fichaCultural && (
                   <div className="bg-amber-50/50 border border-amber-200 rounded p-4 text-xs space-y-2">
                     <h3 className="font-bold text-amber-950 flex items-center gap-1.5">
@@ -259,29 +283,32 @@ export default function ConsultarBienPublicoPage() {
                   </div>
                 )}
 
-                {/* Registro Fotográfico si existe */}
                 {data.bien.archivos && data.bien.archivos.length > 0 && (
                   <div>
-                    <span className="text-xs font-semibold text-slate-700 block mb-2 flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
                       <Camera className="h-3.5 w-3.5 text-slate-500" />
                       Registro Fotográfico del Activo
                     </span>
                     <div className="grid grid-cols-3 gap-2">
-                      {data.bien.archivos.map((foto) => (
-                        <a
-                          key={foto.id}
-                          href={foto.urlStorage}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="group relative block aspect-square rounded border border-slate-200 overflow-hidden bg-slate-100"
-                        >
-                          <img
-                            src={foto.urlStorage}
-                            alt={foto.nombreOriginal}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        </a>
-                      ))}
+                      {data.bien.archivos.map((foto) => {
+                        const imgUrl = resolveApiAssetUrl(foto.urlStorage);
+                        return (
+                          <a
+                            key={foto.id}
+                            href={imgUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="group relative block aspect-square rounded border border-slate-200 overflow-hidden bg-slate-100"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={imgUrl}
+                              alt={foto.nombreOriginal}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -289,16 +316,29 @@ export default function ConsultarBienPublicoPage() {
             </Card>
 
             <div className="text-center text-xs text-slate-500">
-              Verificado el {formatDate(data.timestamp)} mediante firma electrónica.
+              Verificado el {formatDate(data.timestamp)} en el registro oficial de la entidad.
             </div>
           </div>
         )}
       </div>
 
-      {/* Pie de Página Institucional */}
       <footer className="text-center text-xs text-slate-500 mt-8">
-        Secretaría de Cultura • República de Colombia • Sistema de Gestión de Inventario
+        Secretaría de Cultura &bull; República de Colombia &bull; Control Patrimonial
       </footer>
     </div>
+  );
+}
+
+export default function ConsultarBienPublicoPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center">
+          <Loader2 className="h-7 w-7 animate-spin text-slate-700" />
+        </div>
+      }
+    >
+      <ConsultarBienContent />
+    </Suspense>
   );
 }

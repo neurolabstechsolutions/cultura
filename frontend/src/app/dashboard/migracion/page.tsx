@@ -76,7 +76,7 @@ export default function MigracionPage() {
     try {
       await api.download(
         '/migracion/plantilla',
-        'Plantilla_Oficial_Carga_Inventario_Cultura.xlsx',
+        'Plantilla_Oficial_Carga_Inventario_Cultura.csv',
       );
     } catch (err: any) {
       alert(`Error al descargar plantilla: ${err.message}`);

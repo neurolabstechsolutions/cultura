@@ -1,26 +1,38 @@
 # Dependencias Node.js
 node_modules/
 
-# Compilados y caches
+# Compilados, builds y releases
 dist/
 build/
+release/
 .next/
 out/
 *.tsbuildinfo
 
+# Cloudflare Wrangler / secretos locales
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # Variables de entorno y secretos (mantener .env.example)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# Logs y depuración
+# Certificados y llaves privadas
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Backups, logs, accesos directos y archivos temporales
+*backup*.json
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 coverage/
-
-# Archivos temporales / pruebas locales
+*.lnk
 *.pdf
 !docs/**/*.pdf
 .DS_Store
