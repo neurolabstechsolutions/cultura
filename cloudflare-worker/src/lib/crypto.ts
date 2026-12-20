@@ -133,6 +133,8 @@ export async function signJwt(
     email: string;
     rol: Rol;
     nombreCompleto: string;
+    empresaId?: string | null;
+    tokenVersion?: number;
     type: 'access' | 'refresh';
   },
   secret: string,

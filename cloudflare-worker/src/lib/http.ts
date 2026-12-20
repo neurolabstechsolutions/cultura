@@ -1,15 +1,26 @@
 import { timingSafeEqualStrings, verifyJwt } from './crypto';
+import { getSql } from './db';
 import type { AuthContext, Rol, WorkerEnv } from '../types';
 
 const ALLOWED_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 const ALLOWED_HEADERS = 'Content-Type, Authorization, X-Master-Key';
+const DEFAULT_SAAS_ORIGINS = [
+  'https://cultura-inventario-web.pages.dev',
+  'https://neurolabs-saas-admin.pages.dev',
+  'http://localhost:3000',
+];
 
 export function buildCorsHeaders(request: Request, env: WorkerEnv): Record<string, string> {
   const origin = request.headers.get('Origin') ?? '';
-  const configured = (env.CORS_ORIGIN ?? '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const configured = Array.from(
+    new Set([
+      ...DEFAULT_SAAS_ORIGINS,
+      ...(env.CORS_ORIGIN ?? '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ]),
+  );
 
   let allowOrigin = '*';
   if (configured.length > 0 && origin) {
@@ -97,6 +108,7 @@ export async function authenticateRequest(
         email: 'master-admin@neurolabs.local',
         rol: 'SUPER_ADMIN',
         nombreCompleto: 'Administrador Maestro',
+        empresaId: null,
         isMasterKey: true,
       },
       errorResponse: null,
@@ -134,12 +146,60 @@ export async function authenticateRequest(
     };
   }
 
+  // Validación en tiempo real de estado de usuario y licencia/token_version de la entidad en Neon
+  const sql = getSql(env);
+  const userRows = (await sql`
+    SELECT u.is_active, u.deleted_at, u.empresa_id,
+           e.estado AS emp_estado, e.fecha_vencimiento AS emp_vencimiento, e.token_version AS emp_token_version
+    FROM usuarios u
+    LEFT JOIN empresas e ON e.id = u.empresa_id
+    WHERE u.id = ${payload.sub}::uuid
+    LIMIT 1
+  `) as Array<{
+    is_active: boolean;
+    deleted_at: string | null;
+    empresa_id: string | null;
+    emp_estado: string | null;
+    emp_vencimiento: string | null;
+    emp_token_version: number | null;
+  }>;
+
+  const current = userRows[0];
+  if (!current || !current.is_active || current.deleted_at) {
+    return {
+      auth: null,
+      errorResponse: jsonError('Sesión revocada o usuario inactivo.', 401, request, env, 'UNAUTHORIZED'),
+    };
+  }
+
+  if (current.empresa_id) {
+    if (current.emp_estado !== 'ACTIVO') {
+      return {
+        auth: null,
+        errorResponse: jsonError('Entidad suspendida por administración central.', 403, request, env, 'TENANT_SUSPENDED'),
+      };
+    }
+    if (current.emp_vencimiento && new Date(current.emp_vencimiento).getTime() < Date.now()) {
+      return {
+        auth: null,
+        errorResponse: jsonError('La licencia de la entidad ha expirado.', 403, request, env, 'LICENSE_EXPIRED'),
+      };
+    }
+    if (Number(current.emp_token_version ?? 1) !== Number(payload.tokenVersion ?? 1)) {
+      return {
+        auth: null,
+        errorResponse: jsonError('Sesión revocada por actualización administrativa. Inicie sesión nuevamente.', 401, request, env, 'TOKEN_REVOKED'),
+      };
+    }
+  }
+
   return {
     auth: {
       userId: payload.sub,
       email: payload.email,
       rol: payload.rol,
       nombreCompleto: payload.nombreCompleto,
+      empresaId: current.empresa_id ?? payload.empresaId ?? null,
       isMasterKey: false,
     },
     errorResponse: null,

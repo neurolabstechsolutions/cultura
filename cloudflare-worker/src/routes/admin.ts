@@ -56,11 +56,14 @@ export async function handleAdminCatalogRoutes(
   // SEDES
   // ============================================================================
   if (pathname === '/api/v1/sedes' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
     const rows = (await sql`
-      SELECT * FROM sedes WHERE deleted_at IS NULL ORDER BY nombre ASC
+      SELECT * FROM sedes
+      WHERE deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      ORDER BY nombre ASC
     `) as SedeRow[];
     return jsonOk(rows.map(mapSede), 200, request, env);
   }
@@ -82,8 +85,9 @@ export async function handleAdminCatalogRoutes(
     }
 
     const inserted = (await sql`
-      INSERT INTO sedes (nombre, codigo, direccion, telefono, responsable_nombre)
+      INSERT INTO sedes (empresa_id, nombre, codigo, direccion, telefono, responsable_nombre)
       VALUES (
+        ${auth.empresaId}::uuid,
         ${body.nombre.trim()},
         ${body.codigo.trim().toUpperCase()},
         ${body.direccion ?? null},
@@ -183,9 +187,14 @@ export async function handleAdminCatalogRoutes(
   // CATEGORÍAS
   // ============================================================================
   if (pathname === '/api/v1/categorias' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
-    const rows = (await sql`SELECT * FROM categorias WHERE is_active = TRUE ORDER BY tipo_bien, nombre ASC`) as CategoriaRow[];
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
+    const rows = (await sql`
+      SELECT * FROM categorias
+      WHERE is_active = TRUE
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid OR empresa_id IS NULL)
+      ORDER BY tipo_bien, nombre ASC
+    `) as CategoriaRow[];
     return jsonOk(rows.map(mapCategoria), 200, request, env);
   }
 
@@ -205,8 +214,9 @@ export async function handleAdminCatalogRoutes(
     }
 
     const inserted = (await sql`
-      INSERT INTO categorias (nombre, descripcion, tipo_bien, vida_util_meses, codigo_contable)
+      INSERT INTO categorias (empresa_id, nombre, descripcion, tipo_bien, vida_util_meses, codigo_contable)
       VALUES (
+        ${auth.empresaId}::uuid,
         ${body.nombre.trim()},
         ${body.descripcion ?? null},
         ${body.tipoBien},
@@ -234,8 +244,8 @@ export async function handleAdminCatalogRoutes(
   // USUARIOS
   // ============================================================================
   if (pathname === '/api/v1/usuarios' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
     const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
     const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit') ?? 50)));
@@ -245,10 +255,15 @@ export async function handleAdminCatalogRoutes(
       sql`
         SELECT * FROM usuarios
         WHERE deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
         ORDER BY nombre_completo ASC
         LIMIT ${limit} OFFSET ${offset}
       `,
-      sql`SELECT COUNT(*)::int AS total FROM usuarios WHERE deleted_at IS NULL`,
+      sql`
+        SELECT COUNT(*)::int AS total FROM usuarios
+        WHERE deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      `,
     ]);
     const rows = rawRows as UsuarioRow[];
     const countRows = rawCountRows as Array<{ total: number }>;
@@ -284,14 +299,35 @@ export async function handleAdminCatalogRoutes(
       return jsonError('Documento, nombre, correo y contraseña inicial son obligatorios.', 400, request, env, 'VALIDATION_ERROR');
     }
 
+    if (auth.empresaId) {
+      const empRows = (await sql`SELECT max_usuarios FROM empresas WHERE id = ${auth.empresaId}::uuid LIMIT 1`) as Array<{ max_usuarios: number }>;
+      const maxUsuarios = empRows[0]?.max_usuarios ?? 25;
+      const countRows = (await sql`
+        SELECT COUNT(*)::int AS total FROM usuarios
+        WHERE empresa_id = ${auth.empresaId}::uuid AND is_active = TRUE AND deleted_at IS NULL
+      `) as Array<{ total: number }>;
+      if ((countRows[0]?.total ?? 0) >= maxUsuarios) {
+        return jsonError(
+          `Ha alcanzado el límite de ${maxUsuarios} usuario(s) de su plan actual.`,
+          400,
+          request,
+          env,
+          'MAX_USERS_REACHED',
+        );
+      }
+    }
+
+    const cleanEmail = body.email.toLowerCase().trim();
     const passwordHash = await hashPasswordPbkdf2(body.password);
     const inserted = (await sql`
       INSERT INTO usuarios (
-        numero_documento, nombre_completo, email, password_hash, telefono, cargo, dependencia, rol
+        empresa_id, username, numero_documento, nombre_completo, email, password_hash, telefono, cargo, dependencia, rol
       ) VALUES (
+        ${auth.empresaId}::uuid,
+        ${cleanEmail},
         ${body.numeroDocumento.trim()},
         ${body.nombreCompleto.trim()},
-        ${body.email.toLowerCase().trim()},
+        ${cleanEmail},
         ${passwordHash},
         ${body.telefono ?? null},
         ${body.cargo ?? null},

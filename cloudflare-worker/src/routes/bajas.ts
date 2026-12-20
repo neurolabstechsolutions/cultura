@@ -11,8 +11,9 @@ export async function handleBajasRoutes(
   const sql = getSql(env);
 
   if (pathname === '/api/v1/bajas/pendientes' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
     if (errorResponse) return errorResponse;
+    const empresaId = auth?.empresaId ?? null;
 
     const rows = (await sql`
       SELECT b.*, s.nombre AS sede_nombre, c.nombre AS cat_nombre, u.nombre_completo AS cuentadante_nombre
@@ -20,7 +21,9 @@ export async function handleBajasRoutes(
       JOIN sedes s ON s.id = b.sede_actual_id
       JOIN categorias c ON c.id = b.categoria_id
       LEFT JOIN usuarios u ON u.id = b.cuentadante_actual_id
-      WHERE b.deleted_at IS NULL AND b.estado_operativo = 'EN_PROCESO_BAJA'
+      WHERE b.deleted_at IS NULL
+        AND b.estado_operativo = 'EN_PROCESO_BAJA'
+        AND (${empresaId}::uuid IS NULL OR b.empresa_id = ${empresaId}::uuid)
       ORDER BY b.updated_at DESC
     `) as Array<Record<string, unknown>>;
 
@@ -41,15 +44,18 @@ export async function handleBajasRoutes(
   }
 
   if (pathname === '/api/v1/bajas/historico' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
     if (errorResponse) return errorResponse;
+    const empresaId = auth?.empresaId ?? null;
 
     const rows = (await sql`
       SELECT b.*, s.nombre AS sede_nombre, c.nombre AS cat_nombre
       FROM bienes b
       JOIN sedes s ON s.id = b.sede_actual_id
       JOIN categorias c ON c.id = b.categoria_id
-      WHERE b.deleted_at IS NULL AND b.estado_operativo = 'DADO_DE_BAJA'
+      WHERE b.deleted_at IS NULL
+        AND b.estado_operativo = 'DADO_DE_BAJA'
+        AND (${empresaId}::uuid IS NULL OR b.empresa_id = ${empresaId}::uuid)
       ORDER BY b.updated_at DESC
     `) as Array<Record<string, unknown>>;
 
@@ -84,6 +90,7 @@ export async function handleBajasRoutes(
 
     await sql`UPDATE bienes SET estado_operativo = 'EN_PROCESO_BAJA' WHERE id = ${body.bienId}::uuid`;
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'bienes',
       registroId: body.bienId,
       accion: 'UPDATE',
@@ -119,8 +126,8 @@ export async function handleBajasRoutes(
 
     await sql`UPDATE bienes SET estado_operativo = 'DADO_DE_BAJA', cuentadante_actual_id = NULL WHERE id = ${bienId}::uuid`;
     const movRows = (await sql`
-      INSERT INTO movimientos (numero_acta, tipo_movimiento, usuario_entrega_id, observaciones, hash_integridad)
-      VALUES (${numeroActa}, 'BAJA', ${auth.userId}::uuid, ${body?.dictamenComite ?? body?.observaciones ?? 'Baja aprobada por Comité'}, ${hash})
+      INSERT INTO movimientos (empresa_id, numero_acta, tipo_movimiento, usuario_entrega_id, observaciones, hash_integridad)
+      VALUES (${auth.empresaId}::uuid, ${numeroActa}, 'BAJA', ${auth.userId}::uuid, ${body?.dictamenComite ?? body?.observaciones ?? 'Baja aprobada por Comité'}, ${hash})
       RETURNING id
     `) as Array<{ id: string }>;
 
@@ -132,6 +139,7 @@ export async function handleBajasRoutes(
     }
 
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'bienes',
       registroId: bienId,
       accion: 'UPDATE',
@@ -157,6 +165,7 @@ export async function handleBajasRoutes(
     const nuevoEstado = bien.cuentadante_actual_id ? 'ASIGNADO' : 'DISPONIBLE';
     await sql`UPDATE bienes SET estado_operativo = ${nuevoEstado} WHERE id = ${bienId}::uuid`;
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'bienes',
       registroId: bienId,
       accion: 'UPDATE',

@@ -13,6 +13,7 @@ export type NeonSql = ReturnType<typeof getSql>;
 export async function writeAuditLog(
   sql: NeonSql,
   params: {
+    empresaId?: string | null;
     tablaAfectada: string;
     registroId: string;
     accion: AccionAudit;
@@ -24,6 +25,7 @@ export async function writeAuditLog(
 ): Promise<void> {
   await sql`
     INSERT INTO audit_logs (
+      empresa_id,
       tabla_afectada,
       registro_id,
       accion,
@@ -32,6 +34,7 @@ export async function writeAuditLog(
       datos_anteriores,
       datos_nuevos
     ) VALUES (
+      ${params.empresaId ?? null}::uuid,
       ${params.tablaAfectada},
       ${params.registroId}::uuid,
       ${params.accion},

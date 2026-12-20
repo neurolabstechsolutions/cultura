@@ -12,7 +12,7 @@ enabled = true
 [vars]
 APP_NAME = "SICP Secretaría de Cultura"
 ENVIRONMENT = "production"
-CORS_ORIGIN = "https://cultura-inventario-web.pages.dev,http://localhost:3000"
+CORS_ORIGIN = "https://cultura-inventario-web.pages.dev,https://neurolabs-saas-admin.pages.dev,http://localhost:3000"
 
 # Los siguientes secretos deben configurarse exclusivamente con:
 #   npx wrangler secret put DATABASE_URL

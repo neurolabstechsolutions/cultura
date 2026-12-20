@@ -8,6 +8,7 @@ import { handleAuditAndMigrationRoutes } from './routes/migracion_audit';
 import { handleMovimientosRoutes } from './routes/movimientos';
 import { handlePazYSalvoRoutes } from './routes/paz-y-salvo';
 import { handleReportesRoutes } from './routes/reportes';
+import { handleTenantsRoutes } from './routes/tenants';
 import type { WorkerEnv } from './types';
 
 export default {
@@ -28,6 +29,7 @@ export default {
       }
 
       const handlers = [
+        () => handleTenantsRoutes(request, env, pathname, url),
         () => handleAuthRoutes(request, env, pathname),
         () => handleAdminCatalogRoutes(request, env, pathname, url),
         () => handleBienesRoutes(request, env, pathname, url),

@@ -17,6 +17,8 @@ export type TipoMovimiento =
   | 'DEVOLUCION_PRESTAMO'
   | 'BAJA';
 export type AccionAudit = 'INSERT' | 'UPDATE' | 'SOFT_DELETE';
+export type EstadoEmpresa = 'ACTIVO' | 'SUSPENDIDO';
+export type AvisoTipo = 'INFO' | 'WARNING' | 'CRITICAL';
 
 export interface WorkerEnv {
   APP_NAME?: string;
@@ -32,6 +34,8 @@ export interface JwtPayload {
   email: string;
   rol: Rol;
   nombreCompleto: string;
+  empresaId?: string | null;
+  tokenVersion?: number;
   type: 'access' | 'refresh';
   iat: number;
   exp: number;
@@ -42,13 +46,33 @@ export interface AuthContext {
   email: string;
   rol: Rol;
   nombreCompleto: string;
+  empresaId: string | null;
   isMasterKey: boolean;
 }
 
 export type JsonRecord = Record<string, unknown>;
 
+export interface EmpresaRow {
+  id: string;
+  nit: string;
+  razon_social: string;
+  plan: string;
+  estado: EstadoEmpresa;
+  fecha_vencimiento: string | null;
+  max_usuarios: number;
+  token_version: number;
+  aviso_mensaje: string | null;
+  aviso_tipo: AvisoTipo;
+  ultima_version_app: string | null;
+  ultimo_acceso_en: string | null;
+  creado_en: string;
+  actualizado_en: string;
+}
+
 export interface UsuarioRow {
   id: string;
+  empresa_id: string | null;
+  username: string | null;
   numero_documento: string;
   nombre_completo: string;
   email: string;
@@ -67,6 +91,7 @@ export interface UsuarioRow {
 
 export interface SedeRow {
   id: string;
+  empresa_id: string | null;
   nombre: string;
   codigo: string;
   direccion: string | null;
@@ -80,6 +105,7 @@ export interface SedeRow {
 
 export interface CategoriaRow {
   id: string;
+  empresa_id: string | null;
   nombre: string;
   descripcion: string | null;
   tipo_bien: TipoBien;
@@ -92,6 +118,7 @@ export interface CategoriaRow {
 
 export interface BienRow {
   id: string;
+  empresa_id: string | null;
   placa_inventario: string;
   serial_fabricante: string | null;
   nombre: string;

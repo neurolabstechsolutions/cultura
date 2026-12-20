@@ -241,8 +241,9 @@ export async function handleBienesRoutes(
 
   // Listado de bienes con filtros
   if (pathname === '/api/v1/bienes' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
     if (errorResponse) return errorResponse;
+    const empresaId = auth?.empresaId ?? null;
 
     const search = (url.searchParams.get('search') ?? '').trim();
     const sedeId = (url.searchParams.get('sedeId') ?? '').trim();
@@ -265,6 +266,7 @@ export async function handleBienesRoutes(
         JOIN sedes s ON s.id = b.sede_actual_id
         LEFT JOIN usuarios u ON u.id = b.cuentadante_actual_id
         WHERE b.deleted_at IS NULL
+          AND (${empresaId}::uuid IS NULL OR b.empresa_id = ${empresaId}::uuid)
           AND (${search} = '' OR b.placa_inventario ILIKE ${likePattern} OR b.nombre ILIKE ${likePattern} OR COALESCE(b.serial_fabricante, '') ILIKE ${likePattern} OR COALESCE(b.marca, '') ILIKE ${likePattern})
           AND (${sedeId} = '' OR b.sede_actual_id::text = ${sedeId})
           AND (${categoriaId} = '' OR b.categoria_id::text = ${categoriaId})
@@ -276,6 +278,7 @@ export async function handleBienesRoutes(
         SELECT COUNT(*)::int AS total
         FROM bienes b
         WHERE b.deleted_at IS NULL
+          AND (${empresaId}::uuid IS NULL OR b.empresa_id = ${empresaId}::uuid)
           AND (${search} = '' OR b.placa_inventario ILIKE ${likePattern} OR b.nombre ILIKE ${likePattern} OR COALESCE(b.serial_fabricante, '') ILIKE ${likePattern} OR COALESCE(b.marca, '') ILIKE ${likePattern})
           AND (${sedeId} = '' OR b.sede_actual_id::text = ${sedeId})
           AND (${categoriaId} = '' OR b.categoria_id::text = ${categoriaId})
@@ -342,12 +345,13 @@ export async function handleBienesRoutes(
 
     const inserted = (await sql`
       INSERT INTO bienes (
-        placa_inventario, serial_fabricante, nombre, descripcion, marca, modelo,
+        empresa_id, placa_inventario, serial_fabricante, nombre, descripcion, marca, modelo,
         categoria_id, sede_actual_id, cuentadante_actual_id,
         estado_fisico, estado_operativo, valor_adquisicion, valor_residual,
         fecha_adquisicion, numero_factura_contrato, proveedor_nombre,
         ficha_cultural, cantidad_stock
       ) VALUES (
+        ${auth.empresaId}::uuid,
         ${placa},
         ${body.serialFabricante ?? null},
         ${body.nombre.trim()},
@@ -379,9 +383,9 @@ export async function handleBienesRoutes(
       const hash = await sha256Hex(`${acta}|${created.id}|${placa}|${new Date().toISOString()}`);
       const movRows = (await sql`
         INSERT INTO movimientos (
-          numero_acta, tipo_movimiento, sede_destino_id, usuario_entrega_id, usuario_recibe_id, observaciones, hash_integridad
+          empresa_id, numero_acta, tipo_movimiento, sede_destino_id, usuario_entrega_id, usuario_recibe_id, observaciones, hash_integridad
         ) VALUES (
-          ${acta}, 'INGRESO', ${body.sedeActualId}::uuid, ${auth.userId}::uuid, ${body.cuentadanteActualId || null}::uuid,
+          ${auth.empresaId}::uuid, ${acta}, 'INGRESO', ${body.sedeActualId}::uuid, ${auth.userId}::uuid, ${body.cuentadanteActualId || null}::uuid,
           ${'Incorporación oficial al inventario institucional.'}, ${hash}
         )
         RETURNING id

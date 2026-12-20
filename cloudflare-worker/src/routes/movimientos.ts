@@ -39,8 +39,9 @@ export async function handleMovimientosRoutes(
 
   // Semáforo de préstamos culturales (24 horas)
   if (pathname === '/api/v1/movimientos/prestamos/semaforo' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
     if (errorResponse) return errorResponse;
+    const empresaId = auth?.empresaId ?? null;
 
     const prestamos = (await sql`
       SELECT
@@ -50,7 +51,9 @@ export async function handleMovimientosRoutes(
       FROM movimientos m
       LEFT JOIN usuarios u ON u.id = m.usuario_recibe_id
       LEFT JOIN sedes s ON s.id = m.sede_destino_id
-      WHERE m.tipo_movimiento = 'PRESTAMO' AND m.fecha_devolucion_real IS NULL
+      WHERE m.tipo_movimiento = 'PRESTAMO'
+        AND m.fecha_devolucion_real IS NULL
+        AND (${empresaId}::uuid IS NULL OR m.empresa_id = ${empresaId}::uuid)
       ORDER BY m.fecha_limite_devolucion ASC NULLS LAST
     `) as MovimientoRow[];
 
@@ -142,9 +145,9 @@ export async function handleMovimientosRoutes(
 
     const movRows = (await sql`
       INSERT INTO movimientos (
-        numero_acta, tipo_movimiento, sede_destino_id, usuario_entrega_id, usuario_recibe_id, observaciones, hash_integridad
+        empresa_id, numero_acta, tipo_movimiento, sede_destino_id, usuario_entrega_id, usuario_recibe_id, observaciones, hash_integridad
       ) VALUES (
-        ${numeroActa}, 'TRASLADO', ${body.sedeDestinoId}::uuid, ${auth.userId}::uuid,
+        ${auth.empresaId}::uuid, ${numeroActa}, 'TRASLADO', ${body.sedeDestinoId}::uuid, ${auth.userId}::uuid,
         ${body.usuarioRecibeId || null}::uuid, ${body.observaciones ?? 'Traslado institucional de activos'}, ${hash}
       )
       RETURNING *
@@ -171,6 +174,7 @@ export async function handleMovimientosRoutes(
         VALUES (${mov.id}::uuid, ${bienId}::uuid, 1, ${bien.estado_fisico}, ${body.observaciones ?? 'Traslado ejecutado'})
       `;
       await writeAuditLog(sql, {
+        empresaId: auth.empresaId,
         tablaAfectada: 'bienes',
         registroId: bienId,
         accion: 'UPDATE',
@@ -213,11 +217,11 @@ export async function handleMovimientosRoutes(
 
     const movRows = (await sql`
       INSERT INTO movimientos (
-        numero_acta, tipo_movimiento, usuario_entrega_id, usuario_recibe_id,
+        empresa_id, numero_acta, tipo_movimiento, usuario_entrega_id, usuario_recibe_id,
         externo_nombre, externo_documento, externo_telefono, evento_motivo,
         fecha_limite_devolucion, observaciones, hash_integridad
       ) VALUES (
-        ${numeroActa}, 'PRESTAMO', ${auth.userId}::uuid, ${body.usuarioRecibeId || null}::uuid,
+        ${auth.empresaId}::uuid, ${numeroActa}, 'PRESTAMO', ${auth.userId}::uuid, ${body.usuarioRecibeId || null}::uuid,
         ${body.externoNombre ?? null}, ${body.externoDocumento ?? null}, ${body.externoTelefono ?? null},
         ${body.eventoMotivo}, ${body.fechaLimiteDevolucion}::timestamptz, ${body.observaciones ?? null}, ${hash}
       )
@@ -261,8 +265,8 @@ export async function handleMovimientosRoutes(
     const hash = await sha256Hex(`${numeroActa}|${movId}|${new Date().toISOString()}`);
 
     const devRows = (await sql`
-      INSERT INTO movimientos (numero_acta, tipo_movimiento, usuario_entrega_id, observaciones, hash_integridad)
-      VALUES (${numeroActa}, 'DEVOLUCION_PRESTAMO', ${auth.userId}::uuid, ${body?.observaciones ?? 'Retorno verificado en almacén'}, ${hash})
+      INSERT INTO movimientos (empresa_id, numero_acta, tipo_movimiento, usuario_entrega_id, observaciones, hash_integridad)
+      VALUES (${auth.empresaId}::uuid, ${numeroActa}, 'DEVOLUCION_PRESTAMO', ${auth.userId}::uuid, ${body?.observaciones ?? 'Retorno verificado en almacén'}, ${hash})
       RETURNING *
     `) as MovimientoRow[];
     const devMov = devRows[0];
@@ -291,6 +295,7 @@ export async function handleMovimientosRoutes(
     const id = firmarMatch[1] ?? '';
     await sql`UPDATE movimientos SET firmado_digitalmente = TRUE WHERE id = ${id}::uuid`;
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'movimientos',
       registroId: id,
       accion: 'UPDATE',
@@ -353,8 +358,9 @@ export async function handleMovimientosRoutes(
 
   // Listado general de movimientos
   if (pathname === '/api/v1/movimientos' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
+    const { auth, errorResponse } = await authenticateRequest(request, env);
     if (errorResponse) return errorResponse;
+    const empresaId = auth?.empresaId ?? null;
     const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit') ?? 50)));
     const rows = (await sql`
       SELECT
@@ -368,6 +374,7 @@ export async function handleMovimientosRoutes(
       LEFT JOIN sedes sd ON sd.id = m.sede_destino_id
       LEFT JOIN usuarios ue ON ue.id = m.usuario_entrega_id
       LEFT JOIN usuarios ur ON ur.id = m.usuario_recibe_id
+      WHERE (${empresaId}::uuid IS NULL OR m.empresa_id = ${empresaId}::uuid)
       ORDER BY m.created_at DESC
       LIMIT ${limit}
     `) as MovimientoRow[];

@@ -12,8 +12,9 @@ export async function handleAuditAndMigrationRoutes(
 
   // Auditoría inmutable
   if (pathname === '/api/v1/audit-logs' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'AUDITOR']);
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'AUDITOR']);
     if (errorResponse) return errorResponse;
+    const empresaId = auth?.empresaId ?? null;
 
     const tabla = (url.searchParams.get('tablaAfectada') ?? '').trim();
     const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
@@ -26,6 +27,7 @@ export async function handleAuditAndMigrationRoutes(
         FROM audit_logs a
         LEFT JOIN usuarios u ON u.id = a.usuario_id
         WHERE (${tabla} = '' OR a.tabla_afectada = ${tabla})
+          AND (${empresaId}::uuid IS NULL OR a.empresa_id = ${empresaId}::uuid)
         ORDER BY a.created_at DESC
         LIMIT ${limit} OFFSET ${offset}
       `,
@@ -33,6 +35,7 @@ export async function handleAuditAndMigrationRoutes(
         SELECT COUNT(*)::int AS total
         FROM audit_logs
         WHERE (${tabla} = '' OR tabla_afectada = ${tabla})
+          AND (${empresaId}::uuid IS NULL OR empresa_id = ${empresaId}::uuid)
       `,
     ]);
     const rows = rawRows as Array<Record<string, unknown>>;
@@ -121,8 +124,18 @@ export async function handleAuditAndMigrationRoutes(
       }
     }
 
-    const sedes = (await sql`SELECT id, codigo FROM sedes WHERE deleted_at IS NULL`) as Array<{ id: string; codigo: string }>;
-    const categorias = (await sql`SELECT id, nombre FROM categorias WHERE is_active = TRUE`) as Array<{ id: string; nombre: string }>;
+    const sedes = (await sql`
+      SELECT id, codigo
+      FROM sedes
+      WHERE deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `) as Array<{ id: string; codigo: string }>;
+    const categorias = (await sql`
+      SELECT id, nombre
+      FROM categorias
+      WHERE is_active = TRUE
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `) as Array<{ id: string; nombre: string }>;
     const sedeMap = new Map(sedes.map((s) => [s.codigo.toUpperCase(), s.id]));
     const catMap = new Map(categorias.map((c) => [c.nombre.toLowerCase(), c.id]));
 
@@ -202,11 +215,11 @@ export async function handleAuditAndMigrationRoutes(
       const placa = `${prefix}${String(seq).padStart(5, '0')}`;
       const inserted = (await sql`
         INSERT INTO bienes (
-          placa_inventario, serial_fabricante, nombre, marca, modelo,
+          empresa_id, placa_inventario, serial_fabricante, nombre, marca, modelo,
           categoria_id, sede_actual_id, estado_fisico, estado_operativo,
           valor_adquisicion, fecha_adquisicion
         ) VALUES (
-          ${placa}, ${item.serialFabricante}, ${item.nombre}, ${item.marca}, ${item.modelo},
+          ${auth.empresaId}::uuid, ${placa}, ${item.serialFabricante}, ${item.nombre}, ${item.marca}, ${item.modelo},
           ${item.categoriaId}::uuid, ${item.sedeId}::uuid, ${item.estadoFisico}, 'DISPONIBLE',
           ${item.valorAdquisicion}, ${item.fechaAdquisicion}::date
         )
@@ -216,6 +229,7 @@ export async function handleAuditAndMigrationRoutes(
       placasCreadas.push(placa);
       if (inserted[0]?.id) {
         await writeAuditLog(sql, {
+          empresaId: auth.empresaId,
           tablaAfectada: 'bienes',
           registroId: inserted[0].id,
           accion: 'INSERT',

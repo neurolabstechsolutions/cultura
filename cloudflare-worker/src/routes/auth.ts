@@ -1,7 +1,7 @@
 import { hashPasswordPbkdf2, signJwt, verifyJwt, verifyPasswordPbkdf2 } from '../lib/crypto';
 import { getSql, writeAuditLog } from '../lib/db';
 import { getClientIp, isValidMasterKey, jsonError, jsonOk, parseJsonBody } from '../lib/http';
-import type { Rol, UsuarioRow, WorkerEnv } from '../types';
+import type { EmpresaRow, Rol, UsuarioRow, WorkerEnv } from '../types';
 
 const ACCESS_TTL_SECONDS = 30 * 60;
 const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -11,18 +11,25 @@ export async function handleAuthRoutes(
   env: WorkerEnv,
   pathname: string,
 ): Promise<Response | null> {
-  if (pathname === '/api/v1/auth/login' && request.method === 'POST') {
-    const body = await parseJsonBody<{ email?: string; password?: string }>(request);
-    const email = typeof body?.email === 'string' ? body.email.toLowerCase().trim() : '';
+  // Login estándar (/api/v1/auth/login o /auth/login)
+  if ((pathname === '/api/v1/auth/login' || pathname === '/auth/login') && request.method === 'POST') {
+    const body = await parseJsonBody<{ email?: string; username?: string; password?: string }>(request);
+    const identifier =
+      typeof body?.email === 'string' && body.email.trim()
+        ? body.email.toLowerCase().trim()
+        : typeof body?.username === 'string'
+          ? body.username.toLowerCase().trim()
+          : '';
     const password = typeof body?.password === 'string' ? body.password : '';
-    if (!email || !password) {
-      return jsonError('Correo y contraseña requeridos.', 400, request, env, 'VALIDATION_ERROR');
+    if (!identifier || !password) {
+      return jsonError('Usuario/correo y contraseña requeridos.', 400, request, env, 'VALIDATION_ERROR');
     }
 
     const sql = getSql(env);
     const rows = (await sql`
       SELECT * FROM usuarios
-      WHERE LOWER(email) = ${email} AND deleted_at IS NULL
+      WHERE (LOWER(email) = ${identifier} OR LOWER(COALESCE(username, '')) = ${identifier})
+        AND deleted_at IS NULL
       LIMIT 1
     `) as UsuarioRow[];
 
@@ -71,6 +78,44 @@ export async function handleAuthRoutes(
       );
     }
 
+    // Verificar licencia y estado de entidad si el usuario pertenece a un tenant
+    let empresa: EmpresaRow | null = null;
+    if (user.empresa_id) {
+      const empRows = (await sql`
+        SELECT * FROM empresas WHERE id = ${user.empresa_id}::uuid LIMIT 1
+      `) as EmpresaRow[];
+      empresa = empRows[0] ?? null;
+
+      if (!empresa) {
+        return jsonError('Entidad no encontrada en el sistema central.', 403, request, env, 'TENANT_NOT_FOUND');
+      }
+      if (empresa.estado !== 'ACTIVO') {
+        return jsonError(
+          'Esta entidad se encuentra suspendida por administración central.',
+          403,
+          request,
+          env,
+          'TENANT_SUSPENDED',
+        );
+      }
+      if (empresa.fecha_vencimiento && new Date(empresa.fecha_vencimiento).getTime() < Date.now()) {
+        return jsonError(
+          'La licencia de esta entidad ha vencido. Contacte a NeuroLabs.',
+          403,
+          request,
+          env,
+          'LICENSE_EXPIRED',
+        );
+      }
+
+      const appVersion = request.headers.get('X-App-Version') ?? 'web-pages-2026';
+      await sql`
+        UPDATE empresas
+        SET ultimo_acceso_en = NOW(), ultima_version_app = ${appVersion}
+        WHERE id = ${empresa.id}::uuid
+      `;
+    }
+
     if (user.failed_login_attempts > 0 || user.locked_until) {
       await sql`
         UPDATE usuarios
@@ -83,6 +128,8 @@ export async function handleAuthRoutes(
       return jsonError('Secret AUTH_SECRET no configurado.', 500, request, env, 'CONFIG_ERROR');
     }
 
+    const tokenVersion = empresa ? Number(empresa.token_version) : 1;
+
     const [accessToken, refreshToken] = await Promise.all([
       signJwt(
         {
@@ -90,6 +137,8 @@ export async function handleAuthRoutes(
           email: user.email,
           rol: user.rol,
           nombreCompleto: user.nombre_completo,
+          empresaId: user.empresa_id,
+          tokenVersion,
           type: 'access',
         },
         env.AUTH_SECRET,
@@ -101,6 +150,8 @@ export async function handleAuthRoutes(
           email: user.email,
           rol: user.rol,
           nombreCompleto: user.nombre_completo,
+          empresaId: user.empresa_id,
+          tokenVersion,
           type: 'refresh',
         },
         env.AUTH_SECRET,
@@ -113,6 +164,8 @@ export async function handleAuthRoutes(
         message: 'Inicio de sesión exitoso.',
         usuario: {
           id: user.id,
+          empresaId: user.empresa_id,
+          username: user.username ?? user.email,
           numeroDocumento: user.numero_documento,
           nombreCompleto: user.nombre_completo,
           email: user.email,
@@ -121,6 +174,18 @@ export async function handleAuthRoutes(
           rol: user.rol,
           isActive: user.is_active,
         },
+        empresa: empresa
+          ? {
+              id: empresa.id,
+              nit: empresa.nit,
+              razonSocial: empresa.razon_social,
+              plan: empresa.plan,
+              estado: empresa.estado,
+              fechaVencimiento: empresa.fecha_vencimiento,
+              avisoMensaje: empresa.aviso_mensaje,
+              avisoTipo: empresa.aviso_tipo,
+            }
+          : null,
         tokens: {
           accessToken,
           refreshToken,
@@ -134,7 +199,8 @@ export async function handleAuthRoutes(
     );
   }
 
-  if (pathname === '/api/v1/auth/refresh' && request.method === 'POST') {
+  // Refresh Token verificando licencia y token_version
+  if ((pathname === '/api/v1/auth/refresh' || pathname === '/auth/refresh') && request.method === 'POST') {
     const body = await parseJsonBody<{ refreshToken?: string }>(request);
     const token = typeof body?.refreshToken === 'string' ? body.refreshToken.trim() : '';
     if (!token || !env.AUTH_SECRET) {
@@ -145,6 +211,40 @@ export async function handleAuthRoutes(
       return jsonError('Refresh token inválido o expirado.', 401, request, env, 'UNAUTHORIZED');
     }
 
+    const sql = getSql(env);
+    const rows = (await sql`
+      SELECT u.is_active, u.deleted_at, u.empresa_id,
+             e.estado AS emp_estado, e.fecha_vencimiento AS emp_vencimiento, e.token_version AS emp_token_version
+      FROM usuarios u
+      LEFT JOIN empresas e ON e.id = u.empresa_id
+      WHERE u.id = ${payload.sub}::uuid
+      LIMIT 1
+    `) as Array<{
+      is_active: boolean;
+      deleted_at: string | null;
+      empresa_id: string | null;
+      emp_estado: string | null;
+      emp_vencimiento: string | null;
+      emp_token_version: number | null;
+    }>;
+    const current = rows[0];
+    if (!current || !current.is_active || current.deleted_at) {
+      return jsonError('Usuario inactivo o eliminado.', 401, request, env, 'UNAUTHORIZED');
+    }
+    if (current.empresa_id) {
+      if (current.emp_estado !== 'ACTIVO') {
+        return jsonError('Entidad suspendida.', 403, request, env, 'TENANT_SUSPENDED');
+      }
+      if (current.emp_vencimiento && new Date(current.emp_vencimiento).getTime() < Date.now()) {
+        return jsonError('Licencia expirada.', 403, request, env, 'LICENSE_EXPIRED');
+      }
+      if (Number(current.emp_token_version ?? 1) !== Number(payload.tokenVersion ?? 1)) {
+        return jsonError('Sesión revocada.', 401, request, env, 'TOKEN_REVOKED');
+      }
+    }
+
+    const tokenVersion = current.empresa_id ? Number(current.emp_token_version ?? 1) : 1;
+
     const [accessToken, refreshToken] = await Promise.all([
       signJwt(
         {
@@ -152,6 +252,8 @@ export async function handleAuthRoutes(
           email: payload.email,
           rol: payload.rol,
           nombreCompleto: payload.nombreCompleto,
+          empresaId: current.empresa_id,
+          tokenVersion,
           type: 'access',
         },
         env.AUTH_SECRET,
@@ -163,6 +265,8 @@ export async function handleAuthRoutes(
           email: payload.email,
           rol: payload.rol,
           nombreCompleto: payload.nombreCompleto,
+          empresaId: current.empresa_id,
+          tokenVersion,
           type: 'refresh',
         },
         env.AUTH_SECRET,
@@ -183,6 +287,152 @@ export async function handleAuthRoutes(
     );
   }
 
+  // Bootstrap SaaS de entidad + administrador desde NeuroLabs SaaS Admin (X-Master-Key)
+  if ((pathname === '/auth/bootstrap-tenant' || pathname === '/api/v1/auth/bootstrap-tenant') && request.method === 'POST') {
+    if (!(await isValidMasterKey(request, env))) {
+      return jsonError('X-Master-Key inválida o ausente.', 403, request, env, 'FORBIDDEN');
+    }
+
+    const body = await parseJsonBody<{
+      nit?: string;
+      razonSocial?: string;
+      plan?: string;
+      fechaVencimiento?: string | null;
+      maxUsuarios?: number;
+      adminUsername?: string;
+      adminPassword?: string;
+      adminNombre?: string;
+    }>(request);
+
+    const nit = typeof body?.nit === 'string' ? body.nit.trim() : '';
+    const razonSocial = typeof body?.razonSocial === 'string' ? body.razonSocial.trim() : '';
+    const plan = typeof body?.plan === 'string' && body.plan.trim() ? body.plan.trim() : 'INSTITUCIONAL';
+    const fechaVencimiento = body?.fechaVencimiento ? String(body.fechaVencimiento) : null;
+    const maxUsuarios = Math.max(1, Number(body?.maxUsuarios ?? 25));
+    const adminUsername = typeof body?.adminUsername === 'string' ? body.adminUsername.trim().toLowerCase() : '';
+    const adminPassword = typeof body?.adminPassword === 'string' ? body.adminPassword : '';
+    const adminNombre = typeof body?.adminNombre === 'string' && body.adminNombre.trim()
+      ? body.adminNombre.trim()
+      : `Administrador ${razonSocial}`;
+
+    if (!nit || !razonSocial || !adminUsername || adminPassword.length < 6) {
+      return jsonError(
+        'nit, razonSocial, adminUsername y adminPassword (mín. 6 caracteres) son obligatorios.',
+        400,
+        request,
+        env,
+        'VALIDATION_ERROR',
+      );
+    }
+
+    const sql = getSql(env);
+    const empRows = (await sql`
+      INSERT INTO empresas (
+        nit, razon_social, plan, estado, fecha_vencimiento, max_usuarios
+      ) VALUES (
+        ${nit},
+        ${razonSocial},
+        ${plan},
+        'ACTIVO',
+        ${fechaVencimiento}::timestamptz,
+        ${maxUsuarios}
+      )
+      ON CONFLICT (nit) DO UPDATE SET
+        razon_social = EXCLUDED.razon_social,
+        plan = EXCLUDED.plan,
+        fecha_vencimiento = EXCLUDED.fecha_vencimiento,
+        max_usuarios = EXCLUDED.max_usuarios,
+        estado = 'ACTIVO',
+        actualizado_en = NOW()
+      RETURNING *
+    `) as EmpresaRow[];
+
+    const empresa = empRows[0];
+    if (!empresa) {
+      return jsonError('No se pudo crear/actualizar la entidad.', 500, request, env);
+    }
+
+    const passwordHash = await hashPasswordPbkdf2(adminPassword);
+    const cleanNit = nit.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'entidad';
+    const adminEmail = adminUsername.includes('@')
+      ? adminUsername
+      : `${adminUsername}@${cleanNit}.cultura.local`;
+    const numeroDocumento = `ADM-${cleanNit}-${adminUsername}`.slice(0, 30);
+
+    const existingUsers = (await sql`
+      SELECT id FROM usuarios
+      WHERE (empresa_id = ${empresa.id}::uuid AND LOWER(COALESCE(username, '')) = ${adminUsername})
+         OR LOWER(email) = ${adminEmail}
+      LIMIT 1
+    `) as Array<{ id: string }>;
+
+    let adminUserId = existingUsers[0]?.id ?? '';
+    if (adminUserId) {
+      await sql`
+        UPDATE usuarios
+        SET empresa_id = ${empresa.id}::uuid,
+            username = ${adminUsername},
+            nombre_completo = ${adminNombre},
+            password_hash = ${passwordHash},
+            rol = 'SUPER_ADMIN',
+            is_active = TRUE,
+            deleted_at = NULL,
+            failed_login_attempts = 0,
+            locked_until = NULL
+        WHERE id = ${adminUserId}::uuid
+      `;
+    } else {
+      const insertedUser = (await sql`
+        INSERT INTO usuarios (
+          empresa_id, username, numero_documento, nombre_completo, email, password_hash, cargo, dependencia, rol
+        ) VALUES (
+          ${empresa.id}::uuid,
+          ${adminUsername},
+          ${numeroDocumento},
+          ${adminNombre},
+          ${adminEmail},
+          ${passwordHash},
+          'Administrador Principal',
+          'Dirección TIC y Control Patrimonial',
+          'SUPER_ADMIN'
+        )
+        RETURNING id
+      `) as Array<{ id: string }>;
+      adminUserId = insertedUser[0]?.id ?? '';
+    }
+
+    if (adminUserId) {
+      await writeAuditLog(sql, {
+        tablaAfectada: 'empresas',
+        registroId: empresa.id,
+        accion: 'INSERT',
+        usuarioId: adminUserId,
+        ipAddress: getClientIp(request),
+        datosAnteriores: null,
+        datosNuevos: { nit, razonSocial, plan, adminUsername, bootstrapTenant: true },
+      });
+    }
+
+    return jsonOk(
+      {
+        ok: true,
+        message: 'Entidad y administrador aprovisionados correctamente.',
+        empresa,
+        admin: {
+          id: adminUserId,
+          username: adminUsername,
+          email: adminEmail,
+          nombreCompleto: adminNombre,
+          rol: 'SUPER_ADMIN',
+        },
+      },
+      201,
+      request,
+      env,
+    );
+  }
+
+  // Bootstrap individual de usuario SUPER_ADMIN (protegido por X-Master-Key)
   if (pathname === '/api/v1/admin/bootstrap' && request.method === 'POST') {
     if (!(await isValidMasterKey(request, env))) {
       return jsonError('X-Master-Key inválida o ausente.', 403, request, env, 'FORBIDDEN');
@@ -217,9 +467,10 @@ export async function handleAuthRoutes(
     const sql = getSql(env);
     const inserted = (await sql`
       INSERT INTO usuarios (
-        numero_documento, nombre_completo, email, password_hash, cargo, dependencia, rol
+        numero_documento, username, nombre_completo, email, password_hash, cargo, dependencia, rol
       ) VALUES (
         ${numeroDocumento},
+        ${email},
         ${nombreCompleto},
         ${email},
         ${passwordHash},
@@ -251,7 +502,7 @@ export async function handleAuthRoutes(
       });
     }
 
-    return jsonOk({ message: 'Usuario bootstrap configurado en Neon.', usuario: created }, 201, request, env);
+    return jsonOk({ ok: true, message: 'Usuario bootstrap configurado en Neon.', usuario: created }, 201, request, env);
   }
 
   return null;
