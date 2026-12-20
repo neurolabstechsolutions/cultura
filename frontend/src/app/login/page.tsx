@@ -44,6 +44,7 @@ function EscudoInstitucional({ className = 'w-14 h-14' }: { className?: string }
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const [nit, setNit] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -56,9 +57,9 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      await login(email, password, nit);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Verifique su correo institucional y contraseña.';
+      const msg = err instanceof Error ? err.message : 'Verifique su NIT, usuario y contraseña.';
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -185,19 +186,38 @@ export default function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Correo electrónico institucional
+                  NIT o código de entidad <span className="font-normal text-slate-400">(opcional)</span>
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <Landmark className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="text"
+                    autoComplete="organization"
+                    placeholder="Ej. 800123456-1"
+                    value={nit}
+                    onChange={(e) => setNit(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 bg-white text-slate-900 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent placeholder:text-slate-400 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Usuario o correo institucional
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
-                    type="email"
-                    autoComplete="email"
-                    placeholder="nombre@cultura.gov.co"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="admin o nombre@cultura.gov.co"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required

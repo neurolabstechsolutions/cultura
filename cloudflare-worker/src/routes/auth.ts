@@ -13,25 +13,36 @@ export async function handleAuthRoutes(
 ): Promise<Response | null> {
   // Login estándar (/api/v1/auth/login o /auth/login)
   if ((pathname === '/api/v1/auth/login' || pathname === '/auth/login') && request.method === 'POST') {
-    const body = await parseJsonBody<{ email?: string; username?: string; password?: string }>(request);
+    const body = await parseJsonBody<{ email?: string; username?: string; nit?: string; password?: string }>(request);
     const identifier =
       typeof body?.email === 'string' && body.email.trim()
         ? body.email.toLowerCase().trim()
         : typeof body?.username === 'string'
           ? body.username.toLowerCase().trim()
           : '';
+    const nit = typeof body?.nit === 'string' ? body.nit.trim() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
     if (!identifier || !password) {
       return jsonError('Usuario/correo y contraseña requeridos.', 400, request, env, 'VALIDATION_ERROR');
     }
 
     const sql = getSql(env);
-    const rows = (await sql`
-      SELECT * FROM usuarios
-      WHERE (LOWER(email) = ${identifier} OR LOWER(COALESCE(username, '')) = ${identifier})
-        AND deleted_at IS NULL
-      LIMIT 1
-    `) as UsuarioRow[];
+    const rows = nit
+      ? ((await sql`
+          SELECT u.*
+          FROM usuarios u
+          JOIN empresas e ON e.id = u.empresa_id
+          WHERE LOWER(e.nit) = LOWER(${nit})
+            AND (LOWER(u.email) = ${identifier} OR LOWER(COALESCE(u.username, '')) = ${identifier})
+            AND u.deleted_at IS NULL
+          LIMIT 1
+        `) as UsuarioRow[])
+      : ((await sql`
+          SELECT * FROM usuarios
+          WHERE (LOWER(email) = ${identifier} OR LOWER(COALESCE(username, '')) = ${identifier})
+            AND deleted_at IS NULL
+          LIMIT 1
+        `) as UsuarioRow[]);
 
     const user = rows[0];
     if (!user || !user.is_active) {

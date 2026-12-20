@@ -10,7 +10,7 @@ interface AuthContextType {
   user: Usuario | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, nit?: string) => Promise<void>;
   logout: () => void;
   hasRole: (...roles: Rol[]) => boolean;
 }
@@ -39,11 +39,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, nit?: string) => {
     const data = await api.post<{
       usuario: Usuario;
       tokens: { accessToken: string; refreshToken: string };
-    }>('/auth/login', { email, password });
+    }>('/auth/login', {
+      email,
+      password,
+      ...(nit && nit.trim() ? { nit: nit.trim() } : {}),
+    });
 
     const accessToken = data.tokens.accessToken;
     const userData = data.usuario;
