@@ -7,18 +7,12 @@ import { Modal } from '@/components/ui/Modal';
 import {
   Building2,
   Users,
+  Tags,
   Plus,
   Search,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
   Loader2,
-  Mail,
-  Phone,
-  MapPin,
-  UserCheck,
 } from 'lucide-react';
-import { Rol } from '@/types/api';
+import { Rol, TipoBien } from '@/types/api';
 
 interface Sede {
   id: string;
@@ -45,12 +39,34 @@ interface Usuario {
   isActive: boolean;
 }
 
+interface CategoriaItem {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  tipoBien: TipoBien;
+  vidaUtilMeses: number;
+  codigoContable: string | null;
+  isActive: boolean;
+}
+
 export default function AdministracionPage() {
-  const [tab, setTab] = useState<'sedes' | 'usuarios'>('sedes');
+  const [tab, setTab] = useState<'sedes' | 'categorias' | 'usuarios'>('sedes');
   const [sedes, setSedes] = useState<Sede[]>([]);
+  const [categorias, setCategorias] = useState<CategoriaItem[]>([]);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
+
+  // Modal Nueva Categoría
+  const [modalCatOpen, setModalCatOpen] = useState<boolean>(false);
+  const [guardandoCat, setGuardandoCat] = useState<boolean>(false);
+  const [formCat, setFormCat] = useState({
+    nombre: '',
+    descripcion: '',
+    tipoBien: 'DEVOLUTIVO' as TipoBien,
+    vidaUtilMeses: 60,
+    codigoContable: '',
+  });
 
   // Modal Nueva Sede
   const [modalSedeOpen, setModalSedeOpen] = useState<boolean>(false);
@@ -87,6 +103,9 @@ export default function AdministracionPage() {
       if (tab === 'sedes') {
         const res = await api.get<Sede[]>('/sedes');
         setSedes(res || []);
+      } else if (tab === 'categorias') {
+        const res = await api.get<CategoriaItem[]>('/categorias');
+        setCategorias(res || []);
       } else {
         const res = await api.get<{ data: Usuario[] }>('/usuarios?limit=100');
         setUsuarios(res?.data || []);
@@ -95,6 +114,39 @@ export default function AdministracionPage() {
       console.error('Error cargando datos administrativos:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCrearCategoria = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formCat.nombre.trim()) {
+      alert('El nombre de la categoría es obligatorio.');
+      return;
+    }
+
+    setGuardandoCat(true);
+    try {
+      await api.post('/categorias', {
+        nombre: formCat.nombre.trim(),
+        descripcion: formCat.descripcion.trim() || undefined,
+        tipoBien: formCat.tipoBien,
+        vidaUtilMeses: formCat.tipoBien === 'DEVOLUTIVO' ? Number(formCat.vidaUtilMeses || 0) : 0,
+        codigoContable: formCat.codigoContable.trim() || undefined,
+      });
+      setModalCatOpen(false);
+      setFormCat({
+        nombre: '',
+        descripcion: '',
+        tipoBien: 'DEVOLUTIVO',
+        vidaUtilMeses: 60,
+        codigoContable: '',
+      });
+      cargarDatos();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error desconocido';
+      alert(`Error al registrar categoría: ${msg}`);
+    } finally {
+      setGuardandoCat(false);
     }
   };
 
@@ -173,6 +225,12 @@ export default function AdministracionPage() {
       s.codigo.toLowerCase().includes(search.toLowerCase()),
   );
 
+  const filteredCategorias = categorias.filter(
+    (c) =>
+      c.nombre.toLowerCase().includes(search.toLowerCase()) ||
+      c.tipoBien.toLowerCase().includes(search.toLowerCase()),
+  );
+
   const filteredUsuarios = usuarios.filter(
     (u) =>
       u.nombreCompleto.toLowerCase().includes(search.toLowerCase()) ||
@@ -235,11 +293,19 @@ export default function AdministracionPage() {
           </div>
 
           <Button
-            onClick={() => (tab === 'sedes' ? setModalSedeOpen(true) : setModalUserOpen(true))}
+            onClick={() => {
+              if (tab === 'sedes') setModalSedeOpen(true);
+              else if (tab === 'categorias') setModalCatOpen(true);
+              else setModalUserOpen(true);
+            }}
             className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs h-9 shrink-0 shadow-xs"
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
-            {tab === 'sedes' ? 'Nueva Sede Territorial' : 'Nuevo Usuario Institucional'}
+            {tab === 'sedes'
+              ? 'Nueva Sede Territorial'
+              : tab === 'categorias'
+                ? 'Nueva Categoría'
+                : 'Nuevo Usuario Institucional'}
           </Button>
         </div>
       </div>
@@ -248,7 +314,7 @@ export default function AdministracionPage() {
       <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
         {/* Barra Superior Integrada: Pestañas y Filtro */}
         <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={() => {
                 setTab('sedes');
@@ -261,7 +327,22 @@ export default function AdministracionPage() {
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              Sedes y Casas de Cultura ({sedes.length})
+              Sedes ({sedes.length})
+            </button>
+
+            <button
+              onClick={() => {
+                setTab('categorias');
+                setSearch('');
+              }}
+              className={`px-3 py-1.5 font-bold rounded transition-all flex items-center gap-2 ${
+                tab === 'categorias'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Tags className="w-3.5 h-3.5" />
+              Categorías ({categorias.length})
             </button>
 
             <button
@@ -276,7 +357,7 @@ export default function AdministracionPage() {
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              Usuarios y Cuentadantes ({usuarios.length})
+              Usuarios ({usuarios.length})
             </button>
           </div>
 
@@ -284,7 +365,13 @@ export default function AdministracionPage() {
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
             <input
               type="text"
-              placeholder={tab === 'sedes' ? 'Buscar sede por código o nombre...' : 'Buscar funcionario por nombre o CC...'}
+              placeholder={
+                tab === 'sedes'
+                  ? 'Buscar sede por código o nombre...'
+                  : tab === 'categorias'
+                    ? 'Buscar categoría o tipo...'
+                    : 'Buscar funcionario por nombre o CC...'
+              }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-8 pr-3 py-1 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
@@ -349,7 +436,48 @@ export default function AdministracionPage() {
           </div>
         )}
 
-        {/* TAB 2: USUARIOS */}
+        {/* TAB 2: CATEGORÍAS */}
+        {tab === 'categorias' && (
+          <div>
+            {loading ? (
+              <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+                <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
+                <p className="text-xs font-semibold text-slate-800">Cargando catálogo de categorías...</p>
+              </div>
+            ) : filteredCategorias.length === 0 ? (
+              <div className="p-12 text-center text-slate-400 text-xs">
+                No hay categorías registradas aún. Cree la primera con el botón &ldquo;Nueva Categoría&rdquo;.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                    <tr>
+                      <th className="px-4 py-3">Nombre de Categoría</th>
+                      <th className="px-4 py-3">Tipo Normativo</th>
+                      <th className="px-4 py-3">Código Contable</th>
+                      <th className="px-4 py-3 text-center">Vida Útil (Meses)</th>
+                      <th className="px-4 py-3">Descripción</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredCategorias.map((c) => (
+                      <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-2.5 font-semibold text-slate-900">{c.nombre}</td>
+                        <td className="px-4 py-2.5 font-mono font-bold text-slate-800">{c.tipoBien}</td>
+                        <td className="px-4 py-2.5 font-mono text-slate-600">{c.codigoContable || 'N/A'}</td>
+                        <td className="px-4 py-2.5 text-center font-mono text-slate-800">{c.vidaUtilMeses}</td>
+                        <td className="px-4 py-2.5 text-slate-600">{c.descripcion || 'Sin descripción'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: USUARIOS */}
         {tab === 'usuarios' && (
           <div>
             {loading ? (
@@ -498,6 +626,103 @@ export default function AdministracionPage() {
               className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
             >
               {guardandoSede ? 'Guardando...' : 'Guardar Sede'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Nueva Categoría */}
+      <Modal
+        isOpen={modalCatOpen}
+        onClose={() => setModalCatOpen(false)}
+        title="Crear Nueva Categoría de Activos"
+        description="Defina una categoría Devolutiva, de Consumo o de Patrimonio Cultural."
+      >
+        <form onSubmit={handleCrearCategoria} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Nombre de la Categoría *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Ej: Instrumentos de Cuerda, Obras Pictóricas"
+              value={formCat.nombre}
+              onChange={(e) => setFormCat({ ...formCat, nombre: e.target.value })}
+              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Clasificación Normativa *
+              </label>
+              <select
+                value={formCat.tipoBien}
+                onChange={(e) => setFormCat({ ...formCat, tipoBien: e.target.value as TipoBien })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+              >
+                <option value="DEVOLUTIVO">DEVOLUTIVO (Activo fijo)</option>
+                <option value="CONSUMO">CONSUMO (Insumo fungible)</option>
+                <option value="CULTURAL">CULTURAL (Patrimonio)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Vida Útil (Meses)
+              </label>
+              <input
+                type="number"
+                min={0}
+                disabled={formCat.tipoBien !== 'DEVOLUTIVO'}
+                value={formCat.tipoBien === 'DEVOLUTIVO' ? formCat.vidaUtilMeses : 0}
+                onChange={(e) => setFormCat({ ...formCat, vidaUtilMeses: Number(e.target.value) })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono bg-white disabled:bg-slate-100 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Código Contable
+              </label>
+              <input
+                type="text"
+                placeholder="Ej: 167001"
+                value={formCat.codigoContable}
+                onChange={(e) => setFormCat({ ...formCat, codigoContable: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Descripción
+              </label>
+              <input
+                type="text"
+                placeholder="Descripción breve"
+                value={formCat.descripcion}
+                onChange={(e) => setFormCat({ ...formCat, descripcion: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+            <Button type="button" variant="outline" size="sm" onClick={() => setModalCatOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={guardandoCat}
+              size="sm"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
+            >
+              {guardandoCat ? 'Guardando...' : 'Guardar Categoría'}
             </Button>
           </div>
         </form>

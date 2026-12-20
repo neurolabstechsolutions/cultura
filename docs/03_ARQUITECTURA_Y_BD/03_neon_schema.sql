@@ -1,12 +1,10 @@
 -- ============================================================================
 -- SISTEMA DE GESTIÓN DE INVENTARIO PÚBLICO Y PATRIMONIO CULTURAL
--- SECRETARÍA DE CULTURA - NEUROLABS TECH SOLUTIONS
--- SCRIPT DDL IDEMPOTENTE PARA NEON POSTGRESQL (24/7)
+-- NEUROLABS TECH SOLUTIONS
+-- SCRIPT DDL LIMPIO E IDEMPOTENTE PARA NEON POSTGRESQL (24/7)
 -- ============================================================================
--- Instrucciones:
---   1. Copia todo el contenido de este archivo.
---   2. Pégalo en Neon SQL Editor (https://console.neon.tech) sobre tu base de datos.
---   3. Ejecuta con "Run". Es 100% idempotente (puede ejecutarse varias veces).
+-- Base de datos limpia (0 registros iniciales).
+-- Crea únicamente estructura, extensiones, triggers e índices.
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -291,30 +289,3 @@ ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT N
 CREATE INDEX IF NOT EXISTS idx_audit_tabla_registro ON audit_logs(tabla_afectada, registro_id);
 CREATE INDEX IF NOT EXISTS idx_audit_usuario ON audit_logs(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_audit_fecha ON audit_logs(created_at DESC);
-
--- ============================================================================
--- 9. DATOS SEMILLA IDEMPOTENTES (CATÁLOGO Y SEDES BASE)
--- ============================================================================
-INSERT INTO categorias (nombre, descripcion, tipo_bien, vida_util_meses, codigo_contable)
-VALUES
-('Instrumentos Musicales de Cuerda', 'Guitarras, violines, violonchelos, tiples y bandolas', 'DEVOLUTIVO', 120, '167001'),
-('Instrumentos Musicales de Viento', 'Trompetas, saxofones, clarinetes, flautas y tubas', 'DEVOLUTIVO', 120, '167002'),
-('Instrumentos Musicales de Percusión', 'Baterías, timbales, congas, bombos y tambores', 'DEVOLUTIVO', 120, '167003'),
-('Equipos de Audio, Sonido y Grabación', 'Consolas digitales, bafles, micrófonos e interfaces', 'DEVOLUTIVO', 60, '167004'),
-('Equipos de Iluminación y Teatro', 'Focos pares, consolas DMX, cabezas móviles y reflectores', 'DEVOLUTIVO', 60, '167005'),
-('Mobiliario y Enseres de Salas Culturales', 'Atriles, sillas apilables para auditorios y mesas', 'DEVOLUTIVO', 120, '166501'),
-('Insumos de Talleres Artísticos', 'Pinturas acrílicas, óleos, lienzos y arcilla para modelar', 'CONSUMO', 0, '190501'),
-('Accesorios y Repuestos de Instrumentos', 'Cuerdas, lengüetas, baquetas y cables de audio', 'CONSUMO', 0, '190502'),
-('Patrimonio Artístico - Pintura y Grabado', 'Óleos, acuarelas, murales y serigrafías históricas', 'CULTURAL', 0, '168001'),
-('Patrimonio Artístico - Escultura y Talla', 'Esculturas en bronce, madera, piedra y cerámica tradicional', 'CULTURAL', 0, '168002'),
-('Patrimonio Etnográfico y Vestuario Tradicional', 'Trajes típicos tradicionales de danzas y trajes de gala', 'CULTURAL', 0, '168003')
-ON CONFLICT (nombre) DO NOTHING;
-
-INSERT INTO sedes (nombre, codigo, direccion, responsable_nombre)
-VALUES
-('Sede Central - Despacho de Cultura', 'SEDE-CENTRAL', 'Calle 20 # 14-10 Palacio de las Artes', 'Secretario(a) de Despacho'),
-('Casa de la Cultura Norte', 'SEDE-CCNORTE', 'Carrera 8 # 32-15 Barrio El Recreo', 'Coordinador Casa Norte'),
-('Teatro Municipal', 'SEDE-TEATRO', 'Plaza Mayor Bolivariana', 'Director del Teatro Municipal'),
-('Biblioteca Pública Central', 'SEDE-BIBLIO', 'Avenida Los Estudiantes # 12-40', 'Coordinador Red de Bibliotecas'),
-('Bodega Central de Almacén', 'SEDE-BODEGA', 'Zona Industrial Manzana B Lote 4', 'Almacenista General')
-ON CONFLICT (codigo) DO NOTHING;
