@@ -1,0 +1,2902 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "summary": "Verificación del estado operativo de la API y base de datos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Servicio en línea."
+          }
+        },
+        "tags": [
+          "Estado del Sistema (Health)"
+        ]
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "operationId": "AuditController_findAll",
+        "summary": "Consultar pistas de auditoría inmutables",
+        "description": "Permite a los auditores y administradores consultar los eventos de inserción, edición y baja lógica.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "string"
+            }
+          },
+          {
+            "name": "tabla",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "bienes",
+              "type": "string"
+            }
+          },
+          {
+            "name": "usuarioId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de logs con metadatos de paginación."
+          }
+        },
+        "tags": [
+          "Auditoría Forense (Audit Logs)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-logs/{id}": {
+      "get": {
+        "operationId": "AuditController_findOne",
+        "summary": "Consultar el snapshot detallado de un evento de auditoría",
+        "description": "Retorna los datos anteriores y datos nuevos en formato JSON para comparativa visual (Diff).",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalle del log encontrado."
+          },
+          "404": {
+            "description": "Log de auditoría no encontrado."
+          }
+        },
+        "tags": [
+          "Auditoría Forense (Audit Logs)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bienes": {
+      "post": {
+        "operationId": "BienesController_create",
+        "summary": "Registrar nuevo activo con placa única automática",
+        "description": "Admite activos devolutivos, de consumo y patrimonio cultural (con ficha_cultural JSONB).",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBienDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bien registrado con su placa oficial asignada."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "BienesController_findAll",
+        "summary": "Listar bienes con paginación y filtros multicriterio",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Término de búsqueda (placa, serial, nombre, marca)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por sede actual (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por categoría (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cuentadanteId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por cuentadante actual (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipoBien",
+            "required": false,
+            "in": "query",
+            "description": "DEVOLUTIVO, CONSUMO o CULTURAL",
+            "schema": {
+              "enum": [
+                "DEVOLUTIVO",
+                "CONSUMO",
+                "CULTURAL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoFisico",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "EXCELENTE",
+                "BUENO",
+                "REGULAR",
+                "MALO",
+                "INSERVIBLE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoOperativo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "DISPONIBLE",
+                "ASIGNADO",
+                "EN_PRESTAMO",
+                "EN_MANTENIMIENTO",
+                "EN_PROCESO_BAJA",
+                "DADO_DE_BAJA",
+                "PERDIDO_HURTADO"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de bienes con metadatos."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bienes/mis-bienes": {
+      "get": {
+        "operationId": "BienesController_findMisBienes",
+        "summary": "Consultar bienes asignados al cuentadante autenticado",
+        "description": "Retorna exclusivamente los activos bajo la responsabilidad legal del usuario en sesión.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de bienes a cargo del cuentadante."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bienes/publico/{id}": {
+      "get": {
+        "operationId": "BienesController_findPublicInfo",
+        "summary": "Consulta pública ligera vía escaneo de código QR",
+        "description": "Endpoint abierto que no requiere JWT, para verificar en campo la sede y autenticidad del bien.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ficha pública básica del activo."
+          },
+          "404": {
+            "description": "Activo no encontrado."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bienes/{id}/etiqueta-pdf": {
+      "get": {
+        "operationId": "BienesController_getEtiquetaPdf",
+        "summary": "Generar y descargar etiqueta adhesiva térmica con código QR en PDF",
+        "description": "Genera en memoria un documento PDF listo para imprimir en impresoras térmicas (50mm x 30mm o estándar).",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archivo binario PDF generado."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bienes/{id}": {
+      "get": {
+        "operationId": "BienesController_findOne",
+        "summary": "Consultar detalle completo de un bien por UUID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bien encontrado con archivos y ficha cultural."
+          },
+          "404": {
+            "description": "Bien no encontrado."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "BienesController_update",
+        "summary": "Modificar datos de un activo (Solo Almacén y Super Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBienDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Activo modificado."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "BienesController_remove",
+        "summary": "Borrado lógico de un activo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activo marcado como eliminado lógicamente."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bienes/{id}/archivos": {
+      "post": {
+        "operationId": "BienesController_uploadArchivo",
+        "summary": "Subir fotografía de evidencia o factura PDF a MinIO S3",
+        "description": "Guarda el archivo en el bucket S3 institucional y crea el registro en bien_archivos.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "tipoArchivo": {
+                    "type": "string",
+                    "enum": [
+                      "FOTO",
+                      "FACTURA",
+                      "MANUAL",
+                      "CONCEPTO_TECNICO",
+                      "OTRO"
+                    ],
+                    "example": "FOTO"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Archivo subido y vinculado exitosamente."
+          }
+        },
+        "tags": [
+          "Bienes e Inventario (Core)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/traslado": {
+      "post": {
+        "operationId": "MovimientosController_createTraslado",
+        "summary": "Registrar traslado o asignación masiva de bienes entre sedes",
+        "description": "Ejecuta una transacción atómica, genera el Acta Oficial en PDF con código hash SHA-256 y actualiza la ubicación y cuentadante.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTrasladoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Movimiento creado y acta generada en MinIO S3."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/prestamo": {
+      "post": {
+        "operationId": "MovimientosController_createPrestamo",
+        "summary": "Registrar préstamo temporal de equipos para eventos culturales a terceros",
+        "description": "Registra solicitante externo, motivo cultural, fecha perentoria de devolución y genera el acta ACTA-PRES.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePrestamoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Préstamo registrado y bienes en estado EN_PRESTAMO."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/{id}/retorno": {
+      "post": {
+        "operationId": "MovimientosController_retornoPrestamo",
+        "summary": "Registrar devolución de préstamo con inspección física de los activos",
+        "description": "Cierra el préstamo, actualiza el estado físico de cada activo y genera el Acta Oficial de Reintegro ACTA-DEV.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetornoPrestamoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bienes reintegrados al inventario disponible."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/prestamos/semaforo": {
+      "get": {
+        "operationId": "MovimientosController_getSemaforoPrestamos",
+        "summary": "Consultar semáforo operativo de préstamos para eventos",
+        "description": "Clasifica préstamos en VERDE (en plazo), AMARILLO (vence en < 24h) y ROJO (vencido).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resumen y listado clasificado por semáforo."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos": {
+      "get": {
+        "operationId": "MovimientosController_findAll",
+        "summary": "Listar movimientos y actas oficiales con filtros",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "tipoMovimiento",
+            "required": false,
+            "in": "query",
+            "description": "Tipo de movimiento",
+            "schema": {
+              "enum": [
+                "INGRESO",
+                "ASIGNACION",
+                "TRASLADO",
+                "PRESTAMO",
+                "DEVOLUCION_PRESTAMO",
+                "BAJA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Buscar por número de acta, evento o solicitante",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por sede origen o destino (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de movimientos."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/{id}/pdf": {
+      "get": {
+        "operationId": "MovimientosController_getActaPdf",
+        "summary": "Descargar o visualizar el documento PDF oficial del Acta",
+        "description": "Transmite el PDF con membrete institucional, tabla de bienes y hash SHA-256 impreso.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archivo binario PDF del acta."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/{id}": {
+      "get": {
+        "operationId": "MovimientosController_findOne",
+        "summary": "Consultar detalle completo de un movimiento por UUID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Movimiento encontrado con detalle de bienes."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movimientos/{id}/firmar": {
+      "post": {
+        "operationId": "MovimientosController_firmarActa",
+        "summary": "Firmar o aceptar digitalmente el Acta Oficial",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Acta marcada como firmada digitalmente."
+          }
+        },
+        "tags": [
+          "Movimientos, Actas y Préstamos (Kardex)"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bajas/solicitar": {
+      "post": {
+        "operationId": "BajasController_solicitarBaja",
+        "summary": "Registrar solicitud de baja para un activo inservible u obsoleto",
+        "description": "Pone el activo en estado EN_PROCESO_BAJA y adjunta el concepto técnico pericial.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitarBajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Solicitud de baja registrada exitosamente."
+          },
+          "400": {
+            "description": "El bien ya está en baja o en préstamo."
+          }
+        },
+        "tags": [
+          "Bajas de Inventario y Enajenaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bajas/{bienId}/aprobar": {
+      "post": {
+        "operationId": "BajasController_aprobarBaja",
+        "summary": "Aprobar formalmente la baja por parte del Comité",
+        "description": "Emite el Acta Oficial de Baja con hash SHA-256, genera el PDF respaldado en MinIO y bloquea permanentemente el activo a DADO_DE_BAJA.",
+        "parameters": [
+          {
+            "name": "bienId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AprobarBajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Baja aprobada y acta oficial emitida."
+          },
+          "400": {
+            "description": "El bien ya se encuentra dado de baja."
+          }
+        },
+        "tags": [
+          "Bajas de Inventario y Enajenaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bajas/{bienId}/rechazar": {
+      "post": {
+        "operationId": "BajasController_rechazarBaja",
+        "summary": "Rechazar la solicitud de baja por parte del Comité",
+        "description": "Retorna el bien a estado DISPONIBLE o ASIGNADO según la decisión del comité.",
+        "parameters": [
+          {
+            "name": "bienId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechazarBajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solicitud de baja rechazada."
+          }
+        },
+        "tags": [
+          "Bajas de Inventario y Enajenaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bajas/pendientes": {
+      "get": {
+        "operationId": "BajasController_getPendientes",
+        "summary": "Listado de bienes con solicitud de baja en trámite (EN_PROCESO_BAJA)",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Página actual",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Límite de registros por página",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Búsqueda por placa, serial o nombre del bien",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtro por ID de Sede",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Filtro por ID de Categoría",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado paginado de solicitudes pendientes."
+          }
+        },
+        "tags": [
+          "Bajas de Inventario y Enajenaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bajas/historico": {
+      "get": {
+        "operationId": "BajasController_getHistorico",
+        "summary": "Histórico de activos dados de baja definitiva (DADO_DE_BAJA)",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Página actual",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Límite de registros por página",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Búsqueda por placa, serial o nombre del bien",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtro por ID de Sede",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Filtro por ID de Categoría",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado paginado del histórico de bajas."
+          }
+        },
+        "tags": [
+          "Bajas de Inventario y Enajenaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/paz-y-salvo/consultar/{userId}": {
+      "get": {
+        "operationId": "PazYSalvoController_consultar",
+        "summary": "Consultar estado preventivo de custodia y bienes a cargo de un funcionario",
+        "description": "Retorna si el usuario está a Paz y Salvo (0 bienes activos a cargo) o lista los activos pendientes.",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta de custodia ejecutada exitosamente."
+          },
+          "404": {
+            "description": "Usuario no encontrado."
+          }
+        },
+        "tags": [
+          "Paz y Salvo de Inventario"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/paz-y-salvo/generar/{userId}": {
+      "post": {
+        "operationId": "PazYSalvoController_generar",
+        "summary": "Expedir Certificado Oficial de Paz y Salvo en PDF con QR y SHA-256",
+        "description": "Valida que el funcionario tenga 0 bienes activos asignados. Si tiene pendientes, rechaza con 400 Bad Request.",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Certificado de Paz y Salvo expedido exitosamente."
+          },
+          "400": {
+            "description": "El funcionario tiene bienes pendientes a su cargo."
+          }
+        },
+        "tags": [
+          "Paz y Salvo de Inventario"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/paz-y-salvo/validar/{codigo}": {
+      "get": {
+        "operationId": "PazYSalvoController_validar",
+        "summary": "Validación pública de autenticidad de un Certificado de Paz y Salvo",
+        "description": "Endpoint público consumible al escanear el código QR impreso en el certificado.",
+        "parameters": [
+          {
+            "name": "codigo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificado auténtico y verificado."
+          },
+          "404": {
+            "description": "Certificado no encontrado o no expedido."
+          }
+        },
+        "tags": [
+          "Paz y Salvo de Inventario"
+        ]
+      }
+    },
+    "/api/v1/reportes/inventario-general": {
+      "get": {
+        "operationId": "ReportesController_getInventarioGeneral",
+        "summary": "Reporte de Inventario General Valorizado (JSON o Excel)",
+        "description": "Genera el consolidado de activos valorizados con filtros por sede, categoría y estado. Admite descarga en libro Excel (.xlsx).",
+        "parameters": [
+          {
+            "name": "formato",
+            "required": false,
+            "in": "query",
+            "description": "Formato de salida del reporte",
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "excel"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por sede geográfica o casa de cultura",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por categoría del catálogo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipoBien",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por clasificación tripartita (DEVOLUTIVO, CONSUMO, CULTURAL)",
+            "schema": {
+              "enum": [
+                "DEVOLUTIVO",
+                "CONSUMO",
+                "CULTURAL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoFisico",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por condición física",
+            "schema": {
+              "enum": [
+                "EXCELENTE",
+                "BUENO",
+                "REGULAR",
+                "MALO",
+                "INSERVIBLE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoOperativo",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por estado operativo",
+            "schema": {
+              "enum": [
+                "DISPONIBLE",
+                "ASIGNADO",
+                "EN_PRESTAMO",
+                "EN_MANTENIMIENTO",
+                "EN_PROCESO_BAJA",
+                "DADO_DE_BAJA",
+                "PERDIDO_HURTADO"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Búsqueda libre por texto",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datos del inventario o archivo binario .xlsx."
+          }
+        },
+        "tags": [
+          "Reportes e Informes Contables y Patrimoniales"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reportes/depreciacion": {
+      "get": {
+        "operationId": "ReportesController_getDepreciacion",
+        "summary": "Cálculo de Depreciación Contable Lineal Mensual (JSON o Excel)",
+        "description": "Calcula la depreciación acumulada y saldos netos en libros para bienes Devolutivos. Excluye bienes de tipo CULTURAL.",
+        "parameters": [
+          {
+            "name": "formato",
+            "required": false,
+            "in": "query",
+            "description": "Formato de salida del reporte",
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "excel"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por sede geográfica o casa de cultura",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por categoría del catálogo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipoBien",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por clasificación tripartita (DEVOLUTIVO, CONSUMO, CULTURAL)",
+            "schema": {
+              "enum": [
+                "DEVOLUTIVO",
+                "CONSUMO",
+                "CULTURAL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoFisico",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por condición física",
+            "schema": {
+              "enum": [
+                "EXCELENTE",
+                "BUENO",
+                "REGULAR",
+                "MALO",
+                "INSERVIBLE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoOperativo",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por estado operativo",
+            "schema": {
+              "enum": [
+                "DISPONIBLE",
+                "ASIGNADO",
+                "EN_PRESTAMO",
+                "EN_MANTENIMIENTO",
+                "EN_PROCESO_BAJA",
+                "DADO_DE_BAJA",
+                "PERDIDO_HURTADO"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Búsqueda libre por texto",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datos contables de depreciación o archivo .xlsx."
+          }
+        },
+        "tags": [
+          "Reportes e Informes Contables y Patrimoniales"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reportes/patrimonio-cultural": {
+      "get": {
+        "operationId": "ReportesController_getPatrimonioCultural",
+        "summary": "Censo Especializado de Patrimonio Cultural y Obras de Arte (JSON o Excel)",
+        "description": "Catálogo patrimonial de esculturas, obras pictóricas, piezas arqueológicas e instrumentos históricos con ficha técnica.",
+        "parameters": [
+          {
+            "name": "formato",
+            "required": false,
+            "in": "query",
+            "description": "Formato de salida del reporte",
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "excel"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sedeId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por sede geográfica o casa de cultura",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por categoría del catálogo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipoBien",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por clasificación tripartita (DEVOLUTIVO, CONSUMO, CULTURAL)",
+            "schema": {
+              "enum": [
+                "DEVOLUTIVO",
+                "CONSUMO",
+                "CULTURAL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoFisico",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por condición física",
+            "schema": {
+              "enum": [
+                "EXCELENTE",
+                "BUENO",
+                "REGULAR",
+                "MALO",
+                "INSERVIBLE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "estadoOperativo",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por estado operativo",
+            "schema": {
+              "enum": [
+                "DISPONIBLE",
+                "ASIGNADO",
+                "EN_PRESTAMO",
+                "EN_MANTENIMIENTO",
+                "EN_PROCESO_BAJA",
+                "DADO_DE_BAJA",
+                "PERDIDO_HURTADO"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Búsqueda libre por texto",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catálogo cultural o archivo .xlsx."
+          }
+        },
+        "tags": [
+          "Reportes e Informes Contables y Patrimoniales"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reportes/kardex/{bienId}": {
+      "get": {
+        "operationId": "ReportesController_getKardexBien",
+        "summary": "Kardex Cronológico Histórico de un Activo",
+        "description": "Retorna la trazabilidad completa de traslados, préstamos, actas y novedades sufridas por el activo desde su registro.",
+        "parameters": [
+          {
+            "name": "bienId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial del kardex retornado exitosamente."
+          },
+          "404": {
+            "description": "Activo no encontrado."
+          }
+        },
+        "tags": [
+          "Reportes e Informes Contables y Patrimoniales"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/migracion/plantilla": {
+      "get": {
+        "operationId": "MigracionController_getPlantilla",
+        "summary": "Descargar plantilla oficial de importación masiva en formato Excel (.xlsx)",
+        "description": "Genera y descarga el libro de cálculo con los encabezados normalizados y las hojas de consulta de sedes y categorías.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Archivo binario Excel (.xlsx) con la plantilla oficial."
+          }
+        },
+        "tags": [
+          "Migración e Ingesta Masiva de Datos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/migracion/validar": {
+      "post": {
+        "operationId": "MigracionController_validarArchivo",
+        "summary": "Análisis y validación previa en memoria del archivo Excel (Dry-Run)",
+        "description": "Examina el archivo sin escribir en la base de datos. Detecta seriales duplicados, sedes o categorías inexistentes.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Diagnóstico del archivo con semáforo y detalle de inconsistencias."
+          },
+          "400": {
+            "description": "Archivo inválido o ausente."
+          }
+        },
+        "tags": [
+          "Migración e Ingesta Masiva de Datos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/migracion/importar": {
+      "post": {
+        "operationId": "MigracionController_importarDatos",
+        "summary": "Carga transaccional e ingesta masiva de inventario a la base de datos",
+        "description": "Valida y procesa el archivo Excel, genera automáticamente las placas consecutivas y crea los registros en la base de datos.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Importación masiva exitosa con resumen de conciliación."
+          },
+          "400": {
+            "description": "Errores de validación en el archivo que impiden la carga."
+          }
+        },
+        "tags": [
+          "Migración e Ingesta Masiva de Datos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "summary": "Iniciar sesión institucional",
+        "description": "Valida credenciales y emite tokens JWT. Bloquea la cuenta tras 5 intentos fallidos consecutivos.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inicio de sesión exitoso con tokens emitidos."
+          },
+          "401": {
+            "description": "Credenciales inválidas."
+          },
+          "423": {
+            "description": "Cuenta bloqueada temporalmente por fuerza bruta."
+          }
+        },
+        "tags": [
+          "Autenticación y Sesiones"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "summary": "Renovar par de tokens JWT",
+        "description": "Permite obtener un nuevo Access Token presentando un Refresh Token válido.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens renovados correctamente."
+          },
+          "401": {
+            "description": "Token de refresco inválido o expirado."
+          }
+        },
+        "tags": [
+          "Autenticación y Sesiones"
+        ]
+      }
+    },
+    "/api/v1/usuarios": {
+      "post": {
+        "operationId": "UsersController_create",
+        "summary": "Crear nuevo usuario institucional (Solo SUPER_ADMIN)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario creado exitosamente."
+          },
+          "409": {
+            "description": "Documento o email ya registrado."
+          }
+        },
+        "tags": [
+          "Usuarios y Cuentadantes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "UsersController_findAll",
+        "summary": "Listar usuarios registrados con paginación",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de usuarios."
+          }
+        },
+        "tags": [
+          "Usuarios y Cuentadantes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "get": {
+        "operationId": "UsersController_findOne",
+        "summary": "Consultar detalle de un usuario por UUID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario encontrado."
+          },
+          "404": {
+            "description": "Usuario no encontrado."
+          }
+        },
+        "tags": [
+          "Usuarios y Cuentadantes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "summary": "Modificar datos de un usuario (Solo SUPER_ADMIN)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuario modificado."
+          }
+        },
+        "tags": [
+          "Usuarios y Cuentadantes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_remove",
+        "summary": "Desactivar usuario mediante borrado lógico (Solo SUPER_ADMIN)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario marcado como borrado lógicamente."
+          }
+        },
+        "tags": [
+          "Usuarios y Cuentadantes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/sedes": {
+      "post": {
+        "operationId": "SedesController_create",
+        "summary": "Crear nueva sede territorial (Solo SUPER_ADMIN)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSedeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sede creada exitosamente."
+          },
+          "409": {
+            "description": "Código de sede ya registrado."
+          }
+        },
+        "tags": [
+          "Sedes y Casas de Cultura"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "SedesController_findAll",
+        "summary": "Listar todas las sedes y casas de cultura activas",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de sedes con conteo de bienes."
+          }
+        },
+        "tags": [
+          "Sedes y Casas de Cultura"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/sedes/{id}": {
+      "get": {
+        "operationId": "SedesController_findOne",
+        "summary": "Consultar detalle de una sede por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sede encontrada."
+          },
+          "404": {
+            "description": "Sede no encontrada."
+          }
+        },
+        "tags": [
+          "Sedes y Casas de Cultura"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "SedesController_update",
+        "summary": "Modificar datos de una sede (Solo SUPER_ADMIN)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSedeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sede actualizada."
+          },
+          "400": {
+            "description": "No se puede desactivar si tiene bienes."
+          }
+        },
+        "tags": [
+          "Sedes y Casas de Cultura"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "SedesController_remove",
+        "summary": "Desactivar sede lógicamente (Solo SUPER_ADMIN)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sede eliminada lógicamente."
+          }
+        },
+        "tags": [
+          "Sedes y Casas de Cultura"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/categorias": {
+      "post": {
+        "operationId": "CategoriasController_create",
+        "summary": "Crear nueva categoría de bienes (Solo SUPER_ADMIN)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Categoría creada exitosamente."
+          }
+        },
+        "tags": [
+          "Catálogo de Categorías"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "CategoriasController_findAll",
+        "summary": "Listar categorías activas con filtro opcional por tipo de bien",
+        "parameters": [
+          {
+            "name": "tipoBien",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "DEVOLUTIVO",
+                "CONSUMO",
+                "CULTURAL"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de categorías."
+          }
+        },
+        "tags": [
+          "Catálogo de Categorías"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/categorias/{id}": {
+      "get": {
+        "operationId": "CategoriasController_findOne",
+        "summary": "Consultar detalle de una categoría por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoría encontrada."
+          },
+          "404": {
+            "description": "Categoría no encontrada."
+          }
+        },
+        "tags": [
+          "Catálogo de Categorías"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "CategoriasController_update",
+        "summary": "Modificar categoría (Solo SUPER_ADMIN)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Categoría modificada."
+          }
+        },
+        "tags": [
+          "Catálogo de Categorías"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "API de Gestión de Inventario - Secretaría de Cultura",
+    "description": "Documentación técnica y endpoints del Sistema de Control de Activos, Cuentadantes, Bienes Culturales, Actas y Auditoría.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "Authorization",
+        "description": "Ingrese el Access Token JWT obtenido en /api/v1/auth/login",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "FichaCulturalDto": {
+        "type": "object",
+        "properties": {
+          "autor": {
+            "type": "string",
+            "example": "Maestro Rodrigo Arenas Betancourt"
+          },
+          "tecnica": {
+            "type": "string",
+            "example": "Fundición en bronce a la cera perdida"
+          },
+          "dimensiones": {
+            "type": "string",
+            "example": "185 x 90 x 75 cm"
+          },
+          "anioCreacion": {
+            "type": "string",
+            "example": "1974"
+          },
+          "estadoConservacion": {
+            "type": "string",
+            "example": "BUENO",
+            "description": "Condición de conservación patrimonial"
+          },
+          "avaluoHistorico": {
+            "type": "number",
+            "example": 85000000,
+            "description": "Avalúo pericial o histórico"
+          },
+          "tipoPatrimonio": {
+            "type": "string",
+            "example": "Escultura Monumental Mueble"
+          },
+          "observacionesConservacion": {
+            "type": "string",
+            "example": "Conservar bajo sombra y lubricar pátina semestralmente"
+          }
+        },
+        "required": [
+          "autor",
+          "tecnica",
+          "estadoConservacion"
+        ]
+      },
+      "CreateBienDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Saxofón Alto Eb Custom",
+            "description": "Nombre del activo"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Saxofón profesional laqueado dorado con estuche rígido y boquilla 4C"
+          },
+          "marca": {
+            "type": "string",
+            "example": "Yamaha"
+          },
+          "modelo": {
+            "type": "string",
+            "example": "YAS-62III"
+          },
+          "serialFabricante": {
+            "type": "string",
+            "example": "YAM-SAX-90812"
+          },
+          "categoriaId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "description": "UUID de la categoría"
+          },
+          "sedeActualId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440001",
+            "description": "UUID de la sede actual"
+          },
+          "cuentadanteActualId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440002",
+            "description": "UUID del cuentadante responsable (opcional si queda en almacén)"
+          },
+          "estadoFisico": {
+            "type": "string",
+            "enum": [
+              "EXCELENTE",
+              "BUENO",
+              "REGULAR",
+              "MALO",
+              "INSERVIBLE"
+            ],
+            "example": "EXCELENTE"
+          },
+          "estadoOperativo": {
+            "type": "string",
+            "enum": [
+              "DISPONIBLE",
+              "ASIGNADO",
+              "EN_PRESTAMO",
+              "EN_MANTENIMIENTO",
+              "EN_PROCESO_BAJA",
+              "DADO_DE_BAJA",
+              "PERDIDO_HURTADO"
+            ],
+            "example": "DISPONIBLE"
+          },
+          "valorAdquisicion": {
+            "type": "number",
+            "example": 8500000,
+            "description": "Valor de compra o avalúo inicial"
+          },
+          "valorResidual": {
+            "type": "number",
+            "example": 0,
+            "description": "Valor residual para depreciación"
+          },
+          "fechaAdquisicion": {
+            "type": "string",
+            "example": "2026-03-15",
+            "description": "Fecha de compra o ingreso"
+          },
+          "numeroFacturaContrato": {
+            "type": "string",
+            "example": "FACT-90812"
+          },
+          "proveedorNombre": {
+            "type": "string",
+            "example": "Instrumentos Musicales de Colombia S.A.S."
+          },
+          "cantidadStock": {
+            "type": "number",
+            "example": 1,
+            "description": "Cantidad en stock (1 para devolutivos o culturales)"
+          },
+          "fichaCultural": {
+            "description": "Ficha técnica para obras de arte y patrimonio cultural",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FichaCulturalDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "nombre",
+          "categoriaId",
+          "sedeActualId",
+          "estadoFisico",
+          "fechaAdquisicion"
+        ]
+      },
+      "UpdateBienDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Saxofón Alto Eb Custom Serie II"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Saxofón profesional laqueado dorado con estuche rígido y accesorios completos"
+          },
+          "marca": {
+            "type": "string",
+            "example": "Yamaha"
+          },
+          "modelo": {
+            "type": "string",
+            "example": "YAS-62III"
+          },
+          "serialFabricante": {
+            "type": "string",
+            "example": "YAM-SAX-90812"
+          },
+          "categoriaId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "sedeActualId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440001"
+          },
+          "cuentadanteActualId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440002"
+          },
+          "estadoFisico": {
+            "type": "string",
+            "enum": [
+              "EXCELENTE",
+              "BUENO",
+              "REGULAR",
+              "MALO",
+              "INSERVIBLE"
+            ],
+            "example": "BUENO"
+          },
+          "estadoOperativo": {
+            "type": "string",
+            "enum": [
+              "DISPONIBLE",
+              "ASIGNADO",
+              "EN_PRESTAMO",
+              "EN_MANTENIMIENTO",
+              "EN_PROCESO_BAJA",
+              "DADO_DE_BAJA",
+              "PERDIDO_HURTADO"
+            ],
+            "example": "ASIGNADO"
+          },
+          "valorAdquisicion": {
+            "type": "number",
+            "example": 8500000
+          },
+          "valorResidual": {
+            "type": "number",
+            "example": 0
+          },
+          "fechaAdquisicion": {
+            "type": "string",
+            "example": "2026-03-15"
+          },
+          "numeroFacturaContrato": {
+            "type": "string",
+            "example": "FACT-90812"
+          },
+          "proveedorNombre": {
+            "type": "string",
+            "example": "Instrumentos Musicales de Colombia S.A.S."
+          },
+          "cantidadStock": {
+            "type": "number",
+            "example": 1
+          },
+          "fichaCultural": {
+            "$ref": "#/components/schemas/FichaCulturalDto"
+          }
+        }
+      },
+      "CreateTrasladoDto": {
+        "type": "object",
+        "properties": {
+          "sedeDestinoId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440001",
+            "description": "UUID de la sede receptora a donde se trasladan los bienes"
+          },
+          "usuarioRecibeId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440002",
+            "description": "UUID del cuentadante que recibe la custodia (opcional si va a bodega)"
+          },
+          "bienesIds": {
+            "example": [
+              "550e8400-e29b-41d4-a716-446655440010",
+              "550e8400-e29b-41d4-a716-446655440011"
+            ],
+            "description": "Lista de UUIDs de los bienes a trasladar",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Dotación inicial para la sala de ensayos de la Escuela de Música Norte",
+            "description": "Motivo o justificación del traslado"
+          },
+          "observaciones": {
+            "type": "string",
+            "example": "Se entregan con sus respectivos cables de conexión y estuches",
+            "description": "Observaciones generales del movimiento"
+          }
+        },
+        "required": [
+          "sedeDestinoId",
+          "bienesIds"
+        ]
+      },
+      "CreatePrestamoDto": {
+        "type": "object",
+        "properties": {
+          "bienesIds": {
+            "example": [
+              "550e8400-e29b-41d4-a716-446655440010",
+              "550e8400-e29b-41d4-a716-446655440011"
+            ],
+            "description": "Lista de UUIDs de los bienes prestados",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "externoNombre": {
+            "type": "string",
+            "example": "Andrés Felipe Caicedo",
+            "description": "Nombre completo del solicitante o responsable externo"
+          },
+          "externoDocumento": {
+            "type": "string",
+            "example": "1098765432",
+            "description": "Cédula de ciudadanía o documento de identidad del solicitante"
+          },
+          "externoTelefono": {
+            "type": "string",
+            "example": "3157891234",
+            "description": "Teléfono de contacto del solicitante"
+          },
+          "eventoMotivo": {
+            "type": "string",
+            "example": "XII Festival de Teatro Callejero y Comparsas Comunitarias",
+            "description": "Evento cultural o motivo del préstamo"
+          },
+          "fechaLimiteDevolucion": {
+            "type": "string",
+            "example": "2026-08-25T18:00:00Z",
+            "description": "Fecha y hora límite de retorno improrrogable"
+          },
+          "observaciones": {
+            "type": "string",
+            "example": "Se entrega bajo compromiso escrito de custodia y retorno en óptimas condiciones",
+            "description": "Observaciones generales del préstamo"
+          }
+        },
+        "required": [
+          "bienesIds",
+          "externoNombre",
+          "externoDocumento",
+          "eventoMotivo",
+          "fechaLimiteDevolucion"
+        ]
+      },
+      "ItemRetornoDto": {
+        "type": "object",
+        "properties": {
+          "bienId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440010",
+            "description": "UUID del bien devuelto"
+          },
+          "estadoFisico": {
+            "type": "string",
+            "enum": [
+              "EXCELENTE",
+              "BUENO",
+              "REGULAR",
+              "MALO",
+              "INSERVIBLE"
+            ],
+            "example": "BUENO",
+            "description": "Estado físico del bien tras la inspección de retorno"
+          },
+          "observacionIndividual": {
+            "type": "string",
+            "example": "Presenta desgaste leve en bordes o rejilla de micrófono con abolladura",
+            "description": "Novedad o detalle específico detectado en la inspección física"
+          }
+        },
+        "required": [
+          "bienId",
+          "estadoFisico"
+        ]
+      },
+      "RetornoPrestamoDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Lista de bienes inspeccionados en la entrega de retorno",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemRetornoDto"
+            }
+          },
+          "observaciones": {
+            "type": "string",
+            "example": "Reintegro formal de equipos utilizados en el Festival de Teatro",
+            "description": "Observaciones generales del cierre del préstamo"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SolicitarBajaDto": {
+        "type": "object",
+        "properties": {
+          "bienId": {
+            "type": "string",
+            "description": "UUID del bien para el cual se solicita la baja de inventario",
+            "example": "d3b07384-d113-4a6c-94ee-989f5bc3a76e"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Motivo y justificación detallada de la solicitud de baja (daño irreparable, obsolescencia, hurto)",
+            "example": "Amplificador de guitarra con circuito principal quemado y sulfatado. Reparación técnica inviable económicamente."
+          },
+          "conceptoTecnicoTexto": {
+            "type": "string",
+            "description": "Concepto técnico pericial emitido por técnico o luthier",
+            "example": "Diagnóstico técnico N° 2026-045: transformador primario abierto y tarjeta de potencia quemada."
+          },
+          "soporteDocumentoUrl": {
+            "type": "string",
+            "description": "URL de soporte documental en storage (dictamen técnico PDF, denuncia de fiscalía)",
+            "example": "http://localhost:9010/cultura-activos-multimedia/bajas/concepto-tecnico-2026.pdf"
+          }
+        },
+        "required": [
+          "bienId",
+          "motivo"
+        ]
+      },
+      "AprobarBajaDto": {
+        "type": "object",
+        "properties": {
+          "numeroActaComite": {
+            "type": "string",
+            "description": "Número de acta de sesión del Comité de Bajas y Enajenaciones",
+            "example": "ACTA-COMITE-BAJAS-2026-003"
+          },
+          "fechaComite": {
+            "type": "string",
+            "description": "Fecha de sesión del Comité de Bajas (ISO 8601)",
+            "example": "2026-11-20T10:00:00.000Z"
+          },
+          "miembrosComite": {
+            "description": "Lista de nombres y cargos de los miembros del Comité de Bajas participantes",
+            "example": [
+              "Dra. María Carmenza Ortiz - Secretaria de Cultura",
+              "Ing. Carlos Restrepo - Director de Control Interno",
+              "Roberto Gómez - Almacenista General"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disposicionFinal": {
+            "type": "string",
+            "description": "Destino o disposición final autorizada para el bien",
+            "example": "Entrega a gestor ambiental certificado para disposición de residuos RAEE"
+          },
+          "observaciones": {
+            "type": "string",
+            "description": "Observaciones institucionales o precisiones adicionales del comité",
+            "example": "Se autoriza desmantelamiento previo de accesorios aprovechables."
+          }
+        },
+        "required": [
+          "numeroActaComite",
+          "fechaComite",
+          "miembrosComite",
+          "disposicionFinal"
+        ]
+      },
+      "RechazarBajaDto": {
+        "type": "object",
+        "properties": {
+          "motivoRechazo": {
+            "type": "string",
+            "description": "Motivo y observaciones del rechazo de la solicitud de baja por parte del Comité",
+            "example": "El activo puede ser reparado con presupuesto del contrato de mantenimiento preventivo N° 2026-10."
+          },
+          "estadoDestino": {
+            "type": "string",
+            "description": "Estado operativo al cual retornará el bien tras el rechazo",
+            "enum": [
+              "DISPONIBLE",
+              "ASIGNADO",
+              "EN_MANTENIMIENTO"
+            ],
+            "default": "DISPONIBLE"
+          }
+        },
+        "required": [
+          "motivoRechazo"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "almacen@cultura.gov.co",
+            "description": "Correo electrónico institucional del usuario"
+          },
+          "password": {
+            "type": "string",
+            "example": "AlmacenCultura2026!",
+            "description": "Contraseña de acceso"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh Token emitido previamente"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "numeroDocumento": {
+            "type": "string",
+            "example": "1098765432",
+            "description": "Número de documento de identidad"
+          },
+          "nombreCompleto": {
+            "type": "string",
+            "example": "Andrea del Pilar Jiménez",
+            "description": "Nombres y apellidos completos"
+          },
+          "email": {
+            "type": "string",
+            "example": "andrea.jimenez@cultura.gov.co",
+            "description": "Correo electrónico"
+          },
+          "password": {
+            "type": "string",
+            "example": "ClaveSegura2026*",
+            "description": "Contraseña inicial"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "3157891234",
+            "description": "Teléfono de contacto"
+          },
+          "cargo": {
+            "type": "string",
+            "example": "Docente de Danzas Tradicionales",
+            "description": "Cargo oficial"
+          },
+          "dependencia": {
+            "type": "string",
+            "example": "Escuela de Artes Populares",
+            "description": "Dependencia"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "ALMACENISTA",
+              "CUENTADANTE",
+              "AUDITOR"
+            ],
+            "example": "CUENTADANTE",
+            "description": "Rol en el sistema RBAC"
+          }
+        },
+        "required": [
+          "numeroDocumento",
+          "nombreCompleto",
+          "email",
+          "password",
+          "rol"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "nombreCompleto": {
+            "type": "string",
+            "example": "Andrea del Pilar Jiménez"
+          },
+          "email": {
+            "type": "string",
+            "example": "andrea.jimenez@cultura.gov.co"
+          },
+          "password": {
+            "type": "string",
+            "example": "NuevaClaveSegura2026*"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "3157891234"
+          },
+          "cargo": {
+            "type": "string",
+            "example": "Coordinadora de Formación"
+          },
+          "dependencia": {
+            "type": "string",
+            "example": "Dirección de Patrimonio"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "ALMACENISTA",
+              "CUENTADANTE",
+              "AUDITOR"
+            ],
+            "example": "ALMACENISTA"
+          }
+        }
+      },
+      "CreateSedeDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Casa de la Cultura Comuna 5",
+            "description": "Nombre oficial de la sede"
+          },
+          "codigo": {
+            "type": "string",
+            "example": "SEDE-CC-05",
+            "description": "Código único administrativo de la sede"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Calle 50 # 12-30",
+            "description": "Dirección física"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "6067891234",
+            "description": "Teléfono de contacto"
+          },
+          "responsableNombre": {
+            "type": "string",
+            "example": "Lic. Claudia Patricia Restrepo",
+            "description": "Responsable de la sede"
+          }
+        },
+        "required": [
+          "nombre",
+          "codigo"
+        ]
+      },
+      "UpdateSedeDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Casa de la Cultura Comuna 5 Renaciente"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Calle 50 # 12-30 Interior 2"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "6067891234"
+          },
+          "responsableNombre": {
+            "type": "string",
+            "example": "Lic. Claudia Patricia Restrepo"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "CreateCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Instrumentos de Cuerda Frotada",
+            "description": "Nombre de la categoría"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Violines, violas y chelos para la orquesta juvenil"
+          },
+          "tipoBien": {
+            "type": "string",
+            "enum": [
+              "DEVOLUTIVO",
+              "CONSUMO",
+              "CULTURAL"
+            ],
+            "example": "DEVOLUTIVO",
+            "description": "Naturaleza normativa del bien"
+          },
+          "vidaUtilMeses": {
+            "type": "number",
+            "example": 120,
+            "description": "Vida útil estimada en meses para depreciación"
+          },
+          "codigoContable": {
+            "type": "string",
+            "example": "167001",
+            "description": "Código contable institucional"
+          }
+        },
+        "required": [
+          "nombre",
+          "tipoBien"
+        ]
+      },
+      "UpdateCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Instrumentos de Cuerda Frotada y Pulsada"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Violines, violas, chelos, tiples y guitarras"
+          },
+          "tipoBien": {
+            "type": "string",
+            "enum": [
+              "DEVOLUTIVO",
+              "CONSUMO",
+              "CULTURAL"
+            ],
+            "example": "DEVOLUTIVO"
+          },
+          "vidaUtilMeses": {
+            "type": "number",
+            "example": 120
+          },
+          "codigoContable": {
+            "type": "string",
+            "example": "167001"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      }
+    }
+  }
+}

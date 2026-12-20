@@ -1,0 +1,647 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { api } from '@/lib/api';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import {
+  Building2,
+  Users,
+  Plus,
+  Search,
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Loader2,
+  Mail,
+  Phone,
+  MapPin,
+  UserCheck,
+} from 'lucide-react';
+import { Rol } from '@/types/api';
+
+interface Sede {
+  id: string;
+  codigo: string;
+  nombre: string;
+  direccion: string | null;
+  telefono: string | null;
+  responsableNombre: string | null;
+  isActive: boolean;
+  _count?: {
+    bienes: number;
+  };
+}
+
+interface Usuario {
+  id: string;
+  nombreCompleto: string;
+  numeroDocumento: string;
+  email: string;
+  rol: Rol;
+  cargo: string | null;
+  dependencia: string | null;
+  telefono: string | null;
+  isActive: boolean;
+}
+
+export default function AdministracionPage() {
+  const [tab, setTab] = useState<'sedes' | 'usuarios'>('sedes');
+  const [sedes, setSedes] = useState<Sede[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [search, setSearch] = useState<string>('');
+
+  // Modal Nueva Sede
+  const [modalSedeOpen, setModalSedeOpen] = useState<boolean>(false);
+  const [guardandoSede, setGuardandoSede] = useState<boolean>(false);
+  const [formSede, setFormSede] = useState({
+    codigo: '',
+    nombre: '',
+    direccion: '',
+    telefono: '',
+    responsableNombre: '',
+  });
+
+  // Modal Nuevo Usuario
+  const [modalUserOpen, setModalUserOpen] = useState<boolean>(false);
+  const [guardandoUser, setGuardandoUser] = useState<boolean>(false);
+  const [formUser, setFormUser] = useState({
+    nombreCompleto: '',
+    numeroDocumento: '',
+    email: '',
+    password: '',
+    rol: 'CUENTADANTE' as Rol,
+    cargo: '',
+    dependencia: '',
+    telefono: '',
+  });
+
+  useEffect(() => {
+    cargarDatos();
+  }, [tab]);
+
+  const cargarDatos = async () => {
+    setLoading(true);
+    try {
+      if (tab === 'sedes') {
+        const res = await api.get<Sede[]>('/sedes');
+        setSedes(res || []);
+      } else {
+        const res = await api.get<{ data: Usuario[] }>('/usuarios?limit=100');
+        setUsuarios(res?.data || []);
+      }
+    } catch (err) {
+      console.error('Error cargando datos administrativos:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCrearSede = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formSede.nombre.trim() || !formSede.codigo.trim()) {
+      alert('El nombre y el código de la sede son obligatorios.');
+      return;
+    }
+
+    setGuardandoSede(true);
+    try {
+      await api.post('/sedes', {
+        codigo: formSede.codigo.trim().toUpperCase(),
+        nombre: formSede.nombre.trim(),
+        direccion: formSede.direccion.trim() || undefined,
+        telefono: formSede.telefono.trim() || undefined,
+        responsableNombre: formSede.responsableNombre.trim() || undefined,
+      });
+      setModalSedeOpen(false);
+      setFormSede({ codigo: '', nombre: '', direccion: '', telefono: '', responsableNombre: '' });
+      cargarDatos();
+    } catch (err: any) {
+      alert(`Error al registrar la sede: ${err.message}`);
+    } finally {
+      setGuardandoSede(false);
+    }
+  };
+
+  const handleCrearUsuario = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      !formUser.nombreCompleto.trim() ||
+      !formUser.numeroDocumento.trim() ||
+      !formUser.email.trim() ||
+      !formUser.password
+    ) {
+      alert('Nombre, documento, correo electrónico y contraseña son obligatorios.');
+      return;
+    }
+
+    setGuardandoUser(true);
+    try {
+      await api.post('/usuarios', {
+        nombreCompleto: formUser.nombreCompleto.trim(),
+        numeroDocumento: formUser.numeroDocumento.trim(),
+        email: formUser.email.trim().toLowerCase(),
+        password: formUser.password,
+        rol: formUser.rol,
+        cargo: formUser.cargo.trim() || undefined,
+        dependencia: formUser.dependencia.trim() || undefined,
+        telefono: formUser.telefono.trim() || undefined,
+      });
+      setModalUserOpen(false);
+      setFormUser({
+        nombreCompleto: '',
+        numeroDocumento: '',
+        email: '',
+        password: '',
+        rol: 'CUENTADANTE',
+        cargo: '',
+        dependencia: '',
+        telefono: '',
+      });
+      cargarDatos();
+    } catch (err: any) {
+      alert(`Error al registrar usuario: ${err.message}`);
+    } finally {
+      setGuardandoUser(false);
+    }
+  };
+
+  const filteredSedes = sedes.filter(
+    (s) =>
+      s.nombre.toLowerCase().includes(search.toLowerCase()) ||
+      s.codigo.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  const filteredUsuarios = usuarios.filter(
+    (u) =>
+      u.nombreCompleto.toLowerCase().includes(search.toLowerCase()) ||
+      u.numeroDocumento.includes(search) ||
+      u.email.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  const getRolBadge = (rol: Rol) => {
+    switch (rol) {
+      case 'SUPER_ADMIN':
+        return (
+          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-900 text-white">
+            SUPER_ADMIN
+          </span>
+        );
+      case 'ALMACENISTA':
+        return (
+          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-100 text-sky-900 border border-sky-300">
+            ALMACENISTA
+          </span>
+        );
+      case 'AUDITOR':
+        return (
+          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-100 text-purple-900 border border-purple-300">
+            AUDITOR
+          </span>
+        );
+      case 'CUENTADANTE':
+        return (
+          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+            CUENTADANTE
+          </span>
+        );
+      default:
+        return <span>{rol}</span>;
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Encabezado Oficial */}
+      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                GOBERNANZA Y CONTROL DE ACCESO
+              </span>
+              <span className="text-slate-300">&bull;</span>
+              <span className="text-[11px] font-mono font-semibold text-slate-700">
+                SEGREGACIÓN DE FUNCIONES RBAC
+              </span>
+            </div>
+            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
+              Catálogo de Sedes Territoriales y Cuentadantes
+            </h1>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Administración de casas de cultura, centros de exhibición y asignación notarial de usuarios del sistema.
+            </p>
+          </div>
+
+          <Button
+            onClick={() => (tab === 'sedes' ? setModalSedeOpen(true) : setModalUserOpen(true))}
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs h-9 shrink-0 shadow-xs"
+          >
+            <Plus className="w-3.5 h-3.5 mr-1.5" />
+            {tab === 'sedes' ? 'Nueva Sede Territorial' : 'Nuevo Usuario Institucional'}
+          </Button>
+        </div>
+      </div>
+
+      {/* Terminal de Administración */}
+      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
+        {/* Barra Superior Integrada: Pestañas y Filtro */}
+        <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                setTab('sedes');
+                setSearch('');
+              }}
+              className={`px-3 py-1.5 font-bold rounded transition-all flex items-center gap-2 ${
+                tab === 'sedes'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              Sedes y Casas de Cultura ({sedes.length})
+            </button>
+
+            <button
+              onClick={() => {
+                setTab('usuarios');
+                setSearch('');
+              }}
+              className={`px-3 py-1.5 font-bold rounded transition-all flex items-center gap-2 ${
+                tab === 'usuarios'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              Usuarios y Cuentadantes ({usuarios.length})
+            </button>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+            <input
+              type="text"
+              placeholder={tab === 'sedes' ? 'Buscar sede por código o nombre...' : 'Buscar funcionario por nombre o CC...'}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-8 pr-3 py-1 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+          </div>
+        </div>
+
+        {/* TAB 1: SEDES */}
+        {tab === 'sedes' && (
+          <div>
+            {loading ? (
+              <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+                <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
+                <p className="text-xs font-semibold text-slate-800">Cargando catálogo territorial...</p>
+              </div>
+            ) : filteredSedes.length === 0 ? (
+              <div className="p-12 text-center text-slate-400 text-xs">
+                No se encontraron sedes con los criterios ingresados.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                    <tr>
+                      <th className="px-4 py-3">Código Sede</th>
+                      <th className="px-4 py-3">Nombre Oficial</th>
+                      <th className="px-4 py-3">Dirección Física</th>
+                      <th className="px-4 py-3">Teléfono</th>
+                      <th className="px-4 py-3">Director / Responsable</th>
+                      <th className="px-4 py-3 text-center">Bienes Asignados</th>
+                      <th className="px-4 py-3 text-center">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredSedes.map((s) => (
+                      <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-2.5 font-mono font-bold text-slate-900">{s.codigo}</td>
+                        <td className="px-4 py-2.5 font-medium text-slate-900">{s.nombre}</td>
+                        <td className="px-4 py-2.5 text-slate-600">{s.direccion || 'No registrada'}</td>
+                        <td className="px-4 py-2.5 font-mono text-slate-600">{s.telefono || 'N/A'}</td>
+                        <td className="px-4 py-2.5 text-slate-700">{s.responsableNombre || 'Sin asignar'}</td>
+                        <td className="px-4 py-2.5 text-center font-mono font-bold text-slate-800">
+                          {s._count?.bienes ?? '-'}
+                        </td>
+                        <td className="px-4 py-2.5 text-center">
+                          {s.isActive ? (
+                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              Activa
+                            </span>
+                          ) : (
+                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                              Inactiva
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: USUARIOS */}
+        {tab === 'usuarios' && (
+          <div>
+            {loading ? (
+              <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+                <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
+                <p className="text-xs font-semibold text-slate-800">Cargando catálogo de funcionarios...</p>
+              </div>
+            ) : filteredUsuarios.length === 0 ? (
+              <div className="p-12 text-center text-slate-400 text-xs">
+                No se encontraron usuarios con los criterios ingresados.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                    <tr>
+                      <th className="px-4 py-3">Funcionario / Cuentadante</th>
+                      <th className="px-4 py-3">Documento (CC)</th>
+                      <th className="px-4 py-3">Correo Institucional</th>
+                      <th className="px-4 py-3">Rol RBAC</th>
+                      <th className="px-4 py-3">Cargo y Dependencia</th>
+                      <th className="px-4 py-3 text-center">Condición</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredUsuarios.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-2.5 font-medium text-slate-900">
+                          {u.nombreCompleto}
+                          {u.telefono && (
+                            <span className="block text-[10px] text-slate-400 font-mono">
+                              Tel: {u.telefono}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-slate-800 font-bold">{u.numeroDocumento}</td>
+                        <td className="px-4 py-2.5 font-mono text-slate-600">{u.email}</td>
+                        <td className="px-4 py-2.5">{getRolBadge(u.rol)}</td>
+                        <td className="px-4 py-2.5 text-slate-700">
+                          {u.cargo || 'Funcionario'}
+                          {u.dependencia && (
+                            <span className="block text-[10px] text-slate-500">{u.dependencia}</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 text-center">
+                          {u.isActive ? (
+                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              Habilitado
+                            </span>
+                          ) : (
+                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                              Deshabilitado
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Modal Nueva Sede */}
+      <Modal
+        isOpen={modalSedeOpen}
+        onClose={() => setModalSedeOpen(false)}
+        title="Crear Nueva Sede Territorial"
+        description="Incorpore una nueva casa de cultura o centro formativo a la red patrimonial."
+      >
+        <form onSubmit={handleCrearSede} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Código Único de la Sede *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Ej: SEDE-NORTE, CC-COMUNA-3"
+              value={formSede.codigo}
+              onChange={(e) => setFormSede({ ...formSede, codigo: e.target.value })}
+              className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono uppercase bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Nombre Oficial de la Sede *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Ej: Casa de la Cultura San Fernando"
+              value={formSede.nombre}
+              onChange={(e) => setFormSede({ ...formSede, nombre: e.target.value })}
+              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Dirección Física
+            </label>
+            <input
+              type="text"
+              placeholder="Ej: Carrera 24 # 35-10"
+              value={formSede.direccion}
+              onChange={(e) => setFormSede({ ...formSede, direccion: e.target.value })}
+              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Teléfono</label>
+              <input
+                type="text"
+                placeholder="Ej: 6067341200"
+                value={formSede.telefono}
+                onChange={(e) => setFormSede({ ...formSede, telefono: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Director / Responsable</label>
+              <input
+                type="text"
+                placeholder="Nombre del director"
+                value={formSede.responsableNombre}
+                onChange={(e) => setFormSede({ ...formSede, responsableNombre: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+            <Button type="button" variant="outline" size="sm" onClick={() => setModalSedeOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={guardandoSede}
+              size="sm"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
+            >
+              {guardandoSede ? 'Guardando...' : 'Guardar Sede'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Nuevo Usuario */}
+      <Modal
+        isOpen={modalUserOpen}
+        onClose={() => setModalUserOpen(false)}
+        title="Registrar Usuario Institucional"
+        description="Cree una cuenta para cuentadantes, almacenistas, auditores o administradores."
+      >
+        <form onSubmit={handleCrearUsuario} className="space-y-4 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Nombres y Apellidos Completos *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: María José Gómez"
+                value={formUser.nombreCompleto}
+                onChange={(e) => setFormUser({ ...formUser, nombreCompleto: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Cédula / N° Documento *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: 1098765432"
+                value={formUser.numeroDocumento}
+                onChange={(e) => setFormUser({ ...formUser, numeroDocumento: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Correo Electrónico Oficial *
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="usuario@cultura.gov.co"
+                value={formUser.email}
+                onChange={(e) => setFormUser({ ...formUser, email: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Contraseña Temporal *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="Mínimo 6 caracteres"
+                value={formUser.password}
+                onChange={(e) => setFormUser({ ...formUser, password: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Rol en el Sistema (RBAC) *
+              </label>
+              <select
+                value={formUser.rol}
+                onChange={(e) => setFormUser({ ...formUser, rol: e.target.value as Rol })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+              >
+                <option value="CUENTADANTE">CUENTADANTE (Custodio de Activos)</option>
+                <option value="ALMACENISTA">ALMACENISTA (Operador General)</option>
+                <option value="AUDITOR">AUDITOR (Control Interno)</option>
+                <option value="SUPER_ADMIN">SUPER_ADMIN (Acceso Total)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Teléfono de Contacto
+              </label>
+              <input
+                type="text"
+                placeholder="Ej: 3105551234"
+                value={formUser.telefono}
+                onChange={(e) => setFormUser({ ...formUser, telefono: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Cargo Oficial</label>
+              <input
+                type="text"
+                placeholder="Ej: Docente de Música, Curador"
+                value={formUser.cargo}
+                onChange={(e) => setFormUser({ ...formUser, cargo: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Dependencia o Área</label>
+              <input
+                type="text"
+                placeholder="Ej: Escuela de Artes, Patrimonio"
+                value={formUser.dependencia}
+                onChange={(e) => setFormUser({ ...formUser, dependencia: e.target.value })}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+            <Button type="button" variant="outline" size="sm" onClick={() => setModalUserOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={guardandoUser}
+              size="sm"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
+            >
+              {guardandoUser ? 'Registrando...' : 'Registrar Usuario'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

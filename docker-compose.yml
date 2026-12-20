@@ -1,0 +1,81 @@
+services:
+  # ============================================================================
+  # 1. BASE DE DATOS: PostgreSQL 16 con soporte nativo UUID y JSONB
+  # ============================================================================
+  cultura_postgres:
+    image: postgres:16-alpine
+    container_name: cultura_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cultura_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CulturaAdmin2026_SecurePass!}
+      POSTGRES_DB: ${POSTGRES_DB:-cultura_inventario_db}
+      TZ: America/Bogota
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docs/03_ARQUITECTURA_Y_BD/02_modelo_datos_ddl.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cultura_admin} -d ${POSTGRES_DB:-cultura_inventario_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cultura_network
+
+  # ============================================================================
+  # 2. ALMACENAMIENTO DE ARCHIVOS: MinIO (S3 Compatible)
+  # ============================================================================
+  cultura_minio:
+    image: minio/minio:RELEASE.2024-06-04T19-20-08Z
+    container_name: cultura_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio_cultura_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-MinioAdminCultura2026_SecurePass!}
+      TZ: America/Bogota
+    ports:
+      - "${MINIO_PORT:-9010}:9000"
+      - "${MINIO_CONSOLE_PORT:-9011}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - cultura_network
+
+  # ============================================================================
+  # 3. AUTO-PROVISIÓN DE BUCKET MINIO: Crea el bucket de activos multimedia
+  # ============================================================================
+  cultura_minio_provision:
+    image: minio/mc:RELEASE.2024-03-30T15-31-00Z
+    container_name: cultura_minio_provision
+    depends_on:
+      cultura_minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set local http://cultura_minio:9000 ${MINIO_ROOT_USER:-minio_cultura_admin} ${MINIO_ROOT_PASSWORD:-MinioAdminCultura2026_SecurePass!};
+      /usr/bin/mc mb --ignore-existing local/${S3_BUCKET_NAME:-cultura-activos-multimedia};
+      /usr/bin/mc anonymous set download local/${S3_BUCKET_NAME:-cultura-activos-multimedia}/public;
+      echo 'Bucket ${S3_BUCKET_NAME:-cultura-activos-multimedia} inicializado con exito.';
+      exit 0;
+      "
+    networks:
+      - cultura_network
+
+networks:
+  cultura_network:
+    driver: bridge
+    name: cultura_network
+
+volumes:
+  postgres_data:
+    name: cultura_postgres_data
+  minio_data:
+    name: cultura_minio_data

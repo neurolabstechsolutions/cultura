@@ -1,0 +1,273 @@
+// ==============================================================================
+// PRISMA SCHEMA - SISTEMA DE GESTIÓN DE INVENTARIO (SECRETARÍA DE CULTURA)
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------------------
+// ENUMS
+// ------------------------------------------------------------------------------
+
+enum Rol {
+  SUPER_ADMIN
+  ALMACENISTA
+  CUENTADANTE
+  AUDITOR
+}
+
+enum TipoBien {
+  DEVOLUTIVO
+  CONSUMO
+  CULTURAL
+}
+
+enum EstadoFisico {
+  EXCELENTE
+  BUENO
+  REGULAR
+  MALO
+  INSERVIBLE
+}
+
+enum EstadoOperativo {
+  DISPONIBLE
+  ASIGNADO
+  EN_PRESTAMO
+  EN_MANTENIMIENTO
+  EN_PROCESO_BAJA
+  DADO_DE_BAJA
+  PERDIDO_HURTADO
+}
+
+enum TipoArchivo {
+  FOTO
+  FACTURA
+  MANUAL
+  CONCEPTO_TECNICO
+  OTRO
+}
+
+enum TipoMovimiento {
+  INGRESO
+  ASIGNACION
+  TRASLADO
+  PRESTAMO
+  DEVOLUCION_PRESTAMO
+  BAJA
+}
+
+enum AccionAudit {
+  INSERT
+  UPDATE
+  SOFT_DELETE
+}
+
+// ------------------------------------------------------------------------------
+// 1. SEDES Y CASAS DE CULTURA
+// ------------------------------------------------------------------------------
+model Sede {
+  id                String       @id @default(uuid()) @db.Uuid
+  nombre            String       @db.VarChar(150)
+  codigo            String       @unique @db.VarChar(20)
+  direccion         String?      @db.Text
+  telefono          String?      @db.VarChar(50)
+  responsableNombre String?      @map("responsable_nombre") @db.VarChar(150)
+  isActive          Boolean      @default(true) @map("is_active")
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt         DateTime?    @map("deleted_at") @db.Timestamptz
+
+  // Relaciones
+  bienes             Bien[]
+  movimientosOrigen  Movimiento[] @relation("SedeOrigen")
+  movimientosDestino Movimiento[] @relation("SedeDestino")
+
+  @@map("sedes")
+}
+
+// ------------------------------------------------------------------------------
+// 2. USUARIOS Y ROLES (RBAC)
+// ------------------------------------------------------------------------------
+model Usuario {
+  id                  String       @id @default(uuid()) @db.Uuid
+  numeroDocumento     String       @unique @map("numero_documento") @db.VarChar(30)
+  nombreCompleto      String       @map("nombre_completo") @db.VarChar(150)
+  email               String       @unique @db.VarChar(150)
+  passwordHash        String       @map("password_hash") @db.Text
+  telefono            String?      @db.VarChar(50)
+  cargo               String?      @db.VarChar(100)
+  dependencia         String?      @db.VarChar(100)
+  rol                 Rol          @default(CUENTADANTE)
+  isActive            Boolean      @default(true) @map("is_active")
+  failedLoginAttempts Int          @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?    @map("locked_until") @db.Timestamptz
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt           DateTime?    @map("deleted_at") @db.Timestamptz
+
+  // Relaciones
+  bienesAsignados    Bien[]
+  archivosSubidos    BienArchivo[]
+  movimientosEntrega Movimiento[]  @relation("UsuarioEntrega")
+  movimientosRecibe  Movimiento[]  @relation("UsuarioRecibe")
+  auditLogs          AuditLog[]
+
+  @@map("usuarios")
+}
+
+// ------------------------------------------------------------------------------
+// 3. CATEGORÍAS DE BIENES
+// ------------------------------------------------------------------------------
+model Categoria {
+  id             String       @id @default(uuid()) @db.Uuid
+  nombre         String       @db.VarChar(100)
+  descripcion    String?      @db.Text
+  tipoBien       TipoBien     @map("tipo_bien")
+  vidaUtilMeses  Int          @default(0) @map("vida_util_meses")
+  codigoContable String?      @map("codigo_contable") @db.VarChar(50)
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relaciones
+  bienes Bien[]
+
+  @@map("categorias")
+}
+
+// ------------------------------------------------------------------------------
+// 4. BIENES (HOJA DE VIDA MAESTRA)
+// ------------------------------------------------------------------------------
+model Bien {
+  id                     String          @id @default(uuid()) @db.Uuid
+  placaInventario        String          @unique @map("placa_inventario") @db.VarChar(50)
+  serialFabricante       String?         @map("serial_fabricante") @db.VarChar(100)
+  nombre                 String          @db.VarChar(200)
+  descripcion            String?         @db.Text
+  marca                  String?         @db.VarChar(100)
+  modelo                 String?         @db.VarChar(100)
+  categoriaId            String          @map("categoria_id") @db.Uuid
+  sedeActualId           String          @map("sede_actual_id") @db.Uuid
+  cuentadanteActualId    String?         @map("cuentadante_actual_id") @db.Uuid
+  estadoFisico           EstadoFisico    @map("estado_fisico")
+  estadoOperativo        EstadoOperativo @map("estado_operativo")
+  valorAdquisicion       Decimal         @default(0.00) @map("valor_adquisicion") @db.Decimal(15, 2)
+  valorResidual          Decimal         @default(0.00) @map("valor_residual") @db.Decimal(15, 2)
+  fechaAdquisicion       DateTime        @map("fecha_adquisicion") @db.Date
+  numeroFacturaContrato  String?         @map("numero_factura_contrato") @db.VarChar(100)
+  proveedorNombre        String?         @map("proveedor_nombre") @db.VarChar(150)
+  fichaCultural          Json?           @map("ficha_cultural")
+  cantidadStock          Int             @default(1) @map("cantidad_stock")
+  qrCodeUrl              String?         @map("qr_code_url") @db.Text
+  createdAt              DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt              DateTime?       @map("deleted_at") @db.Timestamptz
+
+  // Relaciones
+  categoria          Categoria            @relation(fields: [categoriaId], references: [id])
+  sedeActual         Sede                 @relation(fields: [sedeActualId], references: [id])
+  cuentadanteActual  Usuario?             @relation(fields: [cuentadanteActualId], references: [id])
+  archivos           BienArchivo[]
+  detallesMovimiento MovimientoDetalle[]
+
+  @@map("bienes")
+}
+
+// ------------------------------------------------------------------------------
+// 5. EVIDENCIAS Y DOCUMENTOS DEL BIEN
+// ------------------------------------------------------------------------------
+model BienArchivo {
+  id             String       @id @default(uuid()) @db.Uuid
+  bienId         String       @map("bien_id") @db.Uuid
+  tipoArchivo    TipoArchivo  @map("tipo_archivo")
+  nombreOriginal String       @map("nombre_original") @db.VarChar(255)
+  mimeType       String       @map("mime_type") @db.VarChar(100)
+  tamanioBytes   BigInt       @map("tamanio_bytes")
+  urlStorage     String       @map("url_storage") @db.Text
+  subidoPor      String       @map("subido_por") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relaciones
+  bien    Bien    @relation(fields: [bienId], references: [id])
+  usuario Usuario @relation(fields: [subidoPor], references: [id])
+
+  @@map("bien_archivos")
+}
+
+// ------------------------------------------------------------------------------
+// 6. MOVIMIENTOS Y ACTAS OFICIALES (KARDEX)
+// ------------------------------------------------------------------------------
+model Movimiento {
+  id                     String           @id @default(uuid()) @db.Uuid
+  numeroActa             String           @unique @map("numero_acta") @db.VarChar(50)
+  tipoMovimiento         TipoMovimiento   @map("tipo_movimiento")
+  sedeOrigenId           String?          @map("sede_origen_id") @db.Uuid
+  sedeDestinoId          String?          @map("sede_destino_id") @db.Uuid
+  usuarioEntregaId       String           @map("usuario_entrega_id") @db.Uuid
+  usuarioRecibeId        String?          @map("usuario_recibe_id") @db.Uuid
+  externoNombre          String?          @map("externo_nombre") @db.VarChar(150)
+  externoDocumento       String?          @map("externo_documento") @db.VarChar(50)
+  externoTelefono        String?          @map("externo_telefono") @db.VarChar(50)
+  eventoMotivo           String?          @map("evento_motivo") @db.Text
+  fechaLimiteDevolucion  DateTime?        @map("fecha_limite_devolucion") @db.Timestamptz
+  fechaDevolucionReal    DateTime?        @map("fecha_devolucion_real") @db.Timestamptz
+  observaciones          String?          @db.Text
+  actaPdfUrl             String?          @map("acta_pdf_url") @db.Text
+  firmadoDigitalmente    Boolean          @default(false) @map("firmado_digitalmente")
+  hashIntegridad         String           @map("hash_integridad") @db.VarChar(64)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relaciones
+  sedeOrigen     Sede?                @relation("SedeOrigen", fields: [sedeOrigenId], references: [id])
+  sedeDestino    Sede?                @relation("SedeDestino", fields: [sedeDestinoId], references: [id])
+  usuarioEntrega Usuario              @relation("UsuarioEntrega", fields: [usuarioEntregaId], references: [id])
+  usuarioRecibe  Usuario?             @relation("UsuarioRecibe", fields: [usuarioRecibeId], references: [id])
+  detalles       MovimientoDetalle[]
+
+  @@map("movimientos")
+}
+
+// ------------------------------------------------------------------------------
+// 7. DETALLE DE BIENES POR MOVIMIENTO
+// ------------------------------------------------------------------------------
+model MovimientoDetalle {
+  id                    String       @id @default(uuid()) @db.Uuid
+  movimientoId          String       @map("movimiento_id") @db.Uuid
+  bienId                String       @map("bien_id") @db.Uuid
+  cantidad              Int          @default(1)
+  estadoFisicoMomento   EstadoFisico @map("estado_fisico_momento")
+  observacionIndividual String?      @map("observacion_individual") @db.Text
+
+  // Relaciones
+  movimiento Movimiento @relation(fields: [movimientoId], references: [id])
+  bien       Bien       @relation(fields: [bienId], references: [id])
+
+  @@map("movimiento_detalles")
+}
+
+// ------------------------------------------------------------------------------
+// 8. PISTAS DE AUDITORÍA INMUTABLE (CAJA NEGRA)
+// ------------------------------------------------------------------------------
+model AuditLog {
+  id              BigInt      @id @default(autoincrement())
+  tablaAfectada   String      @map("tabla_afectada") @db.VarChar(50)
+  registroId      String      @map("registro_id") @db.Uuid
+  accion          AccionAudit
+  usuarioId       String?     @map("usuario_id") @db.Uuid
+  ipAddress       String?     @map("ip_address") @db.VarChar(45)
+  datosAnteriores Json?       @map("datos_anteriores")
+  datosNuevos     Json?       @map("datos_nuevos")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relaciones
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@map("audit_logs")
+}
