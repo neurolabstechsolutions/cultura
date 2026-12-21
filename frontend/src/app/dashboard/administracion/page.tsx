@@ -272,33 +272,34 @@ export default function AdministracionPage() {
   return (
     <div className="space-y-5">
       {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                 GOBERNANZA Y CONTROL DE ACCESO
               </span>
               <span className="text-slate-300">&bull;</span>
               <span className="text-[11px] font-mono font-semibold text-slate-700">
-                SEGREGACIÓN DE FUNCIONES RBAC
+                CONTROL RBAC
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Catálogo de Sedes Territoriales y Cuentadantes
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
+              Sedes Territoriales, Categorías y Cuentadantes
             </h1>
             <p className="text-xs text-slate-600 mt-0.5">
-              Administración de casas de cultura, centros de exhibición y asignación notarial de usuarios del sistema.
+              Administración de sedes, clasificación normativa de bienes y usuarios del sistema.
             </p>
           </div>
 
           <Button
+            size="sm"
             onClick={() => {
               if (tab === 'sedes') setModalSedeOpen(true);
               else if (tab === 'categorias') setModalCatOpen(true);
               else setModalUserOpen(true);
             }}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs h-9 shrink-0 shadow-xs"
+            className="w-full md:w-auto bg-[#0B1528] hover:bg-[#162744] text-white font-medium text-xs h-9 shrink-0"
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
             {tab === 'sedes'
@@ -311,18 +312,18 @@ export default function AdministracionPage() {
       </div>
 
       {/* Terminal de Administración */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
         {/* Barra Superior Integrada: Pestañas y Filtro */}
-        <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap gap-2">
+        <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
             <button
               onClick={() => {
                 setTab('sedes');
                 setSearch('');
               }}
-              className={`px-3 py-1.5 font-bold rounded transition-all flex items-center gap-2 ${
+              className={`px-3 py-1.5 font-semibold rounded transition-all flex items-center gap-2 shrink-0 ${
                 tab === 'sedes'
-                  ? 'bg-slate-900 text-white shadow-xs'
+                  ? 'bg-[#0B1528] text-white'
                   : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -335,9 +336,9 @@ export default function AdministracionPage() {
                 setTab('categorias');
                 setSearch('');
               }}
-              className={`px-3 py-1.5 font-bold rounded transition-all flex items-center gap-2 ${
+              className={`px-3 py-1.5 font-semibold rounded transition-all flex items-center gap-2 shrink-0 ${
                 tab === 'categorias'
-                  ? 'bg-slate-900 text-white shadow-xs'
+                  ? 'bg-[#0B1528] text-white'
                   : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -350,9 +351,9 @@ export default function AdministracionPage() {
                 setTab('usuarios');
                 setSearch('');
               }}
-              className={`px-3 py-1.5 font-bold rounded transition-all flex items-center gap-2 ${
+              className={`px-3 py-1.5 font-semibold rounded transition-all flex items-center gap-2 shrink-0 ${
                 tab === 'usuarios'
-                  ? 'bg-slate-900 text-white shadow-xs'
+                  ? 'bg-[#0B1528] text-white'
                   : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -361,8 +362,8 @@ export default function AdministracionPage() {
             </button>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+          <div className="relative w-full lg:w-72">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
             <input
               type="text"
               placeholder={
@@ -374,7 +375,7 @@ export default function AdministracionPage() {
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
             />
           </div>
         </div>
@@ -392,46 +393,71 @@ export default function AdministracionPage() {
                 No se encontraron sedes con los criterios ingresados.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
-                    <tr>
-                      <th className="px-4 py-3">Código Sede</th>
-                      <th className="px-4 py-3">Nombre Oficial</th>
-                      <th className="px-4 py-3">Dirección Física</th>
-                      <th className="px-4 py-3">Teléfono</th>
-                      <th className="px-4 py-3">Director / Responsable</th>
-                      <th className="px-4 py-3 text-center">Bienes Asignados</th>
-                      <th className="px-4 py-3 text-center">Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredSedes.map((s) => (
-                      <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-4 py-2.5 font-mono font-bold text-slate-900">{s.codigo}</td>
-                        <td className="px-4 py-2.5 font-medium text-slate-900">{s.nombre}</td>
-                        <td className="px-4 py-2.5 text-slate-600">{s.direccion || 'No registrada'}</td>
-                        <td className="px-4 py-2.5 font-mono text-slate-600">{s.telefono || 'N/A'}</td>
-                        <td className="px-4 py-2.5 text-slate-700">{s.responsableNombre || 'Sin asignar'}</td>
-                        <td className="px-4 py-2.5 text-center font-mono font-bold text-slate-800">
-                          {s._count?.bienes ?? '-'}
-                        </td>
-                        <td className="px-4 py-2.5 text-center">
-                          {s.isActive ? (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                              Activa
-                            </span>
-                          ) : (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
-                              Inactiva
-                            </span>
-                          )}
-                        </td>
+              <>
+                <div className="md:hidden divide-y divide-slate-100">
+                  {filteredSedes.map((s) => (
+                    <div key={s.id} className="p-4 space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-mono font-bold text-slate-900 text-xs">{s.codigo}</span>
+                          <p className="text-sm font-semibold text-slate-900">{s.nombre}</p>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                            s.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {s.isActive ? 'Activa' : 'Inactiva'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">{s.direccion || 'Sin dirección registrada'}</p>
+                      <p className="text-[11px] text-slate-500">
+                        Responsable: {s.responsableNombre || 'Sin asignar'} &bull; Bienes: {s._count?.bienes ?? 0}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                      <tr>
+                        <th className="px-4 py-3">Código Sede</th>
+                        <th className="px-4 py-3">Nombre Oficial</th>
+                        <th className="px-4 py-3">Dirección Física</th>
+                        <th className="px-4 py-3">Teléfono</th>
+                        <th className="px-4 py-3">Director / Responsable</th>
+                        <th className="px-4 py-3 text-center">Bienes Asignados</th>
+                        <th className="px-4 py-3 text-center">Estado</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredSedes.map((s) => (
+                        <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="px-4 py-2.5 font-mono font-bold text-slate-900">{s.codigo}</td>
+                          <td className="px-4 py-2.5 font-medium text-slate-900">{s.nombre}</td>
+                          <td className="px-4 py-2.5 text-slate-600">{s.direccion || 'No registrada'}</td>
+                          <td className="px-4 py-2.5 font-mono text-slate-600">{s.telefono || 'N/A'}</td>
+                          <td className="px-4 py-2.5 text-slate-700">{s.responsableNombre || 'Sin asignar'}</td>
+                          <td className="px-4 py-2.5 text-center font-mono font-bold text-slate-800">
+                            {s._count?.bienes ?? '-'}
+                          </td>
+                          <td className="px-4 py-2.5 text-center">
+                            {s.isActive ? (
+                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                Activa
+                              </span>
+                            ) : (
+                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                                Inactiva
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -449,30 +475,48 @@ export default function AdministracionPage() {
                 No hay categorías registradas aún. Cree la primera con el botón &ldquo;Nueva Categoría&rdquo;.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
-                    <tr>
-                      <th className="px-4 py-3">Nombre de Categoría</th>
-                      <th className="px-4 py-3">Tipo Normativo</th>
-                      <th className="px-4 py-3">Código Contable</th>
-                      <th className="px-4 py-3 text-center">Vida Útil (Meses)</th>
-                      <th className="px-4 py-3">Descripción</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredCategorias.map((c) => (
-                      <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-4 py-2.5 font-semibold text-slate-900">{c.nombre}</td>
-                        <td className="px-4 py-2.5 font-mono font-bold text-slate-800">{c.tipoBien}</td>
-                        <td className="px-4 py-2.5 font-mono text-slate-600">{c.codigoContable || 'N/A'}</td>
-                        <td className="px-4 py-2.5 text-center font-mono text-slate-800">{c.vidaUtilMeses}</td>
-                        <td className="px-4 py-2.5 text-slate-600">{c.descripcion || 'Sin descripción'}</td>
+              <>
+                <div className="md:hidden divide-y divide-slate-100">
+                  {filteredCategorias.map((c) => (
+                    <div key={c.id} className="p-4 space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-semibold text-slate-900">{c.nombre}</p>
+                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 shrink-0">
+                          {c.tipoBien}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">{c.descripcion || 'Sin descripción'}</p>
+                      <p className="text-[11px] font-mono text-slate-500">
+                        Código: {c.codigoContable || 'N/A'} &bull; Vida útil: {c.vidaUtilMeses} meses
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                      <tr>
+                        <th className="px-4 py-3">Nombre de Categoría</th>
+                        <th className="px-4 py-3">Tipo Normativo</th>
+                        <th className="px-4 py-3">Código Contable</th>
+                        <th className="px-4 py-3 text-center">Vida Útil (Meses)</th>
+                        <th className="px-4 py-3">Descripción</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredCategorias.map((c) => (
+                        <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="px-4 py-2.5 font-semibold text-slate-900">{c.nombre}</td>
+                          <td className="px-4 py-2.5 font-mono font-bold text-slate-800">{c.tipoBien}</td>
+                          <td className="px-4 py-2.5 font-mono text-slate-600">{c.codigoContable || 'N/A'}</td>
+                          <td className="px-4 py-2.5 text-center font-mono text-slate-800">{c.vidaUtilMeses}</td>
+                          <td className="px-4 py-2.5 text-slate-600">{c.descripcion || 'Sin descripción'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -490,54 +534,73 @@ export default function AdministracionPage() {
                 No se encontraron usuarios con los criterios ingresados.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
-                    <tr>
-                      <th className="px-4 py-3">Funcionario / Cuentadante</th>
-                      <th className="px-4 py-3">Documento (CC)</th>
-                      <th className="px-4 py-3">Correo Institucional</th>
-                      <th className="px-4 py-3">Rol RBAC</th>
-                      <th className="px-4 py-3">Cargo y Dependencia</th>
-                      <th className="px-4 py-3 text-center">Condición</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredUsuarios.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-4 py-2.5 font-medium text-slate-900">
-                          {u.nombreCompleto}
-                          {u.telefono && (
-                            <span className="block text-[10px] text-slate-400 font-mono">
-                              Tel: {u.telefono}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono text-slate-800 font-bold">{u.numeroDocumento}</td>
-                        <td className="px-4 py-2.5 font-mono text-slate-600">{u.email}</td>
-                        <td className="px-4 py-2.5">{getRolBadge(u.rol)}</td>
-                        <td className="px-4 py-2.5 text-slate-700">
-                          {u.cargo || 'Funcionario'}
-                          {u.dependencia && (
-                            <span className="block text-[10px] text-slate-500">{u.dependencia}</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-2.5 text-center">
-                          {u.isActive ? (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                              Habilitado
-                            </span>
-                          ) : (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
-                              Deshabilitado
-                            </span>
-                          )}
-                        </td>
+              <>
+                <div className="md:hidden divide-y divide-slate-100">
+                  {filteredUsuarios.map((u) => (
+                    <div key={u.id} className="p-4 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-900 truncate">{u.nombreCompleto}</p>
+                          <p className="text-[11px] font-mono text-slate-600 truncate">{u.email}</p>
+                        </div>
+                        {getRolBadge(u.rol)}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                        <span className="font-mono">CC {u.numeroDocumento}</span>
+                        <span>{u.isActive ? 'Habilitado' : 'Deshabilitado'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                      <tr>
+                        <th className="px-4 py-3">Funcionario / Cuentadante</th>
+                        <th className="px-4 py-3">Documento (CC)</th>
+                        <th className="px-4 py-3">Correo Institucional</th>
+                        <th className="px-4 py-3">Rol RBAC</th>
+                        <th className="px-4 py-3">Cargo y Dependencia</th>
+                        <th className="px-4 py-3 text-center">Condición</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredUsuarios.map((u) => (
+                        <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="px-4 py-2.5 font-medium text-slate-900">
+                            {u.nombreCompleto}
+                            {u.telefono && (
+                              <span className="block text-[10px] text-slate-400 font-mono">
+                                Tel: {u.telefono}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-slate-800 font-bold">{u.numeroDocumento}</td>
+                          <td className="px-4 py-2.5 font-mono text-slate-600">{u.email}</td>
+                          <td className="px-4 py-2.5">{getRolBadge(u.rol)}</td>
+                          <td className="px-4 py-2.5 text-slate-700">
+                            {u.cargo || 'Funcionario'}
+                            {u.dependencia && (
+                              <span className="block text-[10px] text-slate-500">{u.dependencia}</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-center">
+                            {u.isActive ? (
+                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                Habilitado
+                              </span>
+                            ) : (
+                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                                Deshabilitado
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}

@@ -76,10 +76,10 @@ export default function LoginPage() {
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
-        {/* Panel Institucional Izquierdo */}
-        <section className="lg:col-span-5 bg-[#0B1528] text-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
+        {/* Panel Institucional Izquierdo (segundo en móvil para priorizar acceso inmediato) */}
+        <section className="order-2 lg:order-1 lg:col-span-5 bg-[#0B1528] text-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-4">
+            <div className="hidden lg:flex items-center gap-4">
               <EscudoInstitucional className="w-16 h-16 shrink-0" />
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
@@ -94,16 +94,16 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mt-10 max-w-md">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight tracking-tight">
+            <div className="lg:mt-10 max-w-md">
+              <h1 className="text-xl sm:text-3xl font-bold text-white leading-tight tracking-tight">
                 Gestión integral de bienes públicos y patrimonio cultural
               </h1>
-              <p className="text-sm text-slate-300 mt-3 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 mt-2.5 sm:mt-3 leading-relaxed">
                 Plataforma oficial para el registro, asignación de custodia, préstamos temporales, bajas y emisión de certificados institucionales.
               </p>
             </div>
 
-            <div className="mt-10 space-y-5 max-w-md">
+            <div className="mt-7 sm:mt-10 space-y-4 sm:space-y-5 max-w-md">
               <div className="flex items-start gap-3">
                 <Landmark className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                 <div>
@@ -136,19 +136,28 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="mt-10 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="mt-8 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>Secretaría de Cultura &bull; Vigencia 2026</span>
             <span className="font-mono text-[11px] text-slate-400">Acceso Autorizado</span>
           </div>
         </section>
 
-        {/* Panel de Acceso Derecho (Limpio y separado) */}
-        <section className="lg:col-span-7 bg-[#F8FAFC] p-6 sm:p-12 lg:p-16 flex flex-col justify-between">
+        {/* Panel de Acceso Derecho (primero en móvil) */}
+        <section className="order-1 lg:order-2 lg:col-span-7 bg-[#F8FAFC] p-5 sm:p-12 lg:p-16 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-medium text-slate-500">
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <EscudoInstitucional className="w-9 h-9 shrink-0" />
+              <div>
+                <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-700">
+                  República de Colombia
+                </p>
+                <p className="text-xs font-bold text-slate-900">Secretaría de Cultura</p>
+              </div>
+            </div>
+            <span className="hidden lg:inline text-xs font-medium text-slate-500">
               Portal de Funcionarios Autorizados
             </span>
-            <div className="flex items-center gap-4 text-xs font-medium">
+            <div className="flex items-center gap-3 sm:gap-4 text-xs font-medium">
               <Link
                 href="/consultar"
                 className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors"

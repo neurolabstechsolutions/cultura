@@ -119,13 +119,13 @@ interface SidebarProps {
 
 export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { user, logout, hasRole } = useAuth();
+  const { user, empresa, logout, hasRole } = useAuth();
 
   return (
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/60 z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -133,7 +133,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
 
       <aside
         className={cn(
-          'fixed lg:static inset-y-0 left-0 w-64 bg-[#0A0F1D] border-r border-slate-800/90 flex flex-col h-screen select-none shrink-0 z-50 transition-transform duration-200 lg:translate-x-0',
+          'fixed lg:static inset-y-0 left-0 w-72 lg:w-64 bg-[#0A0F1D] border-r border-slate-800/90 flex flex-col h-[100dvh] select-none shrink-0 z-50 transition-transform duration-200 lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -144,10 +144,10 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
             </div>
             <div className="min-w-0">
               <span className="block text-[11px] font-bold text-white tracking-wider uppercase truncate">
-                Secretaría de Cultura
+                {empresa?.razonSocial || 'Secretaría de Cultura'}
               </span>
-              <span className="block text-[10px] font-mono text-amber-400/90 tracking-tight">
-                Control Fiscal y Activos
+              <span className="block text-[10px] font-mono text-amber-400/90 tracking-tight truncate">
+                {empresa?.nit ? `NIT ${empresa.nit}` : 'Control Fiscal y Activos'}
               </span>
             </div>
           </div>
@@ -156,7 +156,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
             type="button"
             onClick={onClose}
             aria-label="Cerrar menú"
-            className="p-1 text-slate-400 hover:text-white lg:hidden"
+            className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800 lg:hidden"
           >
             <X className="w-4 h-4" />
           </button>
@@ -186,7 +186,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
                         href={item.href}
                         onClick={onClose}
                         className={cn(
-                          'flex items-center gap-2.5 px-3 py-2 rounded text-xs font-medium transition-all relative',
+                          'flex items-center gap-2.5 px-3 py-2.5 lg:py-2 rounded text-xs font-medium transition-all relative',
                           isActive
                             ? 'bg-[#141E33] text-white font-semibold border-l-2 border-amber-500 shadow-sm'
                             : 'text-slate-300 hover:bg-slate-800/50 hover:text-white'

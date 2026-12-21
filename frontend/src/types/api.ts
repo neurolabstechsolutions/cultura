@@ -144,6 +144,17 @@ export interface PrestamoSemaforoItem {
   }[];
 }
 
+export interface EmpresaSession {
+  id: string;
+  nit: string;
+  razonSocial: string;
+  plan: string;
+  estado: 'ACTIVO' | 'SUSPENDIDO';
+  fechaVencimiento?: string | null;
+  avisoMensaje?: string | null;
+  avisoTipo?: 'INFO' | 'WARNING' | 'CRITICAL';
+}
+
 export interface AuditLog {
   id: string;
   tablaAfectada: string;
@@ -157,7 +168,7 @@ export interface AuditLog {
     rol: Rol;
   } | null;
   ipAddress?: string | null;
-  datosAnteriores?: any;
-  datosNuevos?: any;
+  datosAnteriores?: Record<string, unknown> | null;
+  datosNuevos?: Record<string, unknown> | null;
   createdAt: string;
 }

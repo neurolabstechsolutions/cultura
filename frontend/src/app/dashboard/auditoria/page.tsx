@@ -73,7 +73,7 @@ export default function AuditoriaPage() {
       const params = new URLSearchParams();
       params.append('page', page.toString());
       params.append('limit', '20');
-      if (selectedTabla) params.append('tabla', selectedTabla);
+      if (selectedTabla) params.append('tablaAfectada', selectedTabla);
 
       const res = await api.get<AuditResponse>(`/audit-logs?${params.toString()}`);
       if (res?.data) {
@@ -140,47 +140,47 @@ export default function AuditoriaPage() {
   return (
     <div className="space-y-5">
       {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                 TRAZABILIDAD FORENSE INMUTABLE
               </span>
               <span className="text-slate-300">&bull;</span>
               <span className="text-[11px] font-mono font-semibold text-slate-700">
-                REGLA 2 NOTARIAL (CERO BORRADO FÍSICO)
+                CERO BORRADO FÍSICO
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
               Pistas Forenses de Auditoría e Integridad Notarial
             </h1>
             <p className="text-xs text-slate-600 mt-0.5">
-              Registro secuencial de mutaciones en base de datos con captura de estados JSON anteriores y nuevos.
+              Registro secuencial de mutaciones en base de datos con captura de estados anteriores y nuevos.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-3 py-1.5 rounded border border-slate-200">
-              {totalLogs} Transacciones Fiscales Registradas
+              {totalLogs} Eventos
             </span>
           </div>
         </div>
       </div>
 
-      {/* Terminal de Auditoría Forense (Sin tarjetas separadas) */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
+      {/* Terminal de Auditoría Forense */}
+      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
         {/* Barra de Filtros Integrada */}
-        <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
-            <span className="font-bold text-slate-700">Filtrar por Entidad / Tabla:</span>
+        <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+            <span className="font-bold text-slate-700">Filtrar por Tabla:</span>
             <select
               value={selectedTabla}
               onChange={(e) => {
                 setSelectedTabla(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full sm:w-auto px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
             >
               <option value="">Todas las Tablas Auditadas</option>
               <option value="bienes">bienes (Inventario de Activos)</option>
@@ -210,61 +210,95 @@ export default function AuditoriaPage() {
             No se encontraron eventos de auditoría para los criterios seleccionados.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
-                <tr>
-                  <th className="px-4 py-3">Timestamp UTC</th>
-                  <th className="px-4 py-3">Tabla Afectada</th>
-                  <th className="px-4 py-3">Operación</th>
-                  <th className="px-4 py-3">Usuario Responsable</th>
-                  <th className="px-4 py-3">Dirección IP</th>
-                  <th className="px-4 py-3">UUID Registro</th>
-                  <th className="px-4 py-3 text-right">Snapshot Diff</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-4 py-2.5 font-mono text-slate-600 text-[11px]">
-                      {formatDate(log.createdAt)}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                      {log.tablaAfectada}
-                    </td>
-                    <td className="px-4 py-2.5">{getAccionBadge(log.accion)}</td>
-                    <td className="px-4 py-2.5">
-                      {log.usuario ? (
-                        <div>
-                          <span className="font-semibold text-slate-900 block">{log.usuario.nombreCompleto}</span>
-                          <span className="text-slate-500 text-[10px] font-mono">{log.usuario.rol}</span>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400 italic">Sistema / Batch</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-slate-500 text-[11px]">
-                      {log.ipAddress || '127.0.0.1'}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 max-w-[140px] truncate" title={log.registroId}>
-                      {log.registroId}
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleVerDiff(log)}
-                        className="text-xs h-7 px-2.5 border-slate-300 hover:bg-slate-100"
-                      >
-                        <Eye className="h-3.5 w-3.5 mr-1" />
-                        Ver Diff
-                      </Button>
-                    </td>
+          <>
+            {/* Vista Móvil */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {logs.map((log) => (
+                <div key={log.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-mono font-bold text-slate-900 text-xs">
+                        {log.tablaAfectada}
+                      </span>
+                      <p className="text-xs font-medium text-slate-700 mt-0.5">
+                        {log.usuario ? log.usuario.nombreCompleto : 'Sistema / Batch'}
+                      </p>
+                    </div>
+                    {getAccionBadge(log.accion)}
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                    <span>{formatDate(log.createdAt)}</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleVerDiff(log)}
+                      className="text-xs h-7 px-2.5 border-slate-300"
+                    >
+                      <Eye className="h-3.5 w-3.5 mr-1" />
+                      Ver Diff
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Vista Escritorio */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                  <tr>
+                    <th className="px-4 py-3">Timestamp UTC</th>
+                    <th className="px-4 py-3">Tabla Afectada</th>
+                    <th className="px-4 py-3">Operación</th>
+                    <th className="px-4 py-3">Usuario Responsable</th>
+                    <th className="px-4 py-3">Dirección IP</th>
+                    <th className="px-4 py-3">UUID Registro</th>
+                    <th className="px-4 py-3 text-right">Snapshot Diff</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {logs.map((log) => (
+                    <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-4 py-2.5 font-mono text-slate-600 text-[11px]">
+                        {formatDate(log.createdAt)}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
+                        {log.tablaAfectada}
+                      </td>
+                      <td className="px-4 py-2.5">{getAccionBadge(log.accion)}</td>
+                      <td className="px-4 py-2.5">
+                        {log.usuario ? (
+                          <div>
+                            <span className="font-semibold text-slate-900 block">{log.usuario.nombreCompleto}</span>
+                            <span className="text-slate-500 text-[10px] font-mono">{log.usuario.rol}</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 italic">Sistema / Batch</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-slate-500 text-[11px]">
+                        {log.ipAddress || '127.0.0.1'}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 max-w-[140px] truncate" title={log.registroId}>
+                        {log.registroId}
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleVerDiff(log)}
+                          className="text-xs h-7 px-2.5 border-slate-300 hover:bg-slate-100"
+                        >
+                          <Eye className="h-3.5 w-3.5 mr-1" />
+                          Ver Diff
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Paginador */}

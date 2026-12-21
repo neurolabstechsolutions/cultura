@@ -132,23 +132,23 @@ export default function PrestamosPage() {
   return (
     <div className="space-y-5">
       {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                 CONTROL DE CUSTODIA TEMPORAL
               </span>
               <span className="text-slate-300">&bull;</span>
               <span className="text-[11px] font-mono font-semibold text-slate-700">
-                SEMÁFORO 24 HORAS CON ACTA SHA-256
+                SEMÁFORO 24 HORAS
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
               Préstamos para Festivales y Semáforo Notarial
             </h1>
             <p className="text-xs text-slate-600 mt-0.5">
-              Monitoreo estricto de instrumentos, equipos y obras prestadas a terceros para eventos culturales públicos.
+              Monitoreo estricto de instrumentos, equipos y obras prestadas a terceros para eventos culturales.
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export default function PrestamosPage() {
               setErrorMsg(null);
               setIsModalOpen(true);
             }}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs h-9 shrink-0 shadow-xs"
+            className="w-full md:w-auto bg-[#0B1528] hover:bg-[#162744] text-white font-medium text-xs h-9 shrink-0"
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
             Registrar Préstamo Temporal
@@ -166,54 +166,50 @@ export default function PrestamosPage() {
         </div>
       </div>
 
-      {/* Terminal de Semáforo Tricolor (Cinta Unificada - Sin Tarjetas Sueltas) */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
-        {/* Cinta del Semáforo */}
-        <div className="border-b border-slate-200 bg-slate-100/50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-3 p-4 text-xs">
-          {/* Verde: Vigentes */}
-          <div className="px-3 py-1 flex items-center justify-between">
+      {/* Terminal de Semáforo Tricolor */}
+      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
+        <div className="border-b border-slate-200 bg-slate-50/70 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-3 text-xs">
+          <div className="p-4 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-mono uppercase font-bold text-emerald-800 block">
                 01 &bull; Término Vigente (&gt; 24h)
               </span>
-              <span className="text-2xl font-black font-mono text-slate-900 mt-0.5 block">
+              <span className="text-xl sm:text-2xl font-bold font-mono text-slate-900 mt-0.5 block">
                 {resumen.verde} activos
               </span>
               <span className="text-[11px] text-slate-500">Dentro del plazo convenido</span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
               V
             </div>
           </div>
 
-          {/* Amarillo: Alerta 24h */}
-          <div className="px-3 py-1 flex items-center justify-between">
+          <div className="p-4 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-mono uppercase font-bold text-amber-800 block">
                 02 &bull; Alerta Preventiva (&le; 24h)
               </span>
-              <span className="text-2xl font-black font-mono text-amber-950 mt-0.5 block">
+              <span className="text-xl sm:text-2xl font-bold font-mono text-amber-950 mt-0.5 block">
                 {resumen.amarillo} activos
               </span>
               <span className="text-[11px] text-amber-700">Vencimiento en curso hoy</span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs shrink-0">
               A
             </div>
           </div>
 
-          {/* Rojo: En Mora Fiscal */}
-          <div className="px-3 py-1 flex items-center justify-between">
+          <div className="p-4 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-mono uppercase font-bold text-rose-800 block">
                 03 &bull; Plazo Vencido (En Mora)
               </span>
-              <span className="text-2xl font-black font-mono text-rose-950 mt-0.5 block">
+              <span className="text-xl sm:text-2xl font-bold font-mono text-rose-950 mt-0.5 block">
                 {resumen.rojo} activos
               </span>
               <span className="text-[11px] text-rose-700">Requiere reintegro o requerimiento</span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-xs shrink-0">
               R
             </div>
           </div>
@@ -230,66 +226,55 @@ export default function PrestamosPage() {
             No hay préstamos temporales activos en este momento. Todos los bienes están en sede o almacén.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
-                <tr>
-                  <th className="px-4 py-3">Semáforo</th>
-                  <th className="px-4 py-3">Acta de Préstamo</th>
-                  <th className="px-4 py-3">Bienes Involucrados</th>
-                  <th className="px-4 py-3">Tercero / Funcionario Receptor</th>
-                  <th className="px-4 py-3">Evento / Destino Cultural</th>
-                  <th className="px-4 py-3">Fecha Límite Pactada</th>
-                  <th className="px-4 py-3 text-center">Acción Notarial</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {prestamos.map((item) => (
-                  <tr key={item.movimientoId} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-4 py-3">
+          <>
+            {/* Vista Móvil */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {prestamos.map((item) => {
+                const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
+                return (
+                  <div key={item.movimientoId} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="font-mono font-bold text-slate-900 text-xs">
+                          {item.numeroActa}
+                        </span>
+                        <p className="text-sm font-semibold text-slate-900 mt-0.5">
+                          {item.solicitante || 'Funcionario'}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          C.C. {item.documento} &bull; {item.eventoMotivo || 'Evento Cultural'}
+                        </p>
+                      </div>
                       {item.semaforo === 'ROJO' && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
-                          ROJO (VENCIDO)
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300 shrink-0">
+                          ROJO
                         </span>
                       )}
                       {item.semaforo === 'AMARILLO' && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
-                          AMARILLO (&le;24H)
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+                          &le;24H
                         </span>
                       )}
                       {item.semaforo === 'VERDE' && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                          VERDE (VIGENTE)
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
+                          VIGENTE
                         </span>
                       )}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-slate-900">
-                      {item.numeroActa}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="space-y-0.5">
-                        {item.bienes.map((b) => (
-                          <div key={b.placa} className="text-slate-800">
-                            <span className="font-mono font-bold text-slate-900 mr-1.5">{b.placa}</span>
-                            <span>{b.nombre}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      <span className="font-semibold block">{item.solicitante || 'Funcionario'}</span>
-                      <span className="font-mono text-[10px] text-slate-500">C.C. {item.documento}</span>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600 max-w-xs truncate">
-                      {item.eventoMotivo || 'Préstamo para evento'}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-slate-700">
-                      {formatDateTime(item.fechaLimite)}
-                    </td>
-                    <td className="px-4 py-3 text-center">
+                    </div>
+
+                    <div className="text-xs text-slate-700 space-y-0.5 bg-slate-50 p-2 rounded border border-slate-100">
+                      {item.bienes.map((b) => (
+                        <div key={b.placa} className="truncate">
+                          <span className="font-mono font-bold text-slate-900 mr-1.5">{b.placa}</span>
+                          <span>{b.nombre}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="font-mono text-[11px] text-slate-500">
+                        Límite: {limitDate ? formatDateTime(limitDate) : 'N/A'}
+                      </span>
                       <Button
                         size="sm"
                         variant="outline"
@@ -297,17 +282,100 @@ export default function PrestamosPage() {
                           setDevolucionItem(item);
                           setObservacionRetorno('');
                         }}
-                        className="text-xs h-7 px-2.5 border-slate-300 hover:bg-slate-100"
+                        className="text-xs h-8 px-3 border-slate-300"
                       >
                         <RotateCcw className="w-3.5 h-3.5 mr-1 text-slate-600" />
-                        Recepción Física
+                        Recibir
                       </Button>
-                    </td>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Vista Escritorio */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                  <tr>
+                    <th className="px-4 py-3">Semáforo</th>
+                    <th className="px-4 py-3">Acta de Préstamo</th>
+                    <th className="px-4 py-3">Bienes Involucrados</th>
+                    <th className="px-4 py-3">Tercero / Funcionario Receptor</th>
+                    <th className="px-4 py-3">Evento / Destino Cultural</th>
+                    <th className="px-4 py-3">Fecha Límite Pactada</th>
+                    <th className="px-4 py-3 text-center">Acción Notarial</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {prestamos.map((item) => {
+                    const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
+                    return (
+                      <tr key={item.movimientoId} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-3">
+                          {item.semaforo === 'ROJO' && (
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
+                              ROJO (VENCIDO)
+                            </span>
+                          )}
+                          {item.semaforo === 'AMARILLO' && (
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
+                              AMARILLO (&le;24H)
+                            </span>
+                          )}
+                          {item.semaforo === 'VERDE' && (
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                              VERDE (VIGENTE)
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                          {item.numeroActa}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="space-y-0.5">
+                            {item.bienes.map((b) => (
+                              <div key={b.placa} className="text-slate-800">
+                                <span className="font-mono font-bold text-slate-900 mr-1.5">{b.placa}</span>
+                                <span>{b.nombre}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">
+                          <span className="font-semibold block">{item.solicitante || 'Funcionario'}</span>
+                          <span className="font-mono text-[10px] text-slate-500">C.C. {item.documento}</span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 max-w-xs truncate">
+                          {item.eventoMotivo || 'Préstamo para evento'}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-slate-700">
+                          {limitDate ? formatDateTime(limitDate) : 'N/A'}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setDevolucionItem(item);
+                              setObservacionRetorno('');
+                            }}
+                            className="text-xs h-7 px-2.5 border-slate-300 hover:bg-slate-100"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5 mr-1 text-slate-600" />
+                            Recepción Física
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
