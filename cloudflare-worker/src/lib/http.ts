@@ -5,7 +5,9 @@ import type { AuthContext, Rol, WorkerEnv } from '../types';
 const ALLOWED_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 const ALLOWED_HEADERS = 'Content-Type, Authorization, X-Master-Key';
 const DEFAULT_SAAS_ORIGINS = [
+  'https://cultura.neurolabsolutions.org',
   'https://cultura-inventario-web.pages.dev',
+  'https://admin.neurolabsolutions.org',
   'https://neurolabs-saas-admin.pages.dev',
   'http://localhost:3000',
 ];

@@ -3,6 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
 
+routes = [
+  { pattern = "cultura-api.neurolabsolutions.org", custom_domain = true }
+]
+
 [observability]
 enabled = true
 
@@ -12,7 +16,7 @@ enabled = true
 [vars]
 APP_NAME = "SICP Secretaría de Cultura"
 ENVIRONMENT = "production"
-CORS_ORIGIN = "https://cultura-inventario-web.pages.dev,https://neurolabs-saas-admin.pages.dev,http://localhost:3000"
+CORS_ORIGIN = "https://cultura.neurolabsolutions.org,https://cultura-inventario-web.pages.dev,https://admin.neurolabsolutions.org,https://neurolabs-saas-admin.pages.dev,http://localhost:3000"
 
 # Los siguientes secretos deben configurarse exclusivamente con:
 #   npx wrangler secret put DATABASE_URL
