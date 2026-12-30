@@ -115,8 +115,8 @@ export default function BajasPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 DESINCORPORACIÓN PATRIMONIAL Y FISCAL
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
-              <span className="text-[11px] font-mono font-medium text-[#FB7185] bg-[#1C1C1C] px-2.5 py-0.5 rounded-full">
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-[#FB7185] bg-[#1F1F1F] px-2.5 py-0.5 rounded-full">
                 BLOQUEO OPERATIVO PERMANENTE
               </span>
             </div>
@@ -140,7 +140,7 @@ export default function BajasPage() {
       </section>
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div role="tablist" aria-label="Bandeja de bajas" className="border-b border-[#1A1A1A] bg-[#090909]/40 px-5 py-3 flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Bandeja de bajas" className="border-b border-white/[0.12] bg-[#000000]/40 px-5 py-3 flex flex-wrap gap-2">
           <button
             type="button"
             role="tab"
@@ -149,8 +149,8 @@ export default function BajasPage() {
             className={cn(
               'px-4 py-2 text-xs font-medium rounded-full transition-colors flex items-center gap-2',
               activeTab === 'pendientes'
-                ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                : 'bg-[#090909] text-[#999999] hover:text-white'
+                ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                : 'bg-[#000000] text-[#999999] hover:text-white'
             )}
           >
             {activeTab === 'pendientes' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -166,8 +166,8 @@ export default function BajasPage() {
             className={cn(
               'px-4 py-2 text-xs font-medium rounded-full transition-colors flex items-center gap-2',
               activeTab === 'historico'
-                ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                : 'bg-[#090909] text-[#999999] hover:text-white'
+                ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                : 'bg-[#000000] text-[#999999] hover:text-white'
             )}
           >
             {activeTab === 'historico' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -190,7 +190,7 @@ export default function BajasPage() {
             <div tabIndex={0} role="region" aria-label="Solicitudes de baja en trámite" className="overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Solicitudes de baja pendientes de dictamen</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Placa</th>
                     <th scope="col" className="px-5 py-3.5">Activo a Desincorporar</th>
@@ -200,9 +200,9 @@ export default function BajasPage() {
                     <th scope="col" className="px-5 py-3.5 text-center">Dictamen Comité</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {pendientes.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={b.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs">{b.placaInventario}</th>
                       <td className="px-5 py-3 font-medium text-white">
                         {b.nombre}
@@ -239,7 +239,7 @@ export default function BajasPage() {
             <div tabIndex={0} role="region" aria-label="Histórico de bajas definitivas" className="overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Bienes desincorporados históricamente</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Placa Histórica</th>
                     <th scope="col" className="px-5 py-3.5">Activo Desincorporado</th>
@@ -249,9 +249,9 @@ export default function BajasPage() {
                     <th scope="col" className="px-5 py-3.5 text-right">Valor Desincorporado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {historico.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={b.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3 font-mono font-semibold text-[#999999] line-through text-xs">{b.placaInventario}</th>
                       <td className="px-5 py-3 font-medium text-white">{b.nombre}</td>
                       <td className="px-5 py-3 text-[#999999]">{b.categoria?.nombre}</td>
@@ -285,7 +285,7 @@ export default function BajasPage() {
               required
               value={selectedBienId}
               onChange={(e) => setSelectedBienId(e.target.value)}
-              className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
             >
               <option value="">-- Seleccionar bien del catálogo ({bienesInservibles.length}) --</option>
               {bienesInservibles.map((b) => (
@@ -305,7 +305,7 @@ export default function BajasPage() {
               placeholder="Ej: Inservibilidad técnica irreparable según peritaje electrónico"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
@@ -317,11 +317,11 @@ export default function BajasPage() {
               placeholder="Dictamen técnico del almacén o técnico especialista..."
               value={conceptoTexto}
               onChange={(e) => setConceptoTexto(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setIsSolicitudOpen(false)}>
               Cancelar
             </Button>
@@ -340,7 +340,7 @@ export default function BajasPage() {
           description={`Activo: ${aprobarBien.placaInventario} • ${aprobarBien.nombre}`}
         >
           <form onSubmit={handleAprobarBaja} className="space-y-4 text-xs">
-            <div className="p-3.5 bg-[#1C1C1C] border border-[#F59E0B]/40 rounded-[12px] text-[#FBBF24]">
+            <div className="p-3.5 bg-[#1F1F1F] border border-[#F59E0B]/40 rounded-[12px] text-[#FBBF24]">
               <span className="font-semibold block">Efecto Notarial Irreversible</span>
               <p className="text-[11px] text-[#999999] mt-0.5">
                 Al emitir el dictamen favorable, el activo pasará a estado permanente <strong className="text-white">DADO_DE_BAJA</strong> y quedará bloqueado contra cualquier movimiento futuro.
@@ -355,7 +355,7 @@ export default function BajasPage() {
                 required
                 value={numeroActaComite}
                 onChange={(e) => setNumeroActaComite(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white font-mono focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white font-mono focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
@@ -367,7 +367,7 @@ export default function BajasPage() {
                 required
                 value={disposicionFinal}
                 onChange={(e) => setDisposicionFinal(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
@@ -379,11 +379,11 @@ export default function BajasPage() {
                 required
                 value={miembrosComite}
                 onChange={(e) => setMiembrosComite(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
               <Button type="button" variant="secondary" size="sm" onClick={() => setAprobarBien(null)}>
                 Cancelar
               </Button>

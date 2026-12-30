@@ -23,7 +23,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#090909] font-sans antialiased text-white selection:bg-[#0099FF]/30 selection:text-white">
+      <body className="min-h-screen bg-[#000000] font-sans antialiased text-white selection:bg-[#0099FF]/30 selection:text-white">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

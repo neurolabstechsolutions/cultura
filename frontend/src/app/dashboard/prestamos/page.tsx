@@ -130,7 +130,7 @@ export default function PrestamosPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 CONTROL DE CUSTODIA TEMPORAL
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
               <span className="text-[11px] font-mono font-medium text-white">
                 SEMÁFORO 24 HORAS
               </span>
@@ -158,7 +158,7 @@ export default function PrestamosPage() {
       </section>
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-3 text-xs">
+        <div className="border-b border-white/[0.12] bg-[#000000]/40 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] grid grid-cols-1 sm:grid-cols-3 text-xs">
           <div className="p-5 flex items-center justify-between">
             <div>
               <span className="text-[11px] font-mono uppercase font-medium text-[#4ADE80] block">
@@ -169,7 +169,7 @@ export default function PrestamosPage() {
               </span>
               <span className="text-xs text-[#999999]">Dentro del plazo convenido</span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#4ADE80] flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#1F1F1F] text-[#4ADE80] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               V
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function PrestamosPage() {
               </span>
               <span className="text-xs text-[#999999]">Vencimiento en curso hoy</span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#FBBF24] flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#1F1F1F] text-[#FBBF24] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               A
             </div>
           </div>
@@ -199,7 +199,7 @@ export default function PrestamosPage() {
               </span>
               <span className="text-xs text-[#999999]">Requiere reintegro inmediato</span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#FB7185] flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#1F1F1F] text-[#FB7185] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               R
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function PrestamosPage() {
           </div>
         ) : (
           <>
-            <div className="md:hidden divide-y divide-[#1A1A1A]">
+            <div className="md:hidden divide-y divide-white/[0.12]">
               {prestamos.map((item) => {
                 const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
                 return (
@@ -246,7 +246,7 @@ export default function PrestamosPage() {
                       </Badge>
                     </div>
 
-                    <div className="text-xs text-white space-y-1 bg-[#090909] p-3 rounded-[10px] border border-[#262626]">
+                    <div className="text-xs text-white space-y-1 bg-[#000000] p-3 rounded-[10px] border border-white/[0.12]">
                       {item.bienes.map((b) => (
                         <div key={b.placa} className="truncate">
                           <span className="font-mono font-semibold text-white mr-2">{b.placa}</span>
@@ -279,7 +279,7 @@ export default function PrestamosPage() {
             <div tabIndex={0} role="region" aria-label="Tabla de préstamos vigentes" className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Préstamos temporales vigentes y su semáforo de retorno</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Semáforo</th>
                     <th scope="col" className="px-5 py-3.5">Acta de Préstamo</th>
@@ -290,11 +290,11 @@ export default function PrestamosPage() {
                     <th scope="col" className="px-5 py-3.5 text-center">Acción</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {prestamos.map((item) => {
                     const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
                     return (
-                      <tr key={item.movimientoId} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <tr key={item.movimientoId} className="hover:bg-[#1F1F1F]/70 transition-colors">
                         <td className="px-5 py-3.5">
                           <Badge
                             variant={
@@ -366,7 +366,7 @@ export default function PrestamosPage() {
       >
         <form onSubmit={handleCrearPrestamo} className="space-y-4 text-xs">
           {errorMsg && (
-            <div role="alert" className="p-3 bg-[#1C1C1C] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
+            <div role="alert" className="p-3 bg-[#1F1F1F] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
               {errorMsg}
             </div>
           )}
@@ -375,7 +375,7 @@ export default function PrestamosPage() {
             <span className="block font-medium text-white mb-1.5">
               Seleccionar Activos Disponibles
             </span>
-            <div className="max-h-40 overflow-y-auto border border-[#262626] rounded-[12px] p-2 bg-[#090909] space-y-1">
+            <div className="max-h-40 overflow-y-auto border border-white/[0.12] rounded-[12px] p-2 bg-[#000000] space-y-1">
               {bienesDisponibles.length === 0 ? (
                 <p className="text-[#999999] p-2">No hay bienes con estado DISPONIBLE.</p>
               ) : (
@@ -388,7 +388,7 @@ export default function PrestamosPage() {
                         if (e.target.checked) setSelectedBienesIds([...selectedBienesIds, b.id]);
                         else setSelectedBienesIds(selectedBienesIds.filter((id) => id !== b.id));
                       }}
-                      className="rounded border-[#262626] bg-[#141414] text-[#0099FF]"
+                      className="rounded border-white/[0.12] bg-[#141414] text-[#0099FF]"
                     />
                     <span className="font-mono font-semibold text-white">{b.placaInventario}</span>
                     <span className="text-[#999999] truncate">{b.nombre}</span>
@@ -408,7 +408,7 @@ export default function PrestamosPage() {
                 placeholder="Nombre completo"
                 value={externoNombre}
                 onChange={(e) => setExternoNombre(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
             <div>
@@ -420,7 +420,7 @@ export default function PrestamosPage() {
                 placeholder="N° de documento"
                 value={externoDocumento}
                 onChange={(e) => setExternoDocumento(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white font-mono placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white font-mono placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
@@ -434,7 +434,7 @@ export default function PrestamosPage() {
                 placeholder="Ej: 3123456789"
                 value={externoTelefono}
                 onChange={(e) => setExternoTelefono(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
             <div>
@@ -445,7 +445,7 @@ export default function PrestamosPage() {
                 required
                 value={fechaLimite}
                 onChange={(e) => setFechaLimite(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
@@ -459,11 +459,11 @@ export default function PrestamosPage() {
               placeholder="Ej: Festival Departamental de Teatro Comuna 2"
               value={eventoMotivo}
               onChange={(e) => setEventoMotivo(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
               Cancelar
             </Button>
@@ -482,7 +482,7 @@ export default function PrestamosPage() {
           description={`Acta de Préstamo: ${devolucionItem.numeroActa} • Responsable: ${devolucionItem.solicitante}`}
         >
           <form onSubmit={handleEjecutarDevolucion} className="space-y-4 text-xs">
-            <div className="p-3.5 bg-[#090909] border border-[#262626] rounded-[12px]">
+            <div className="p-3.5 bg-[#000000] border border-white/[0.12] rounded-[12px]">
               <span className="font-medium text-white block mb-1.5">Bienes a Reintegrar al Almacén</span>
               <ul className="list-disc pl-4 space-y-1 text-[#999999]">
                 {devolucionItem.bienes.map((b) => (
@@ -501,7 +501,7 @@ export default function PrestamosPage() {
                 id="ret-estado"
                 value={estadoFisicoRetorno}
                 onChange={(e) => setEstadoFisicoRetorno(e.target.value)}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="EXCELENTE">EXCELENTE (Sin desgaste apreciable)</option>
                 <option value="BUENO">BUENO (Condición operativa normal)</option>
@@ -520,11 +520,11 @@ export default function PrestamosPage() {
                 placeholder="Detalle de la inspección física ocular de los instrumentos/equipos..."
                 value={observacionRetorno}
                 onChange={(e) => setObservacionRetorno(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
               <Button type="button" variant="secondary" size="sm" onClick={() => setDevolucionItem(null)}>
                 Cancelar
               </Button>

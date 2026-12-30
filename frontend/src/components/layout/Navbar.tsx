@@ -29,7 +29,7 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
       : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 h-14 bg-[#090909]/95 backdrop-blur-md border-b border-[#1A1A1A] shrink-0 z-20">
+    <header className="sticky top-0 h-14 bg-[#000000]/95 backdrop-blur-md border-b border-white/[0.12] shrink-0 z-20">
       <div className="h-full px-4 sm:px-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {onOpenMobileMenu && (
@@ -37,13 +37,13 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
               type="button"
               onClick={onOpenMobileMenu}
               aria-label="Abrir menú lateral"
-              className="w-10 h-10 rounded-full bg-[#141414] text-white hover:bg-[#1C1C1C] flex items-center justify-center lg:hidden shrink-0 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]"
+              className="w-10 h-10 rounded-full bg-[#141414] border border-white/[0.12] text-white hover:bg-[#1F1F1F] flex items-center justify-center lg:hidden shrink-0"
             >
               <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="hidden sm:inline-flex items-center font-mono text-[11px] font-medium text-[#999999] bg-[#141414] px-2.5 py-1 rounded-[6px] border border-[#262626] shrink-0">
+            <span className="hidden sm:inline-flex items-center font-mono text-[11px] font-medium text-[#999999] bg-[#141414] px-2.5 py-1 rounded-[6px] border border-white/[0.12] shrink-0">
               {empresa?.nit ? `NIT ${empresa.nit}` : 'SICP · COLOMBIA'}
             </span>
             <span className="text-[14px] font-semibold text-white tracking-[-0.02em] truncate">
@@ -52,7 +52,7 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
           </div>
         </div>
 
-        {/* Pestañas rápidas en top-nav 56px: activa elevada a surface-2 (#1C1C1C) */}
+        {/* Pestañas rápidas en top-nav 56px: activa elevada a surface-2 (#1F1F1F) */}
         <nav aria-label="Navegación rápida superior" className="hidden xl:flex items-center gap-1">
           {quickTabs.map((tab) => {
             const active = isTabActive(tab.href);
@@ -64,8 +64,8 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
                 className={cn(
                   'px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors inline-flex items-center gap-1.5',
                   active
-                    ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                    : 'bg-[#090909] text-[#999999] hover:text-white'
+                    ? 'bg-[#1F1F1F] text-white border border-white/[0.12]'
+                    : 'bg-[#000000] text-[#999999] hover:text-white'
                 )}
               >
                 {active && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -78,7 +78,7 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           {user?.rol && (
             <div
-              className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1C1C1C] text-white text-[12px] font-mono font-medium shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]"
+              className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1F1F1F] border border-white/[0.12] text-white text-[12px] font-mono font-medium"
               title="Rol RBAC activo en sesión"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
             <span className="hidden sm:inline">Validación QR</span>
           </Link>
 
-          <div className="hidden sm:flex items-center gap-1.5 text-[12px] font-mono text-[#999999] pl-2 border-l border-[#1A1A1A]">
+          <div className="hidden sm:flex items-center gap-1.5 text-[12px] font-mono text-[#999999] pl-2 border-l border-white/[0.12]">
             <span className="inline-block w-2 h-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
             <span>En línea</span>
           </div>

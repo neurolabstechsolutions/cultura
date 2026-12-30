@@ -134,7 +134,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Encabezado Editorial sobre Canvas #090909 */}
+      {/* Encabezado Editorial sobre Canvas #000000 */}
       <section className="surface-1 rounded-[20px] p-5 sm:p-7">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="min-w-0 space-y-2">
@@ -142,7 +142,7 @@ export default function DashboardPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 {empresa?.razonSocial || 'Secretaría de Cultura'}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1C1C1C] text-[11px] font-mono text-[#4ADE80]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1F1F1F] text-[11px] font-mono text-[#4ADE80]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
                 AUDITORÍA ACTIVA
               </span>
@@ -174,7 +174,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Enlaces técnicos en #0099FF */}
-        <div className="mt-5 pt-4 border-t border-[#1A1A1A] flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
+        <div className="mt-5 pt-4 border-t border-white/[0.12] flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
           <Link
             href="/dashboard/bienes"
             className="inline-flex items-center gap-1.5 font-medium text-[#0099FF] hover:underline underline-offset-4"
@@ -248,7 +248,7 @@ export default function DashboardPage() {
         {/* Card 2: Spotlight #1 Violeta -> Magenta (rounded-[30px] + scrim WCAG >= 4.5:1) */}
         <article className="gradient-spotlight-violet relative overflow-hidden p-6 flex flex-col justify-between gap-4">
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-[#090909]/55 to-[#090909]/20 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-[#000000]/55 to-[#000000]/20 pointer-events-none"
             aria-hidden="true"
           />
           <div className="relative z-10 flex items-center justify-between gap-2">
@@ -270,7 +270,7 @@ export default function DashboardPage() {
         {/* Card 3: Spotlight #2 Naranja -> Coral (rounded-[30px] + scrim WCAG >= 4.5:1) */}
         <article className="gradient-spotlight-orange relative overflow-hidden p-6 flex flex-col justify-between gap-4">
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-[#090909]/55 to-[#090909]/25 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-[#000000]/55 to-[#000000]/25 pointer-events-none"
             aria-hidden="true"
           />
           <div className="relative z-10 flex items-center justify-between gap-2">
@@ -291,7 +291,7 @@ export default function DashboardPage() {
           </div>
         </article>
 
-        {/* Card 4: surface-2 (#1C1C1C) */}
+        {/* Card 4: surface-2 (#1F1F1F) */}
         <article className="surface-2 rounded-[20px] p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-mono font-medium text-[#999999] uppercase tracking-[0.04em]">
@@ -312,7 +312,7 @@ export default function DashboardPage() {
 
       {/* Tabla de Últimos Activos Incorporados */}
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#1A1A1A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-6 py-5 border-b border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-white tracking-[-0.03em]">
               Últimos Activos Incorporados
@@ -342,12 +342,12 @@ export default function DashboardPage() {
         ) : (
           <>
             {/* Vista móvil */}
-            <div className="md:hidden divide-y divide-[#1A1A1A]">
+            <div className="md:hidden divide-y divide-white/[0.12]">
               {recentBienes.map((bien) => (
                 <Link
                   key={bien.id}
                   href={`/dashboard/bienes/detalle?id=${bien.id}`}
-                  className="block p-4 hover:bg-[#1C1C1C] transition-colors"
+                  className="block p-4 hover:bg-[#1F1F1F] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -384,7 +384,7 @@ export default function DashboardPage() {
                 <caption className="visually-hidden">
                   Últimos activos incorporados al inventario institucional
                 </caption>
-                <thead className="bg-[#090909]/60 text-[#999999] font-mono text-[11px] uppercase border-b border-[#262626]">
+                <thead className="bg-[#000000]/60 text-[#999999] font-mono text-[11px] uppercase border-b border-white/[0.12]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5 font-medium">Placa Institucional</th>
                     <th scope="col" className="px-5 py-3.5 font-medium">Descripción del Activo</th>
@@ -394,9 +394,9 @@ export default function DashboardPage() {
                     <th scope="col" className="px-5 py-3.5 font-medium text-center">Expediente</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {recentBienes.map((bien) => (
-                    <tr key={bien.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={bien.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3.5 font-mono font-semibold text-white text-xs whitespace-nowrap">
                         {bien.placaInventario}
                       </th>

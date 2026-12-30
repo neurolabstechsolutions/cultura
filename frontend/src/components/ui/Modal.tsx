@@ -53,7 +53,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#090909]/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#000000]/80 backdrop-blur-md"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -66,11 +66,11 @@ export function Modal({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          'w-full surface-1 rounded-t-[20px] sm:rounded-[20px] border border-[#262626] overflow-hidden max-h-[92dvh] flex flex-col focus:outline-none',
+          'w-full surface-1 rounded-t-[20px] sm:rounded-[20px] border border-white/[0.12] overflow-hidden max-h-[92dvh] flex flex-col focus:outline-none',
           maxWidths[maxWidth]
         )}
       >
-        <div className="px-5 py-4 border-b border-[#1A1A1A] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 border-b border-white/[0.12] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0 pr-3">
             <h2 id={titleId} className="text-base font-semibold text-white tracking-[-0.02em] truncate">
               {title}
@@ -85,7 +85,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="w-10 h-10 rounded-full bg-[#1C1C1C] text-white hover:bg-[#262626] flex items-center justify-center transition-colors shrink-0"
+            className="w-10 h-10 rounded-full bg-[#1F1F1F] border border-white/[0.12] text-white hover:bg-[#2A2A2A] flex items-center justify-center transition-colors shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

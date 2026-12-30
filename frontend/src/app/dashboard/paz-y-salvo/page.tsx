@@ -157,7 +157,7 @@ export default function PazYSalvoPage() {
           <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
             CONTROL NOTARIAL DE DESVINCULACIÓN
           </span>
-          <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+          <span className="text-white/25" aria-hidden="true">&bull;</span>
           <span className="text-[11px] font-mono font-medium text-white">
             FIRMA ELECTRÓNICA SHA-256
           </span>
@@ -174,7 +174,7 @@ export default function PazYSalvoPage() {
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
         {hasRole('SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR') && (
-          <div className="p-5 bg-[#090909]/40 border-b border-[#1A1A1A]">
+          <div className="p-5 bg-[#000000]/40 border-b border-white/[0.12]">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-5">
                 <label htmlFor="pys-search-user" className="text-[13px] font-medium text-white block mb-1.5">
@@ -188,7 +188,7 @@ export default function PazYSalvoPage() {
                     placeholder="Escriba apellido o documento..."
                     value={searchUser}
                     onChange={(e) => setSearchUser(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 text-[13px] border border-[#262626] rounded-[10px] bg-[#141414] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-[13px] border border-white/[0.12] rounded-[10px] bg-[#141414] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                   />
                 </div>
               </div>
@@ -201,7 +201,7 @@ export default function PazYSalvoPage() {
                   id="pys-select-user"
                   value={selectedUserId}
                   onChange={(e) => handleSelectUsuario(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-[13px] font-medium border border-[#262626] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 text-[13px] font-medium border border-white/[0.12] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   <option value="">-- Seleccionar funcionario del catálogo ({filteredUsuarios.length}) --</option>
                   {filteredUsuarios.map((u) => (
@@ -225,7 +225,7 @@ export default function PazYSalvoPage() {
         )}
 
         {errorMsg && (
-          <div role="alert" className="p-4 m-5 rounded-[12px] bg-[#1C1C1C] border border-[#FB7185]/40 text-xs text-[#FB7185] flex items-center gap-2.5">
+          <div role="alert" className="p-4 m-5 rounded-[12px] bg-[#1F1F1F] border border-[#FB7185]/40 text-xs text-[#FB7185] flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
@@ -233,9 +233,9 @@ export default function PazYSalvoPage() {
 
         {consulta && !loading && (
           <div>
-            <div className="p-5 sm:p-6 border-b border-[#1A1A1A] flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 border-b border-white/[0.12] flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-[#1C1C1C] text-white font-mono font-semibold flex items-center justify-center text-sm shrink-0">
+                <div className="w-11 h-11 rounded-full bg-[#1F1F1F] text-white font-mono font-semibold flex items-center justify-center text-sm shrink-0">
                   {consulta.usuario.nombreCompleto.substring(0, 2).toUpperCase()}
                 </div>
                 <div>
@@ -251,12 +251,12 @@ export default function PazYSalvoPage() {
 
               <div className="flex flex-wrap items-center gap-3">
                 {consulta.pazYSalvo ? (
-                  <div className="px-3.5 py-2 rounded-full bg-[#1C1C1C] border border-[#22C55E]/40 text-[#4ADE80] text-xs font-mono font-medium flex items-center gap-2">
+                  <div className="px-3.5 py-2 rounded-full bg-[#1F1F1F] border border-[#22C55E]/40 text-[#4ADE80] text-xs font-mono font-medium flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>SOLVENTE &bull; 0 ACTIVOS A CARGO</span>
                   </div>
                 ) : (
-                  <div className="px-3.5 py-2 rounded-full bg-[#1C1C1C] border border-[#F59E0B]/40 text-[#FBBF24] text-xs font-mono font-medium flex items-center gap-2">
+                  <div className="px-3.5 py-2 rounded-full bg-[#1F1F1F] border border-[#F59E0B]/40 text-[#FBBF24] text-xs font-mono font-medium flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                     <span>RETENCIÓN &bull; {consulta.totalBienesPendientes} BIENES EN CUSTODIA</span>
                   </div>
@@ -279,7 +279,7 @@ export default function PazYSalvoPage() {
 
             {!consulta.pazYSalvo ? (
               <div>
-                <div className="px-6 py-3.5 bg-[#1C1C1C] border-b border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div className="px-6 py-3.5 bg-[#1F1F1F] border-b border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 text-[#FBBF24]">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
@@ -299,7 +299,7 @@ export default function PazYSalvoPage() {
                     <caption className="visually-hidden">
                       Bienes públicos pendientes por descargo del funcionario
                     </caption>
-                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Placa Institucional</th>
                         <th scope="col" className="px-5 py-3.5">Descripción / Marca / Modelo</th>
@@ -309,9 +309,9 @@ export default function PazYSalvoPage() {
                         <th scope="col" className="px-5 py-3.5 text-right">Valor en Libros</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1A1A1A]">
+                    <tbody className="divide-y divide-white/[0.12]">
                       {consulta.bienesPendientes.map((bien) => (
-                        <tr key={bien.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                        <tr key={bien.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                           <th scope="row" className="px-5 py-3 font-mono font-semibold text-xs">
                             <Link href={`/dashboard/bienes/detalle?id=${bien.id}`} className="text-[#0099FF] hover:underline">
                               {bien.placaInventario}
@@ -362,7 +362,7 @@ export default function PazYSalvoPage() {
           description="Documento legal inmutable con código de verificación QR y firma criptográfica SHA-256."
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 bg-[#1C1C1C] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
+            <div className="p-3.5 bg-[#1F1F1F] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
               <CheckCircle2 className="h-5 w-5 text-[#22C55E] shrink-0" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-white">Certificado Generado con Éxito</p>
@@ -372,20 +372,20 @@ export default function PazYSalvoPage() {
               </div>
             </div>
 
-            <div className="bg-[#090909] border border-[#262626] rounded-[12px] p-4 space-y-2.5">
-              <div className="flex justify-between border-b border-[#1A1A1A] pb-2">
+            <div className="bg-[#000000] border border-white/[0.12] rounded-[12px] p-4 space-y-2.5">
+              <div className="flex justify-between border-b border-white/[0.12] pb-2">
                 <span className="text-[#999999]">Consecutivo Notarial</span>
                 <span className="font-mono font-bold text-white text-sm">
                   {certificadoGenerado.numeroCertificado}
                 </span>
               </div>
-              <div className="flex justify-between border-b border-[#1A1A1A] pb-2">
+              <div className="flex justify-between border-b border-white/[0.12] pb-2">
                 <span className="text-[#999999]">Funcionario Titular</span>
                 <span className="font-medium text-white text-right">
                   {certificadoGenerado.funcionario.nombreCompleto} (CC: {certificadoGenerado.funcionario.numeroDocumento})
                 </span>
               </div>
-              <div className="flex justify-between border-b border-[#1A1A1A] pb-2">
+              <div className="flex justify-between border-b border-white/[0.12] pb-2">
                 <span className="text-[#999999]">Fecha de Emisión</span>
                 <span className="text-white font-mono">
                   {formatDate(certificadoGenerado.fechaEmision)}
@@ -407,7 +407,7 @@ export default function PazYSalvoPage() {
                     {copiadoHash ? 'Copiado' : 'Copiar'}
                   </button>
                 </div>
-                <div className="font-mono bg-[#141414] border border-[#262626] p-2.5 rounded-[8px] text-[11px] text-white break-all select-all">
+                <div className="font-mono bg-[#141414] border border-white/[0.12] p-2.5 rounded-[8px] text-[11px] text-white break-all select-all">
                   {certificadoGenerado.hashIntegridad}
                 </div>
               </div>

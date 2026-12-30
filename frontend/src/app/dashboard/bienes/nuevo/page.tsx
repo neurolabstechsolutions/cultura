@@ -129,7 +129,7 @@ export default function NuevoBienPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#1A1A1A]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.12]">
         <div>
           <Link
             href="/dashboard/bienes"
@@ -150,7 +150,7 @@ export default function NuevoBienPage() {
       <TechnicalFlow activeIndex={0} />
 
       {error && (
-        <div role="alert" className="p-4 bg-[#1C1C1C] border border-[#FB7185]/40 rounded-[12px] text-xs text-white">
+        <div role="alert" className="p-4 bg-[#1F1F1F] border border-[#FB7185]/40 rounded-[12px] text-xs text-white">
           <strong className="text-[#FB7185]">Aviso:</strong> {error}
         </div>
       )}
@@ -177,7 +177,7 @@ export default function NuevoBienPage() {
                   onChange={handleChange}
                   required
                   disabled={isLoadingCatalogs}
-                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   {categorias.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -198,7 +198,7 @@ export default function NuevoBienPage() {
                   onChange={handleChange}
                   required
                   disabled={isLoadingCatalogs}
-                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   {sedes.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -218,7 +218,7 @@ export default function NuevoBienPage() {
                   value={formData.cuentadanteActualId}
                   onChange={handleChange}
                   disabled={isLoadingCatalogs}
-                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   <option value="">Bodega Central / Custodia Almacén General</option>
                   {cuentadantes.map((u) => (
@@ -291,7 +291,7 @@ export default function NuevoBienPage() {
                     name="estadoConservacion"
                     value={formData.estadoConservacion}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                    className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                   >
                     <option value="EXCELENTE">Excelente (Sin alteraciones)</option>
                     <option value="BUENO">Bueno (Pátina natural estable)</option>
@@ -369,7 +369,7 @@ export default function NuevoBienPage() {
                   value={formData.estadoFisico}
                   onChange={handleChange}
                   required
-                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   <option value="EXCELENTE">Excelente (Nuevo o impecable)</option>
                   <option value="BUENO">Bueno (Uso normal funcional)</option>
@@ -390,7 +390,7 @@ export default function NuevoBienPage() {
                   placeholder="Detalles de accesorios incluidos, estuches, cables o notas de entrega..."
                   value={formData.descripcion}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                 />
               </div>
             </div>
@@ -476,7 +476,7 @@ export default function NuevoBienPage() {
           title="Activo Registrado Exitosamente"
         >
           <div className="text-center py-4 space-y-5">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#1C1C1C] text-[#22C55E] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#1F1F1F] text-[#22C55E] flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
             </div>
 

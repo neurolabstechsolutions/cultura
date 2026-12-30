@@ -36,7 +36,7 @@ export default function DashboardLayout({
 
   if (isLoading || !user) {
     return (
-      <div className="min-h-[100dvh] bg-[#090909] flex items-center justify-center text-white">
+      <div className="min-h-[100dvh] bg-[#000000] flex items-center justify-center text-white">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
           <p className="text-xs text-[#999999] font-mono">Verificando sesión institucional...</p>
@@ -54,7 +54,7 @@ export default function DashboardLayout({
       : pathname.startsWith(href);
 
   return (
-    <div className="flex min-h-[100dvh] lg:h-[100dvh] bg-[#090909] text-white lg:overflow-hidden">
+    <div className="flex min-h-[100dvh] lg:h-[100dvh] bg-[#000000] text-white lg:overflow-hidden">
       <a
         href="#main-content"
         className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
@@ -71,7 +71,7 @@ export default function DashboardLayout({
           <div
             role="status"
             className={cn(
-              'px-4 sm:px-6 py-2.5 text-xs flex items-center gap-2.5 border-b border-[#1A1A1A] shrink-0 bg-[#141414]',
+              'px-4 sm:px-6 py-2.5 text-xs flex items-center gap-2.5 border-b border-white/[0.12] shrink-0 bg-[#141414]',
               avisoTipo === 'CRITICAL'
                 ? 'text-[#FB7185]'
                 : avisoTipo === 'WARNING'
@@ -103,14 +103,14 @@ export default function DashboardLayout({
         {/* Barra inferior móvil */}
         <nav
           aria-label="Navegación móvil"
-          className="lg:hidden fixed bottom-0 inset-x-0 bg-[#090909]/95 backdrop-blur-md border-t border-[#1A1A1A] z-30 grid grid-cols-4 h-16 px-2 gap-1"
+          className="lg:hidden fixed bottom-0 inset-x-0 bg-[#000000]/95 backdrop-blur-md border-t border-white/[0.12] z-30 grid grid-cols-4 h-16 px-2 gap-1"
         >
           <Link
             href="/dashboard"
             aria-current={isPath('/dashboard') ? 'page' : undefined}
             className={cn(
               'flex flex-col items-center justify-center gap-1 text-[11px] font-medium rounded-[12px] my-1.5 transition-colors',
-              isPath('/dashboard') ? 'bg-[#1C1C1C] text-white' : 'text-[#999999]',
+              isPath('/dashboard') ? 'bg-[#1F1F1F] text-white' : 'text-[#999999]',
             )}
           >
             <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
@@ -121,7 +121,7 @@ export default function DashboardLayout({
             aria-current={isPath('/dashboard/bienes') ? 'page' : undefined}
             className={cn(
               'flex flex-col items-center justify-center gap-1 text-[11px] font-medium rounded-[12px] my-1.5 transition-colors',
-              isPath('/dashboard/bienes') ? 'bg-[#1C1C1C] text-white' : 'text-[#999999]',
+              isPath('/dashboard/bienes') ? 'bg-[#1F1F1F] text-white' : 'text-[#999999]',
             )}
           >
             <Package className="w-4 h-4" aria-hidden="true" />
@@ -132,7 +132,7 @@ export default function DashboardLayout({
             aria-current={isPath('/dashboard/movimientos') ? 'page' : undefined}
             className={cn(
               'flex flex-col items-center justify-center gap-1 text-[11px] font-medium rounded-[12px] my-1.5 transition-colors',
-              isPath('/dashboard/movimientos') ? 'bg-[#1C1C1C] text-white' : 'text-[#999999]',
+              isPath('/dashboard/movimientos') ? 'bg-[#1F1F1F] text-white' : 'text-[#999999]',
             )}
           >
             <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />

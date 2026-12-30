@@ -125,7 +125,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-[#090909]/80 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-[#000000]/80 backdrop-blur-sm z-40 lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -134,13 +134,13 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
       <aside
         aria-label="Navegación principal del sistema"
         className={cn(
-          'fixed lg:static inset-y-0 left-0 w-72 lg:w-64 bg-[#090909] border-r border-[#1A1A1A] flex flex-col h-[100dvh] select-none shrink-0 z-50 transition-transform duration-200 lg:translate-x-0',
+          'fixed lg:static inset-y-0 left-0 w-72 lg:w-64 bg-[#000000] border-r border-white/[0.12] flex flex-col h-[100dvh] select-none shrink-0 z-50 transition-transform duration-200 lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <div className="h-14 px-4 border-b border-[#1A1A1A] flex items-center justify-between gap-2 shrink-0">
+        <div className="h-14 px-4 border-b border-white/[0.12] flex items-center justify-between gap-2 shrink-0">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0 rounded-md">
-            <div className="w-8 h-8 rounded-full bg-[#141414] flex items-center justify-center text-white shrink-0 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)]">
+            <div className="w-8 h-8 rounded-full bg-[#141414] border border-white/[0.12] flex items-center justify-center text-white shrink-0">
               <Landmark className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -157,7 +157,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
             type="button"
             onClick={onClose}
             aria-label="Cerrar menú lateral"
-            className="w-9 h-9 rounded-full bg-[#141414] text-white hover:bg-[#1C1C1C] flex items-center justify-center lg:hidden"
+            className="w-9 h-9 rounded-full bg-[#141414] border border-white/[0.12] text-white hover:bg-[#1F1F1F] flex items-center justify-center lg:hidden"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -190,7 +190,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
                           className={cn(
                             'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-full text-[13px] font-medium transition-colors min-h-[40px]',
                             isActive
-                              ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                              ? 'bg-[#1F1F1F] text-white border border-white/[0.12]'
                               : 'text-[#999999] hover:bg-[#141414] hover:text-white'
                           )}
                         >
@@ -220,10 +220,10 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
           })}
         </nav>
 
-        <div className="p-3.5 border-t border-[#1A1A1A]">
+        <div className="p-3.5 border-t border-white/[0.12]">
           <div className="flex items-center justify-between gap-2 p-2.5 rounded-[15px] surface-1">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-[#1C1C1C] flex items-center justify-center text-white shrink-0 text-xs font-mono font-semibold">
+              <div className="w-8 h-8 rounded-full bg-[#1F1F1F] border border-white/[0.12] flex items-center justify-center text-white shrink-0 text-xs font-mono font-semibold">
                 {user?.nombreCompleto?.substring(0, 2).toUpperCase() || 'U'}
               </div>
               <div className="min-w-0">
@@ -239,7 +239,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
               type="button"
               onClick={logout}
               aria-label="Cerrar sesión segura"
-              className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#999999] hover:text-[#FB7185] hover:bg-[#262626] flex items-center justify-center transition-colors shrink-0"
+              className="w-9 h-9 rounded-full bg-[#1F1F1F] border border-white/[0.12] text-[#999999] hover:text-[#FB7185] hover:bg-[#2A2A2A] flex items-center justify-center transition-colors shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             </button>

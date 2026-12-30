@@ -108,7 +108,7 @@ function BienDetailContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#1A1A1A]">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-white/[0.12]">
         <div>
           <Link
             href="/dashboard/bienes"
@@ -118,7 +118,7 @@ function BienDetailContent() {
             <span>Volver al Catálogo</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2 mt-1">
-            <span className="font-mono text-xs px-2.5 py-1 rounded-[6px] bg-[#1C1C1C] text-white font-semibold border border-[#262626]">
+            <span className="font-mono text-xs px-2.5 py-1 rounded-[6px] bg-[#1F1F1F] text-white font-semibold border border-white/[0.12]">
               {bien.placaInventario}
             </span>
             <EstadoBadge estado={bien.estadoOperativo} />
@@ -202,9 +202,9 @@ function BienDetailContent() {
               </div>
 
               {bien.descripcion && (
-                <div className="pt-4 border-t border-[#1A1A1A] text-xs">
+                <div className="pt-4 border-t border-white/[0.12] text-xs">
                   <p className="text-[#999999] mb-1.5">Descripción / Observaciones</p>
-                  <p className="text-white whitespace-pre-line bg-[#090909] p-3.5 rounded-[12px] border border-[#262626]">
+                  <p className="text-white whitespace-pre-line bg-[#000000] p-3.5 rounded-[12px] border border-white/[0.12]">
                     {bien.descripcion}
                   </p>
                 </div>
@@ -274,7 +274,7 @@ function BienDetailContent() {
                     <caption className="visually-hidden">
                       Historial cronológico de movimientos y actas del bien
                     </caption>
-                    <thead className="bg-[#090909]/60 text-[#999999] font-mono text-[11px] uppercase border-b border-[#262626]">
+                    <thead className="bg-[#000000]/60 text-[#999999] font-mono text-[11px] uppercase border-b border-white/[0.12]">
                       <tr>
                         <th scope="col" className="px-4 py-3">Fecha</th>
                         <th scope="col" className="px-4 py-3">N° Acta Oficial</th>
@@ -283,9 +283,9 @@ function BienDetailContent() {
                         <th scope="col" className="px-4 py-3">Código de Integridad</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1A1A1A]">
+                    <tbody className="divide-y divide-white/[0.12]">
                       {kardex.map((k) => (
-                        <tr key={String(k.movimientoId)} className="hover:bg-[#1C1C1C]/60 transition-colors">
+                        <tr key={String(k.movimientoId)} className="hover:bg-[#1F1F1F]/60 transition-colors">
                           <td className="px-4 py-3 whitespace-nowrap text-[#999999] font-mono">
                             {formatDateTime(String(k.fecha))}
                           </td>
@@ -317,19 +317,19 @@ function BienDetailContent() {
               <CardTitle>Balance Contable y Fiscal</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-2 border-b border-[#1A1A1A]">
+              <div className="flex justify-between items-center py-2 border-b border-white/[0.12]">
                 <span className="text-[#999999]">Valor de Adquisición</span>
                 <span className="font-mono font-bold text-white">
                   {formatMoney(bien.valorAdquisicion)}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-[#1A1A1A]">
+              <div className="flex justify-between items-center py-2 border-b border-white/[0.12]">
                 <span className="text-[#999999]">Valor Residual</span>
                 <span className="font-mono text-white">
                   {formatMoney(bien.valorResidual)}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-[#1A1A1A]">
+              <div className="flex justify-between items-center py-2 border-b border-white/[0.12]">
                 <span className="text-[#999999]">Vida Útil Catálogo</span>
                 <span className="text-white font-medium font-mono">
                   {bien.categoria?.vidaUtilMeses || 0} Meses
@@ -357,7 +357,7 @@ function BienDetailContent() {
                   {bien.archivos.map((arch) => {
                     const imgUrl = resolveApiAssetUrl(arch.urlStorage);
                     return (
-                      <div key={arch.id} className="relative rounded-[12px] border border-[#262626] overflow-hidden bg-[#090909] aspect-square">
+                      <div key={arch.id} className="relative rounded-[12px] border border-white/[0.12] overflow-hidden bg-[#000000] aspect-square">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={imgUrl}
@@ -369,14 +369,14 @@ function BienDetailContent() {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-[#999999] text-center py-6 bg-[#090909] rounded-[12px] border border-dashed border-[#262626]">
+                <p className="text-xs text-[#999999] text-center py-6 bg-[#000000] rounded-[12px] border border-dashed border-white/[0.12]">
                   No hay fotografías adjuntas a la hoja de vida.
                 </p>
               )}
 
               <div>
                 <label className="w-full cursor-pointer block">
-                  <span className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1C1C1C] hover:bg-[#262626] text-white text-xs font-medium rounded-full transition-colors">
+                  <span className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white text-xs font-medium rounded-full transition-colors">
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isUploading ? 'Guardando fotografía...' : 'Adjuntar Fotografía'}</span>
                   </span>

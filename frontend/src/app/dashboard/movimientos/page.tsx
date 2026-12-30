@@ -132,7 +132,7 @@ export default function MovimientosPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 TRAZABILIDAD Y REGISTRO NOTARIAL
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
               <span className="text-[11px] font-mono font-medium text-white">
                 ACTAS SHA-256
               </span>
@@ -162,7 +162,7 @@ export default function MovimientosPage() {
       <TechnicalFlow activeIndex={1} />
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#1A1A1A] bg-[#090909]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="px-5 py-4 border-b border-white/[0.12] bg-[#000000]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <span className="font-medium text-white">
             Registro Histórico de Actas Emitidas ({movimientos.length})
           </span>
@@ -182,7 +182,7 @@ export default function MovimientosPage() {
           </div>
         ) : (
           <>
-            <div className="md:hidden divide-y divide-[#1A1A1A]">
+            <div className="md:hidden divide-y divide-white/[0.12]">
               {movimientos.map((m) => (
                 <div key={m.id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
@@ -204,7 +204,7 @@ export default function MovimientosPage() {
                     <span className="font-mono shrink-0">{formatDateTime(m.createdAt)}</span>
                   </div>
                   <div className="pt-1 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[#999999] bg-[#090909] px-2.5 py-1 rounded-[6px] border border-[#262626]">
+                    <span className="font-mono text-[11px] text-[#999999] bg-[#000000] px-2.5 py-1 rounded-[6px] border border-white/[0.12]">
                       SHA: {m.hashIntegridad?.substring(0, 10)}...
                     </span>
                     <Button
@@ -230,7 +230,7 @@ export default function MovimientosPage() {
                 <caption className="visually-hidden">
                   Actas oficiales de traslado y movimiento patrimonial
                 </caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">N° Acta Notarial</th>
                     <th scope="col" className="px-5 py-3.5">Tipo Operación</th>
@@ -241,9 +241,9 @@ export default function MovimientosPage() {
                     <th scope="col" className="px-5 py-3.5 text-center">Documento PDF</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {movimientos.map((m) => (
-                    <tr key={m.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={m.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3 font-mono font-semibold text-white whitespace-nowrap text-xs">
                         {m.numeroActa}
                       </th>
@@ -266,7 +266,7 @@ export default function MovimientosPage() {
                         </span>
                       </td>
                       <td className="px-5 py-3 font-mono text-[11px] text-[#999999] whitespace-nowrap" title={m.hashIntegridad}>
-                        <span className="bg-[#090909] px-2 py-1 rounded-[6px] border border-[#262626]">
+                        <span className="bg-[#000000] px-2 py-1 rounded-[6px] border border-white/[0.12]">
                           {m.hashIntegridad?.substring(0, 12)}...
                         </span>
                       </td>
@@ -298,7 +298,7 @@ export default function MovimientosPage() {
       >
         <form onSubmit={handleCrearTraslado} className="space-y-4 text-xs">
           {errorMsg && (
-            <div role="alert" className="p-3 bg-[#1C1C1C] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
+            <div role="alert" className="p-3 bg-[#1F1F1F] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
               {errorMsg}
             </div>
           )}
@@ -312,7 +312,7 @@ export default function MovimientosPage() {
                 {selectedBienesIds.length} seleccionados
               </span>
             </div>
-            <div className="max-h-48 overflow-y-auto border border-[#262626] rounded-[12px] p-2 bg-[#090909] space-y-1">
+            <div className="max-h-48 overflow-y-auto border border-white/[0.12] rounded-[12px] p-2 bg-[#000000] space-y-1">
               {bienesDisponibles.length === 0 ? (
                 <p className="text-[#999999] p-2">No hay bienes disponibles para trasladar.</p>
               ) : (
@@ -325,7 +325,7 @@ export default function MovimientosPage() {
                       type="checkbox"
                       checked={selectedBienesIds.includes(b.id)}
                       onChange={() => handleToggleBien(b.id)}
-                      className="rounded border-[#262626] bg-[#141414] text-[#0099FF] focus:ring-[#0099FF]"
+                      className="rounded border-white/[0.12] bg-[#141414] text-[#0099FF] focus:ring-[#0099FF]"
                     />
                     <span className="font-mono font-semibold text-white text-xs">{b.placaInventario}</span>
                     <span className="text-white truncate">{b.nombre}</span>
@@ -346,7 +346,7 @@ export default function MovimientosPage() {
                 required
                 value={sedeDestinoId}
                 onChange={(e) => setSedeDestinoId(e.target.value)}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">-- Seleccionar Sede --</option>
                 {sedes.map((s) => (
@@ -365,7 +365,7 @@ export default function MovimientosPage() {
                 id="traslado-recibe"
                 value={usuarioRecibeId}
                 onChange={(e) => setUsuarioRecibeId(e.target.value)}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">-- Dejar en custodia de la Sede --</option>
                 {usuarios.map((u) => (
@@ -388,7 +388,7 @@ export default function MovimientosPage() {
               placeholder="Ej: Dotación para taller de cuerdas en Casa de la Cultura Norte"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
@@ -402,11 +402,11 @@ export default function MovimientosPage() {
               placeholder="Estado de los empaques, transporte o condición física..."
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
               Cancelar
             </Button>
@@ -426,7 +426,7 @@ export default function MovimientosPage() {
           description="Documento oficial firmado electrónicamente y almacenado en el repositorio inmutable."
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 bg-[#1C1C1C] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
+            <div className="p-3.5 bg-[#1F1F1F] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-white">Acta Oficial Generada Exitosamente</p>
@@ -436,7 +436,7 @@ export default function MovimientosPage() {
               </div>
             </div>
 
-            <div className="bg-[#090909] border border-[#262626] rounded-[12px] p-3.5 space-y-2">
+            <div className="bg-[#000000] border border-white/[0.12] rounded-[12px] p-3.5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-medium text-white">Firma Criptográfica SHA-256</span>
                 <button
@@ -448,7 +448,7 @@ export default function MovimientosPage() {
                   {copiadoHash ? 'Copiado' : 'Copiar'}
                 </button>
               </div>
-              <p className="font-mono text-[11px] text-white bg-[#141414] p-2.5 rounded-[8px] border border-[#262626] break-all select-all">
+              <p className="font-mono text-[11px] text-white bg-[#141414] p-2.5 rounded-[8px] border border-white/[0.12] break-all select-all">
                 {actaGenerada.hash}
               </p>
             </div>

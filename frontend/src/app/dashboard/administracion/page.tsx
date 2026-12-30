@@ -261,7 +261,7 @@ export default function AdministracionPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 GOBERNANZA Y CONTROL DE ACCESO
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
               <span className="text-[11px] font-mono font-medium text-white">
                 CONTROL RBAC
               </span>
@@ -294,8 +294,8 @@ export default function AdministracionPage() {
       </section>
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        {/* Tabs Framer: canvas -> surface-2 (#1C1C1C) con indicador de selección #0099FF */}
-        <div className="p-4 sm:p-5 border-b border-[#1A1A1A] bg-[#090909]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+        {/* Tabs Framer: canvas -> surface-2 (#1F1F1F) con indicador de selección #0099FF */}
+        <div className="p-4 sm:p-5 border-b border-white/[0.12] bg-[#000000]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
           <div role="tablist" aria-label="Catálogos administrativos" className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
             <button
               type="button"
@@ -308,8 +308,8 @@ export default function AdministracionPage() {
               className={cn(
                 'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
                 tab === 'sedes'
-                  ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                  : 'bg-[#090909] text-[#999999] hover:text-white'
+                  ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-[#000000] text-[#999999] hover:text-white'
               )}
             >
               {tab === 'sedes' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -328,8 +328,8 @@ export default function AdministracionPage() {
               className={cn(
                 'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
                 tab === 'categorias'
-                  ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                  : 'bg-[#090909] text-[#999999] hover:text-white'
+                  ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-[#000000] text-[#999999] hover:text-white'
               )}
             >
               {tab === 'categorias' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -348,8 +348,8 @@ export default function AdministracionPage() {
               className={cn(
                 'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
                 tab === 'usuarios'
-                  ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                  : 'bg-[#090909] text-[#999999] hover:text-white'
+                  ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-[#000000] text-[#999999] hover:text-white'
               )}
             >
               {tab === 'usuarios' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -373,7 +373,7 @@ export default function AdministracionPage() {
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2 bg-[#141414] border border-[#262626] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full pl-10 pr-3.5 py-2 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
         </div>
@@ -392,7 +392,7 @@ export default function AdministracionPage() {
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-[#1A1A1A]">
+                <div className="md:hidden divide-y divide-white/[0.12]">
                   {filteredSedes.map((s) => (
                     <div key={s.id} className="p-4 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
@@ -414,7 +414,7 @@ export default function AdministracionPage() {
                 <div tabIndex={0} role="region" aria-label="Tabla de sedes territoriales" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <caption className="visually-hidden">Sedes territoriales registradas</caption>
-                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Código Sede</th>
                         <th scope="col" className="px-5 py-3.5">Nombre Oficial</th>
@@ -425,9 +425,9 @@ export default function AdministracionPage() {
                         <th scope="col" className="px-5 py-3.5 text-center">Estado</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1A1A1A]">
+                    <tbody className="divide-y divide-white/[0.12]">
                       {filteredSedes.map((s) => (
-                        <tr key={s.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                        <tr key={s.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                           <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs">{s.codigo}</th>
                           <td className="px-5 py-3 font-medium text-white">{s.nombre}</td>
                           <td className="px-5 py-3 text-[#999999]">{s.direccion || 'No registrada'}</td>
@@ -465,7 +465,7 @@ export default function AdministracionPage() {
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-[#1A1A1A]">
+                <div className="md:hidden divide-y divide-white/[0.12]">
                   {filteredCategorias.map((c) => (
                     <div key={c.id} className="p-4 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
@@ -482,7 +482,7 @@ export default function AdministracionPage() {
                 <div tabIndex={0} role="region" aria-label="Tabla de categorías normativas" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <caption className="visually-hidden">Categorías normativas de bienes</caption>
-                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Nombre de Categoría</th>
                         <th scope="col" className="px-5 py-3.5">Tipo Normativo</th>
@@ -491,9 +491,9 @@ export default function AdministracionPage() {
                         <th scope="col" className="px-5 py-3.5">Descripción</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1A1A1A]">
+                    <tbody className="divide-y divide-white/[0.12]">
                       {filteredCategorias.map((c) => (
-                        <tr key={c.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                        <tr key={c.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                           <th scope="row" className="px-5 py-3 font-medium text-white">{c.nombre}</th>
                           <td className="px-5 py-3">
                             <Badge variant={c.tipoBien === 'CULTURAL' ? 'cultural' : 'default'}>{c.tipoBien}</Badge>
@@ -525,7 +525,7 @@ export default function AdministracionPage() {
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-[#1A1A1A]">
+                <div className="md:hidden divide-y divide-white/[0.12]">
                   {filteredUsuarios.map((u) => (
                     <div key={u.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between gap-2">
@@ -545,7 +545,7 @@ export default function AdministracionPage() {
                 <div tabIndex={0} role="region" aria-label="Tabla de cuentadantes y usuarios" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <caption className="visually-hidden">Funcionarios y cuentadantes con acceso RBAC</caption>
-                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Funcionario / Cuentadante</th>
                         <th scope="col" className="px-5 py-3.5">Documento (CC)</th>
@@ -555,9 +555,9 @@ export default function AdministracionPage() {
                         <th scope="col" className="px-5 py-3.5 text-center">Condición</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1A1A1A]">
+                    <tbody className="divide-y divide-white/[0.12]">
                       {filteredUsuarios.map((u) => (
-                        <tr key={u.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                        <tr key={u.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                           <th scope="row" className="px-5 py-3 font-medium text-white">
                             {u.nombreCompleto}
                             {u.telefono && (
@@ -610,7 +610,7 @@ export default function AdministracionPage() {
               placeholder="Ej: SEDE-NORTE, CC-COMUNA-3"
               value={formSede.codigo}
               onChange={(e) => setFormSede({ ...formSede, codigo: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono uppercase bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono uppercase bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
@@ -625,7 +625,7 @@ export default function AdministracionPage() {
               placeholder="Ej: Casa de la Cultura San Fernando"
               value={formSede.nombre}
               onChange={(e) => setFormSede({ ...formSede, nombre: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
@@ -639,7 +639,7 @@ export default function AdministracionPage() {
               placeholder="Ej: Carrera 24 # 35-10"
               value={formSede.direccion}
               onChange={(e) => setFormSede({ ...formSede, direccion: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
@@ -652,7 +652,7 @@ export default function AdministracionPage() {
                 placeholder="Ej: 6067341200"
                 value={formSede.telefono}
                 onChange={(e) => setFormSede({ ...formSede, telefono: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
             <div>
@@ -663,12 +663,12 @@ export default function AdministracionPage() {
                 placeholder="Nombre del director"
                 value={formSede.responsableNombre}
                 onChange={(e) => setFormSede({ ...formSede, responsableNombre: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setModalSedeOpen(false)}>
               Cancelar
             </Button>
@@ -698,7 +698,7 @@ export default function AdministracionPage() {
               placeholder="Ej: Instrumentos de Cuerda, Obras Pictóricas"
               value={formCat.nombre}
               onChange={(e) => setFormCat({ ...formCat, nombre: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
@@ -711,7 +711,7 @@ export default function AdministracionPage() {
                 id="cat-tipo"
                 value={formCat.tipoBien}
                 onChange={(e) => setFormCat({ ...formCat, tipoBien: e.target.value as TipoBien })}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="DEVOLUTIVO">DEVOLUTIVO (Activo fijo)</option>
                 <option value="CONSUMO">CONSUMO (Insumo fungible)</option>
@@ -730,7 +730,7 @@ export default function AdministracionPage() {
                 disabled={formCat.tipoBien !== 'DEVOLUTIVO'}
                 value={formCat.tipoBien === 'DEVOLUTIVO' ? formCat.vidaUtilMeses : 0}
                 onChange={(e) => setFormCat({ ...formCat, vidaUtilMeses: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono bg-[#090909] text-white disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono bg-[#000000] text-white disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
@@ -746,7 +746,7 @@ export default function AdministracionPage() {
                 placeholder="Ej: 167001"
                 value={formCat.codigoContable}
                 onChange={(e) => setFormCat({ ...formCat, codigoContable: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
@@ -760,12 +760,12 @@ export default function AdministracionPage() {
                 placeholder="Descripción breve"
                 value={formCat.descripcion}
                 onChange={(e) => setFormCat({ ...formCat, descripcion: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setModalCatOpen(false)}>
               Cancelar
             </Button>
@@ -796,7 +796,7 @@ export default function AdministracionPage() {
                 placeholder="Ej: María José Gómez"
                 value={formUser.nombreCompleto}
                 onChange={(e) => setFormUser({ ...formUser, nombreCompleto: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
@@ -811,7 +811,7 @@ export default function AdministracionPage() {
                 placeholder="Ej: 1098765432"
                 value={formUser.numeroDocumento}
                 onChange={(e) => setFormUser({ ...formUser, numeroDocumento: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
@@ -828,7 +828,7 @@ export default function AdministracionPage() {
                 placeholder="usuario@cultura.gov.co"
                 value={formUser.email}
                 onChange={(e) => setFormUser({ ...formUser, email: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
@@ -844,7 +844,7 @@ export default function AdministracionPage() {
                 placeholder="Mínimo 6 caracteres"
                 value={formUser.password}
                 onChange={(e) => setFormUser({ ...formUser, password: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
@@ -858,7 +858,7 @@ export default function AdministracionPage() {
                 id="user-rol"
                 value={formUser.rol}
                 onChange={(e) => setFormUser({ ...formUser, rol: e.target.value as Rol })}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="CUENTADANTE">CUENTADANTE (Custodio de Activos)</option>
                 <option value="ALMACENISTA">ALMACENISTA (Operador General)</option>
@@ -877,7 +877,7 @@ export default function AdministracionPage() {
                 placeholder="Ej: 3105551234"
                 value={formUser.telefono}
                 onChange={(e) => setFormUser({ ...formUser, telefono: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
@@ -891,7 +891,7 @@ export default function AdministracionPage() {
                 placeholder="Ej: Docente de Música, Curador"
                 value={formUser.cargo}
                 onChange={(e) => setFormUser({ ...formUser, cargo: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
@@ -903,12 +903,12 @@ export default function AdministracionPage() {
                 placeholder="Ej: Escuela de Artes, Patrimonio"
                 value={formUser.dependencia}
                 onChange={(e) => setFormUser({ ...formUser, dependencia: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setModalUserOpen(false)}>
               Cancelar
             </Button>

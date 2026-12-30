@@ -84,8 +84,8 @@ function ValidarPazYSalvoContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090909] text-white flex flex-col justify-between font-sans">
-      <header className="h-14 border-b border-[#1A1A1A] bg-[#090909]">
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col justify-between font-sans">
+      <header className="h-14 border-b border-white/[0.12] bg-[#000000]">
         <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <Link
             href="/login"
@@ -106,7 +106,7 @@ function ValidarPazYSalvoContent() {
 
       <main className="flex-1 max-w-xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 space-y-6">
         <div className="surface-1 rounded-[20px] p-6 sm:p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-[#1C1C1C] mx-auto flex items-center justify-center text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)]">
+          <div className="w-12 h-12 rounded-full bg-[#1F1F1F] mx-auto flex items-center justify-center text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)]">
             <Landmark className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -131,7 +131,7 @@ function ValidarPazYSalvoContent() {
               value={codigoInput}
               onChange={(e) => setCodigoInput(e.target.value)}
               placeholder="Ej. CERT-PYS-2026-00001"
-              className="flex-1 px-4 py-2.5 text-[13px] font-mono border border-[#262626] rounded-full bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF]"
+              className="flex-1 px-4 py-2.5 text-[13px] font-mono border border-white/[0.12] rounded-full bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF]"
             />
             <button
               type="submit"
@@ -143,8 +143,8 @@ function ValidarPazYSalvoContent() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-[#1A1A1A] flex justify-center">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-mono bg-[#1C1C1C] text-[#4ADE80]">
+          <div className="pt-3 border-t border-white/[0.12] flex justify-center">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-mono bg-[#1F1F1F] text-[#4ADE80]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Integridad Criptográfica SHA-256
             </span>
@@ -162,7 +162,7 @@ function ValidarPazYSalvoContent() {
 
         {errorMsg && !loading && (
           <div role="alert" className="surface-1 rounded-[20px] border border-[#FB7185]/40 p-6 text-center space-y-2">
-            <div className="h-11 w-11 rounded-full bg-[#1C1C1C] flex items-center justify-center text-[#FB7185] mx-auto">
+            <div className="h-11 w-11 rounded-full bg-[#1F1F1F] flex items-center justify-center text-[#FB7185] mx-auto">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="text-base font-semibold text-white">
@@ -176,7 +176,7 @@ function ValidarPazYSalvoContent() {
 
         {data && !loading && (
           <Card className="overflow-hidden border border-[#22C55E]/30">
-            <div className="bg-[#1C1C1C] border-b border-[#262626] p-6 text-center">
+            <div className="bg-[#1F1F1F] border-b border-white/[0.12] p-6 text-center">
               <CheckCircle2 className="h-9 w-9 text-[#22C55E] mx-auto mb-2.5" aria-hidden="true" />
               <h2 className="font-display text-lg font-bold tracking-[-0.025em] text-white">
                 DOCUMENTO OFICIAL AUTÉNTICO Y VIGENTE
@@ -187,14 +187,14 @@ function ValidarPazYSalvoContent() {
             </div>
 
             <CardContent className="space-y-4 text-xs">
-              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+              <div className="border-b border-white/[0.12] pb-3 flex justify-between items-center gap-2">
                 <span className="text-[#999999]">Consecutivo Oficial</span>
                 <span className="font-mono font-bold text-sm text-white">
                   {data.numeroCertificado}
                 </span>
               </div>
 
-              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+              <div className="border-b border-white/[0.12] pb-3 flex justify-between items-center gap-2">
                 <span className="text-[#999999]">Funcionario Beneficiario</span>
                 <span className="font-medium text-white text-right">
                   {data.funcionarioNombre}
@@ -204,14 +204,14 @@ function ValidarPazYSalvoContent() {
                 </span>
               </div>
 
-              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+              <div className="border-b border-white/[0.12] pb-3 flex justify-between items-center gap-2">
                 <span className="text-[#999999]">Fecha de Expedición</span>
                 <span className="text-white font-mono">
                   {formatDate(data.fechaEmision)}
                 </span>
               </div>
 
-              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+              <div className="border-b border-white/[0.12] pb-3 flex justify-between items-center gap-2">
                 <span className="text-[#999999]">Entidad Emisora</span>
                 <span className="text-white font-medium text-right">
                   {data.entidadEmisora}
@@ -233,7 +233,7 @@ function ValidarPazYSalvoContent() {
                     {copiado ? 'Copiado' : 'Copiar'}
                   </button>
                 </div>
-                <div className="font-mono bg-[#090909] border border-[#262626] p-3 rounded-[10px] text-[11px] text-white break-all select-all leading-relaxed">
+                <div className="font-mono bg-[#000000] border border-white/[0.12] p-3 rounded-[10px] text-[11px] text-white break-all select-all leading-relaxed">
                   {data.hashIntegridad}
                 </div>
               </div>
@@ -254,7 +254,7 @@ function ValidarPazYSalvoContent() {
         )}
       </main>
 
-      <footer className="border-t border-[#1A1A1A] py-6 text-center text-xs text-[#999999]">
+      <footer className="border-t border-white/[0.12] py-6 text-center text-xs text-[#999999]">
         Secretaría de Cultura &bull; República de Colombia &bull; Control Patrimonial
       </footer>
     </div>
@@ -265,7 +265,7 @@ export default function ValidarPazYSalvoPublicoPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#090909] flex items-center justify-center">
+        <div className="min-h-screen bg-[#000000] flex items-center justify-center">
           <Loader2 className="h-7 w-7 animate-spin text-[#0099FF]" aria-hidden="true" />
         </div>
       }

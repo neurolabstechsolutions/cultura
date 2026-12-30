@@ -125,7 +125,7 @@ export default function AuditoriaPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 TRAZABILIDAD FORENSE INMUTABLE
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
               <span className="text-[11px] font-mono font-medium text-white">
                 CERO BORRADO FÍSICO
               </span>
@@ -138,14 +138,14 @@ export default function AuditoriaPage() {
             </p>
           </div>
 
-          <span className="font-mono text-xs font-medium text-white bg-[#1C1C1C] px-3.5 py-2 rounded-full shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)] shrink-0">
+          <span className="font-mono text-xs font-medium text-white bg-[#1F1F1F] px-3.5 py-2 rounded-full shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)] shrink-0">
             {totalLogs} Eventos
           </span>
         </div>
       </section>
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#1A1A1A] bg-[#090909]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 sm:p-5 border-b border-white/[0.12] bg-[#000000]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
             <label htmlFor="audit-tabla" className="font-medium text-white">Filtrar por Tabla:</label>
             <select
@@ -155,7 +155,7 @@ export default function AuditoriaPage() {
                 setSelectedTabla(e.target.value);
                 setPage(1);
               }}
-              className="w-full sm:w-auto px-3 py-2 border border-[#262626] rounded-[10px] bg-[#141414] text-white text-xs font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full sm:w-auto px-3 py-2 border border-white/[0.12] rounded-[10px] bg-[#141414] text-white text-xs font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
             >
               <option value="">Todas las Tablas Auditadas</option>
               <option value="bienes">bienes (Inventario de Activos)</option>
@@ -185,7 +185,7 @@ export default function AuditoriaPage() {
           </div>
         ) : (
           <>
-            <div className="md:hidden divide-y divide-[#1A1A1A]">
+            <div className="md:hidden divide-y divide-white/[0.12]">
               {logs.map((log) => (
                 <div key={log.id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
@@ -217,7 +217,7 @@ export default function AuditoriaPage() {
             <div tabIndex={0} role="region" aria-label="Tabla de logs de auditoría" className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Pistas de auditoría inmutable</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Timestamp UTC</th>
                     <th scope="col" className="px-5 py-3.5">Tabla Afectada</th>
@@ -228,9 +228,9 @@ export default function AuditoriaPage() {
                     <th scope="col" className="px-5 py-3.5 text-right">Snapshot Diff</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={log.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <td className="px-5 py-3 font-mono text-[#999999] text-xs">
                         {formatDate(log.createdAt)}
                       </td>
@@ -273,7 +273,7 @@ export default function AuditoriaPage() {
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-4 border-t border-[#1A1A1A] bg-[#090909]/40">
+          <div className="flex items-center justify-between px-5 py-4 border-t border-white/[0.12] bg-[#000000]/40">
             <Button
               variant="translucent"
               size="sm"
@@ -308,7 +308,7 @@ export default function AuditoriaPage() {
           maxWidth="2xl"
         >
           <div className="space-y-4">
-            <div className="bg-[#090909] border border-[#262626] rounded-[12px] p-3.5 text-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-[#000000] border border-white/[0.12] rounded-[12px] p-3.5 text-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <span className="text-[#999999] block">Registro Afectado</span>
                 <span className="font-mono text-white break-all">{selectedLog.registroId}</span>
@@ -330,8 +330,8 @@ export default function AuditoriaPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="border border-[#262626] rounded-[12px] overflow-hidden bg-[#090909]">
-                <div className="bg-[#1C1C1C] border-b border-[#262626] px-3.5 py-2 flex items-center justify-between">
+              <div className="border border-white/[0.12] rounded-[12px] overflow-hidden bg-[#000000]">
+                <div className="bg-[#1F1F1F] border-b border-white/[0.12] px-3.5 py-2 flex items-center justify-between">
                   <span className="text-xs font-medium text-[#FB7185]">
                     Datos Anteriores (Pre-Mutación)
                   </span>
@@ -346,8 +346,8 @@ export default function AuditoriaPage() {
                 </pre>
               </div>
 
-              <div className="border border-[#262626] rounded-[12px] overflow-hidden bg-[#090909]">
-                <div className="bg-[#1C1C1C] border-b border-[#262626] px-3.5 py-2">
+              <div className="border border-white/[0.12] rounded-[12px] overflow-hidden bg-[#000000]">
+                <div className="bg-[#1F1F1F] border-b border-white/[0.12] px-3.5 py-2">
                   <span className="text-xs font-medium text-[#4ADE80]">
                     Datos Nuevos (Post-Mutación)
                   </span>
@@ -360,7 +360,7 @@ export default function AuditoriaPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-[#1A1A1A]">
+            <div className="flex items-center justify-between pt-3 border-t border-white/[0.12]">
               <button
                 type="button"
                 onClick={copiarSnapshot}

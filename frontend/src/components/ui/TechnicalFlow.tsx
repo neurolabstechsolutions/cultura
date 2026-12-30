@@ -42,9 +42,9 @@ export function TechnicalFlow({
 }: TechnicalFlowProps) {
   return (
     <ol
-      aria-label="Flujo técnico de control patrimonial"
+      aria-label="Flujo técnico operativo"
       className={cn(
-        'grid grid-cols-1 md:grid-cols-3 gap-3',
+        'grid grid-cols-1 md:grid-cols-3 border border-white/[0.12] rounded-[14px] bg-[#141414] divide-y md:divide-y-0 md:divide-x divide-white/[0.12] overflow-hidden',
         className
       )}
     >
@@ -53,25 +53,21 @@ export function TechnicalFlow({
         const inner = (
           <div
             className={cn(
-              'h-full rounded-[15px] p-4 flex items-center justify-between gap-3 transition-colors border',
-              isCurrent
-                ? 'surface-2 border-[#0099FF]/50'
-                : 'surface-1 border-[#1A1A1A] hover:bg-[#1C1C1C]'
+              'h-full px-4 py-3.5 flex items-center justify-between gap-3 transition-colors',
+              isCurrent ? 'bg-[#1F1F1F]' : 'hover:bg-[#1F1F1F]/60'
             )}
           >
             <div className="flex items-start gap-3 min-w-0">
               <span
                 className={cn(
-                  'font-mono text-xs font-semibold px-2.5 py-1 rounded-[6px] shrink-0 tabular-nums',
-                  isCurrent
-                    ? 'bg-white text-black'
-                    : 'bg-[#1C1C1C] text-[#999999]'
+                  'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-[4px] shrink-0 tabular-nums',
+                  isCurrent ? 'bg-white text-black' : 'bg-black text-[#999999] border border-white/[0.12]'
                 )}
               >
                 {step.code}
               </span>
               <div className="min-w-0">
-                <span className="flex items-center gap-2 text-[14px] font-medium text-white tracking-[-0.01em] truncate">
+                <span className="flex items-center gap-2 text-[13px] font-medium text-white tracking-[-0.01em] truncate">
                   {isCurrent && (
                     <span
                       className="inline-block w-1.5 h-1.5 rounded-full bg-[#0099FF] shrink-0"
@@ -86,7 +82,7 @@ export function TechnicalFlow({
               </div>
             </div>
             {index < steps.length - 1 && (
-              <ArrowRight className="w-4 h-4 text-[#999999] shrink-0 hidden md:block" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#999999] shrink-0 hidden md:block" aria-hidden="true" />
             )}
           </div>
         );
@@ -94,7 +90,7 @@ export function TechnicalFlow({
         return (
           <li key={step.code} className="min-w-0">
             {step.href ? (
-              <Link href={step.href} className="block h-full rounded-[15px]">
+              <Link href={step.href} className="block h-full">
                 {inner}
               </Link>
             ) : (

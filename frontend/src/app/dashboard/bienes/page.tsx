@@ -89,7 +89,7 @@ export default function BienesListPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 REGISTRO PATRIMONIAL Y FISCAL
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
               <span className="text-[11px] font-mono font-medium text-white">
                 PLACAS CONSECUTIVAS SEC-CULT
               </span>
@@ -103,7 +103,7 @@ export default function BienesListPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <span className="font-mono text-xs font-medium text-white bg-[#1C1C1C] px-3.5 py-2 rounded-full shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]">
+            <span className="font-mono text-xs font-medium text-white bg-[#1F1F1F] px-3.5 py-2 rounded-full shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]">
               {total} Activos
             </span>
             <Link href="/dashboard/bienes/nuevo">
@@ -117,7 +117,7 @@ export default function BienesListPage() {
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
         {/* Filtros integrados */}
-        <div className="p-4 sm:p-5 border-b border-[#1A1A1A] bg-[#090909]/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
+        <div className="p-4 sm:p-5 border-b border-white/[0.12] bg-[#000000]/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
           <div className="sm:col-span-2 lg:col-span-5 relative">
             <label htmlFor="bienes-search" className="visually-hidden">
               Buscar activo por placa, serial, nombre o marca
@@ -132,7 +132,7 @@ export default function BienesListPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-3.5 py-2.5 bg-[#141414] border border-[#262626] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF] focus-visible:ring-1 focus-visible:ring-[#0099FF]"
+              className="w-full pl-10 pr-3.5 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF] focus-visible:ring-1 focus-visible:ring-[#0099FF]"
             />
           </div>
 
@@ -145,7 +145,7 @@ export default function BienesListPage() {
                 setSelectedSede(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 bg-[#141414] border border-[#262626] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
             >
               <option value="">Todas las Sedes</option>
               {sedes.map((s) => (
@@ -165,7 +165,7 @@ export default function BienesListPage() {
                 setSelectedCategoria(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 bg-[#141414] border border-[#262626] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
             >
               <option value="">Todas las Categorías</option>
               {categorias.map((c) => (
@@ -185,7 +185,7 @@ export default function BienesListPage() {
                 setSelectedEstadoOp(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 bg-[#141414] border border-[#262626] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
             >
               <option value="">Todos los Estados</option>
               <option value="DISPONIBLE">DISPONIBLE</option>
@@ -209,7 +209,7 @@ export default function BienesListPage() {
         ) : (
           <>
             {/* Vista móvil */}
-            <div className="md:hidden divide-y divide-[#1A1A1A]">
+            <div className="md:hidden divide-y divide-white/[0.12]">
               {bienes.map((b) => (
                 <div key={b.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -244,7 +244,7 @@ export default function BienesListPage() {
                     <button
                       type="button"
                       onClick={() => handleDescargarEtiqueta(b.id, b.placaInventario)}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#1C1C1C] text-xs font-medium text-white hover:bg-[#262626]"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#1F1F1F] text-xs font-medium text-white hover:bg-[#2A2A2A]"
                     >
                       <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Etiqueta QR</span>
@@ -272,7 +272,7 @@ export default function BienesListPage() {
                 <caption className="visually-hidden">
                   Catálogo maestro de inventario de bienes de la Secretaría de Cultura
                 </caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Placa Institucional</th>
                     <th scope="col" className="px-5 py-3.5">Nombre del Activo</th>
@@ -283,9 +283,9 @@ export default function BienesListPage() {
                     <th scope="col" className="px-5 py-3.5 text-center">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {bienes.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={b.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs whitespace-nowrap">
                         {b.placaInventario}
                       </th>
@@ -318,14 +318,14 @@ export default function BienesListPage() {
                             type="button"
                             onClick={() => handleDescargarEtiqueta(b.id, b.placaInventario)}
                             aria-label={`Descargar etiqueta QR de ${b.placaInventario}`}
-                            className="w-8 h-8 rounded-full bg-[#1C1C1C] text-white hover:bg-[#262626] flex items-center justify-center transition-colors"
+                            className="w-8 h-8 rounded-full bg-[#1F1F1F] text-white hover:bg-[#2A2A2A] flex items-center justify-center transition-colors"
                           >
                             <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                           <Link
                             href={`/dashboard/bienes/detalle?id=${b.id}`}
                             aria-label={`Ver ficha técnica de ${b.placaInventario}`}
-                            className="w-8 h-8 rounded-full bg-[#1C1C1C] text-[#0099FF] hover:bg-[#262626] flex items-center justify-center transition-colors"
+                            className="w-8 h-8 rounded-full bg-[#1F1F1F] text-[#0099FF] hover:bg-[#2A2A2A] flex items-center justify-center transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                           </Link>
@@ -340,7 +340,7 @@ export default function BienesListPage() {
         )}
 
         {/* Paginador */}
-        <div className="px-5 py-4 border-t border-[#1A1A1A] bg-[#090909]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="px-5 py-4 border-t border-white/[0.12] bg-[#000000]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <span className="text-[#999999] font-mono">
             Mostrando {bienes.length} de {total} activos &bull; Página {page} de {totalPages}
           </span>

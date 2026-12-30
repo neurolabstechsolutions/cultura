@@ -9,14 +9,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#090909",
+        canvas: "#000000",
         "surface-1": "#141414",
-        "surface-2": "#1C1C1C",
-        hairline: "#262626",
-        "hairline-soft": "#1A1A1A",
+        "surface-2": "#1F1F1F",
+        hairline: "rgba(255, 255, 255, 0.12)",
+        "hairline-soft": "rgba(255, 255, 255, 0.08)",
         ink: "#FFFFFF",
         "ink-muted": "#999999",
         "accent-blue": "#0099FF",
+        "accent-blue-deep": "#0066FF",
         "gradient-violet": "#6A4CF5",
         "gradient-magenta": "#D44DF0",
         "gradient-orange": "#FF7A3D",
@@ -49,10 +50,8 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        "framer-surface":
-          "inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35)",
-        "framer-spotlight":
-          "inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.45)",
+        "framer-surface": "inset 0 0.5px 0 rgba(255, 255, 255, 0.12)",
+        "framer-spotlight": "inset 0 0.5px 0 rgba(255, 255, 255, 0.22)",
       },
     },
   },

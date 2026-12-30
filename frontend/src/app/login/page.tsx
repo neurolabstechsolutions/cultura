@@ -91,7 +91,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#090909] text-white font-sans">
+    <div className="min-h-screen w-full flex flex-col bg-[#000000] text-white font-sans">
       <a
         href="#login-form-panel"
         className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
@@ -99,11 +99,11 @@ export default function LoginPage() {
         Ir directamente al formulario de acceso
       </a>
 
-      {/* Top-nav estricto de 56px en #090909 con selector de rol en surface-2 (#1C1C1C) */}
-      <header className="h-14 sticky top-0 z-30 bg-[#090909]/95 backdrop-blur-md border-b border-[#1A1A1A]">
+      {/* Top-nav sticky 56px en #000000 con hairline 1px solid rgba(255,255,255,0.12) */}
+      <header className="h-14 sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-white/[0.12]">
         <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-full bg-[#141414] flex items-center justify-center text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]">
+            <div className="w-8 h-8 rounded-full bg-[#141414] border border-white/[0.12] flex items-center justify-center text-white">
               <Landmark className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="flex items-baseline gap-2">
@@ -116,11 +116,11 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Selector de rol activo: canvas (#090909) -> surface-2 (#1C1C1C) + punto #0099FF */}
+          {/* Selector de rol activo marcado por paso a surface-2 (#1F1F1F) + punto #0099FF */}
           <div
             role="tablist"
             aria-label="Perfil operativo de referencia"
-            className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#090909]"
+            className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#000000]"
           >
             {ROLE_SPECS.map((role) => {
               const isSelected = selectedRole === role.id;
@@ -134,8 +134,8 @@ export default function LoginPage() {
                   className={cn(
                     'px-3.5 py-1.5 rounded-full text-[12px] font-mono font-medium transition-colors inline-flex items-center gap-2',
                     isSelected
-                      ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                      : 'bg-[#090909] text-[#999999] hover:text-white'
+                      ? 'bg-[#1F1F1F] text-white border border-white/[0.12]'
+                      : 'bg-transparent text-[#999999] hover:text-white'
                   )}
                 >
                   {isSelected && (
@@ -147,7 +147,7 @@ export default function LoginPage() {
             })}
           </div>
 
-          <nav aria-label="Consultas ciudadanas" className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <nav aria-label="Consultas ciudadanas" className="flex items-center gap-4 shrink-0">
             <Link
               href="/consultar"
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4"
@@ -168,10 +168,10 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 flex flex-col justify-between gap-12">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-14 flex flex-col justify-between gap-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Columna Editorial & Spotlight (Artboard izquierdo) */}
-          <section className="order-2 lg:order-1 lg:col-span-7 space-y-8">
+          {/* Artboard Izquierdo */}
+          <section className="order-2 lg:order-1 lg:col-span-7 space-y-7">
             <div className="space-y-4">
               <p className="font-mono text-[12px] font-medium text-[#999999] tracking-[0.02em] uppercase">
                 República de Colombia &bull; Vigencia Fiscal 2026
@@ -184,7 +184,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* Selector de rol visible también en móvil/tablet */}
+            {/* Selector móvil de rol */}
             <div className="lg:hidden flex flex-wrap gap-1.5">
               {ROLE_SPECS.map((role) => {
                 const isSelected = selectedRole === role.id;
@@ -196,7 +196,7 @@ export default function LoginPage() {
                     className={cn(
                       'px-3 py-1.5 rounded-full text-[11px] font-mono font-medium transition-colors inline-flex items-center gap-1.5',
                       isSelected
-                        ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                        ? 'bg-[#1F1F1F] text-white border border-white/[0.12]'
                         : 'bg-[#141414] text-[#999999]'
                     )}
                   >
@@ -209,19 +209,19 @@ export default function LoginPage() {
               })}
             </div>
 
-            {/* Única tarjeta gradient-spotlight-card del portal (rounded-[30px], #6A4CF5 -> #D44DF0 con scrim accesible >=4.5:1) */}
+            {/* Única tarjeta Gradient Spotlight (#6A4CF5 -> #D44DF0, rounded-[30px]) */}
             <article className="gradient-spotlight-violet relative overflow-hidden p-7 sm:p-8">
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-[#090909]/50 to-[#090909]/20 pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-[#000000]/50 to-[#000000]/20 pointer-events-none"
                 aria-hidden="true"
               />
-              <div className="relative z-10 space-y-5">
+              <div className="relative z-10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1C1C1C] text-white text-[12px] font-mono font-medium">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F1F1F] border border-white/[0.12] text-white text-[12px] font-mono font-medium">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />
                     PERFIL {activeRoleSpec.label}
                   </span>
-                  <span className="text-[12px] font-mono text-white/90">
+                  <span className="text-[12px] font-mono text-white/95">
                     Devolutivos &middot; Consumo &middot; Cultural
                   </span>
                 </div>
@@ -239,7 +239,7 @@ export default function LoginPage() {
                   {activeRoleSpec.permissions.map((perm) => (
                     <span
                       key={perm}
-                      className="px-3 py-1 rounded-full bg-[#090909]/70 text-white text-[12px] font-mono"
+                      className="px-3 py-1 rounded-full bg-[#000000]/75 border border-white/[0.12] text-white text-[12px] font-mono"
                     >
                       {perm}
                     </span>
@@ -248,8 +248,8 @@ export default function LoginPage() {
               </div>
             </article>
 
-            {/* Indicador de flujo técnico real sin emojis */}
-            <div className="space-y-3">
+            {/* Cinta técnica unificada de 3 fases (sin tarjetas repetidas) */}
+            <div className="space-y-2.5">
               <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#999999]">
                 Flujo Operativo Institucional
               </p>
@@ -257,13 +257,13 @@ export default function LoginPage() {
             </div>
           </section>
 
-          {/* Columna Derecha: Formulario de Acceso en surface-1 (#141414) */}
+          {/* Panel de Acceso en surface-1 (#141414) + hairline 1px */}
           <section
             id="login-form-panel"
             aria-labelledby="login-heading"
             className="order-1 lg:order-2 lg:col-span-5 surface-1 rounded-[20px] p-6 sm:p-8"
           >
-            <div className="mb-6">
+            <div className="mb-6 pb-5 border-b border-white/[0.12]">
               <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#999999]">
                 Portal de Funcionarios Autorizados
               </p>
@@ -281,7 +281,7 @@ export default function LoginPage() {
             {error && (
               <div
                 role="alert"
-                className="mb-5 p-4 rounded-[12px] bg-[#1C1C1C] border border-[#FB7185]/40 text-xs text-white flex items-start gap-3"
+                className="mb-5 p-4 rounded-[12px] bg-[#1F1F1F] border border-[#FB7185]/45 text-xs text-white flex items-start gap-3"
               >
                 <ShieldAlert className="w-4 h-4 text-[#FB7185] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
@@ -313,7 +313,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full pl-10 pr-4 py-3 bg-[#090909] text-white text-[14px] rounded-[10px] border border-[#262626] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999] transition-colors"
+                    className="w-full pl-10 pr-4 py-3 bg-[#000000] text-white text-[14px] rounded-[10px] border border-white/[0.12] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999] transition-colors"
                   />
                 </div>
               </div>
@@ -337,7 +337,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="w-full pl-10 pr-12 py-3 bg-[#090909] text-white text-[14px] rounded-[10px] border border-[#262626] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999] transition-colors"
+                    className="w-full pl-10 pr-12 py-3 bg-[#000000] text-white text-[14px] rounded-[10px] border border-white/[0.12] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999] transition-colors"
                   />
                   <button
                     type="button"
@@ -365,8 +365,8 @@ export default function LoginPage() {
                   <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     {showTenantField
-                      ? 'Ocultar NIT de entidad'
-                      : 'Ingresar con NIT de entidad (multi-tenant)'}
+                      ? 'Ocultar NIT de municipio / entidad'
+                      : 'Ingresar con NIT de municipio (multi-tenant)'}
                   </span>
                 </button>
 
@@ -384,7 +384,7 @@ export default function LoginPage() {
                       placeholder="Ej: 890900123-4"
                       value={nit}
                       onChange={(e) => setNit(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-[#090909] text-white font-mono text-[13px] rounded-[10px] border border-[#262626] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999]"
+                      className="w-full px-3.5 py-2.5 bg-[#000000] text-white font-mono text-[13px] rounded-[10px] border border-white/[0.12] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999]"
                     />
                   </div>
                 )}
@@ -403,14 +403,14 @@ export default function LoginPage() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <Link
                     href="/consultar"
-                    className="min-h-[40px] bg-[#1C1C1C] hover:bg-[#262626] text-white text-[13px] font-medium py-2 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)] transition-colors"
+                    className="min-h-[40px] bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white text-[13px] font-medium py-2 px-4 rounded-full flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Search className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Consultar Placa</span>
                   </Link>
                   <Link
                     href="/validar-paz-y-salvo"
-                    className="min-h-[40px] bg-[#1C1C1C] hover:bg-[#262626] text-white text-[13px] font-medium py-2 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)] transition-colors"
+                    className="min-h-[40px] bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white text-[13px] font-medium py-2 px-4 rounded-full flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Validar QR</span>
@@ -421,7 +421,7 @@ export default function LoginPage() {
           </section>
         </div>
 
-        <footer className="pt-6 border-t border-[#1A1A1A] flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#999999]">
+        <footer className="pt-6 border-t border-white/[0.12] flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#999999]">
           <span>Secretaría de Cultura &bull; Área de Almacén e Inventarios Públicos</span>
           <span className="font-mono text-[12px]">
             Trazabilidad Cero Borrado Físico &bull; SHA-256

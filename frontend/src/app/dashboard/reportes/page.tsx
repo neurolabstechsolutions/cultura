@@ -183,7 +183,7 @@ export default function ReportesPage() {
               <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 CONTABILIDAD PÚBLICA & CONTROL NOTARIAL
               </span>
-              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-white/25" aria-hidden="true">&bull;</span>
               <span className="text-[11px] font-mono font-medium text-white">
                 EXPORTADOR EXCEL (.XLSX)
               </span>
@@ -212,7 +212,7 @@ export default function ReportesPage() {
       </section>
 
       <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div role="tablist" aria-label="Tipos de reporte fiscal" className="border-b border-[#1A1A1A] bg-[#090909]/40 px-5 py-3 flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Tipos de reporte fiscal" className="border-b border-white/[0.12] bg-[#000000]/40 px-5 py-3 flex flex-wrap gap-2">
           {tabs.map((t) => {
             const Icon = t.icon;
             const selected = activeTab === t.id;
@@ -226,8 +226,8 @@ export default function ReportesPage() {
                 className={cn(
                   'px-4 py-2 text-xs font-medium rounded-full transition-colors flex items-center gap-2',
                   selected
-                    ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                    : 'bg-[#090909] text-[#999999] hover:text-white'
+                    ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                    : 'bg-[#000000] text-[#999999] hover:text-white'
                 )}
               >
                 {selected && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
@@ -239,14 +239,14 @@ export default function ReportesPage() {
         </div>
 
         {activeTab !== 'kardex' && (
-          <div className="p-5 border-b border-[#1A1A1A] bg-[#090909]/30 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div className="p-5 border-b border-white/[0.12] bg-[#000000]/30 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
               <label htmlFor="rep-sede" className="font-medium text-white block mb-1.5">Filtrar por Sede Territorial</label>
               <select
                 id="rep-sede"
                 value={selectedSede}
                 onChange={(e) => setSelectedSede(e.target.value)}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">Todas las Sedes y Casas de Cultura</option>
                 {sedes.map((s) => (
@@ -263,7 +263,7 @@ export default function ReportesPage() {
                 id="rep-cat"
                 value={selectedCategoria}
                 onChange={(e) => setSelectedCategoria(e.target.value)}
-                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">Todas las Categorías Oficiales</option>
                 {categorias.map((c) => (
@@ -285,7 +285,7 @@ export default function ReportesPage() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && cargarInventario()}
-                    className="w-full px-3.5 py-2 border border-[#262626] rounded-[10px] bg-[#141414] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                    className="w-full px-3.5 py-2 border border-white/[0.12] rounded-[10px] bg-[#141414] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                   />
                   <Button
                     variant="translucent"
@@ -312,7 +312,7 @@ export default function ReportesPage() {
 
         {activeTab === 'inventario' && !loading && inventarioData && (
           <div>
-            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
+            <div className="border-b border-white/[0.12] bg-[#000000]/40 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
               <div className="px-3 py-1">
                 <span className="text-[11px] font-mono uppercase text-[#999999] block">Total Activos</span>
                 <span className="text-xl font-bold font-mono text-white mt-1 block">
@@ -342,7 +342,7 @@ export default function ReportesPage() {
             <div tabIndex={0} role="region" aria-label="Inventario general valorizado" className="overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Inventario general valorizado</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Placa Institucional</th>
                     <th scope="col" className="px-5 py-3.5">Nombre del Activo</th>
@@ -353,9 +353,9 @@ export default function ReportesPage() {
                     <th scope="col" className="px-5 py-3.5 text-right">Saldo en Libros</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {inventarioData.data?.map((row: any) => (
-                    <tr key={row.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={row.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3 font-mono font-semibold text-xs">
                         <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="text-[#0099FF] hover:underline">
                           {row.placaInventario}
@@ -388,14 +388,14 @@ export default function ReportesPage() {
 
         {activeTab === 'depreciacion' && !loading && depreciacionData && (
           <div>
-            <div className="px-5 py-3.5 bg-[#1C1C1C] border-b border-[#262626] text-xs text-white flex items-center gap-2.5">
+            <div className="px-5 py-3.5 bg-[#1F1F1F] border-b border-white/[0.12] text-xs text-white flex items-center gap-2.5">
               <Info className="h-4 w-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
               <span>
                 <strong>Norma Fiscal Aplicada:</strong> Los activos catalogados como <strong className="font-mono">CULTURAL</strong> están exentos de depreciación contable por mandato legal.
               </span>
             </div>
 
-            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
+            <div className="border-b border-white/[0.12] bg-[#000000]/40 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
               <div className="px-3 py-1">
                 <span className="text-[11px] font-mono uppercase text-[#999999] block">Activos Evaluados</span>
                 <span className="text-xl font-bold font-mono text-white mt-1 block">
@@ -425,7 +425,7 @@ export default function ReportesPage() {
             <div tabIndex={0} role="region" aria-label="Tabla de depreciación contable" className="overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Cálculo de depreciación contable mensual</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-4 py-3.5">Placa</th>
                     <th scope="col" className="px-4 py-3.5">Activo Devolutivo</th>
@@ -438,9 +438,9 @@ export default function ReportesPage() {
                     <th scope="col" className="px-4 py-3.5">Diagnóstico</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {depreciacionData.data?.map((row: any) => (
-                    <tr key={row.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={row.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-4 py-3 font-mono font-semibold text-xs">
                         <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="text-[#0099FF] hover:underline">
                           {row.placaInventario}
@@ -485,7 +485,7 @@ export default function ReportesPage() {
 
         {activeTab === 'patrimonio' && !loading && patrimonioData && (
           <div>
-            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-2 p-5 text-xs">
+            <div className="border-b border-white/[0.12] bg-[#000000]/40 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] grid grid-cols-1 sm:grid-cols-2 p-5 text-xs">
               <div className="px-3 py-1">
                 <span className="text-[11px] font-mono uppercase text-[#999999] block">
                   Piezas Culturales Catalogadas
@@ -507,7 +507,7 @@ export default function ReportesPage() {
             <div tabIndex={0} role="region" aria-label="Censo de patrimonio cultural" className="overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Censo de patrimonio cultural y artístico</caption>
-                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Placa Oficial</th>
                     <th scope="col" className="px-5 py-3.5">Obra / Pieza Patrimonial</th>
@@ -518,9 +518,9 @@ export default function ReportesPage() {
                     <th scope="col" className="px-5 py-3.5 text-right">Avalúo Histórico</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1A1A1A]">
+                <tbody className="divide-y divide-white/[0.12]">
                   {patrimonioData.data?.map((row: any) => (
-                    <tr key={row.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                    <tr key={row.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                       <th scope="row" className="px-5 py-3 font-mono font-semibold text-xs">
                         <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="text-[#0099FF] hover:underline">
                           {row.placaInventario}
@@ -565,7 +565,7 @@ export default function ReportesPage() {
                   placeholder="Ej: SEC-CULT-2026-00001"
                   value={kardexPlaca}
                   onChange={(e) => setKardexPlaca(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-[#262626] rounded-full bg-[#090909] text-white font-mono uppercase placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-4 py-2.5 text-xs border border-white/[0.12] rounded-full bg-[#000000] text-white font-mono uppercase placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                 />
                 <Button type="submit" variant="primary" size="md" disabled={kardexLoading} isLoading={kardexLoading}>
                   Consultar Kardex
@@ -574,7 +574,7 @@ export default function ReportesPage() {
             </div>
 
             {kardexError && (
-              <div role="alert" className="p-3.5 rounded-[12px] bg-[#1C1C1C] border border-[#FB7185]/40 text-xs text-[#FB7185]">
+              <div role="alert" className="p-3.5 rounded-[12px] bg-[#1F1F1F] border border-[#FB7185]/40 text-xs text-[#FB7185]">
                 {kardexError}
               </div>
             )}
@@ -599,10 +599,10 @@ export default function ReportesPage() {
                   </div>
                 </div>
 
-                <div tabIndex={0} role="region" aria-label="Kardex por placa" className="overflow-x-auto border border-[#262626] rounded-[15px]">
+                <div tabIndex={0} role="region" aria-label="Kardex por placa" className="overflow-x-auto border border-white/[0.12] rounded-[15px]">
                   <table className="w-full text-left text-xs border-collapse">
                     <caption className="visually-hidden">Movimientos del bien consultado</caption>
-                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-4 py-3">Fecha</th>
                         <th scope="col" className="px-4 py-3">Operación</th>
@@ -612,9 +612,9 @@ export default function ReportesPage() {
                         <th scope="col" className="px-4 py-3">Motivo / Novedad</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1A1A1A]">
+                    <tbody className="divide-y divide-white/[0.12]">
                       {kardexData.movimientos?.map((m: any) => (
-                        <tr key={m.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                        <tr key={m.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
                           <td className="px-4 py-2.5 font-mono text-[#999999]">
                             {formatDate(m.createdAt)}
                           </td>

@@ -24,7 +24,7 @@ export function CardHeader({ className, children, ...props }: React.HTMLAttribut
   return (
     <div
       className={cn(
-        'px-6 py-5 border-b border-[#1A1A1A] flex items-center justify-between gap-4',
+        'px-6 py-5 border-b border-white/[0.12] flex items-center justify-between gap-4',
         className
       )}
       {...props}
@@ -65,7 +65,7 @@ export function CardFooter({ className, children, ...props }: React.HTMLAttribut
   return (
     <div
       className={cn(
-        'px-6 py-4 bg-[#090909]/40 border-t border-[#1A1A1A] rounded-b-[20px] flex items-center justify-between gap-3',
+        'px-6 py-4 bg-[#000000]/40 border-t border-white/[0.12] rounded-b-[20px] flex items-center justify-between gap-3',
         className
       )}
       {...props}
