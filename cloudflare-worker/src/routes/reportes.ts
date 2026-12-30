@@ -49,8 +49,8 @@ export async function handleReportesRoutes(
   const sql = getSql(env);
 
   if (pathname === '/api/v1/reportes/inventario-general' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
     const sedeId = (url.searchParams.get('sedeId') ?? '').trim();
     const categoriaId = (url.searchParams.get('categoriaId') ?? '').trim();
@@ -67,6 +67,7 @@ export async function handleReportesRoutes(
       JOIN sedes s ON s.id = b.sede_actual_id
       LEFT JOIN usuarios u ON u.id = b.cuentadante_actual_id
       WHERE b.deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
         AND (${sedeId} = '' OR b.sede_actual_id::text = ${sedeId})
         AND (${categoriaId} = '' OR b.categoria_id::text = ${categoriaId})
       ORDER BY b.placa_inventario ASC
@@ -132,8 +133,8 @@ export async function handleReportesRoutes(
   }
 
   if (pathname === '/api/v1/reportes/depreciacion' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const formato = (url.searchParams.get('formato') ?? 'json').trim();
 
     const rows = (await sql`
@@ -141,7 +142,9 @@ export async function handleReportesRoutes(
       FROM bienes b
       JOIN categorias c ON c.id = b.categoria_id
       JOIN sedes s ON s.id = b.sede_actual_id
-      WHERE b.deleted_at IS NULL AND c.tipo_bien = 'DEVOLUTIVO'
+      WHERE b.deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
+        AND c.tipo_bien = 'DEVOLUTIVO'
       ORDER BY b.placa_inventario ASC
     `) as Array<Record<string, unknown>>;
 
@@ -178,8 +181,8 @@ export async function handleReportesRoutes(
   }
 
   if (pathname === '/api/v1/reportes/patrimonio-cultural' && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const formato = (url.searchParams.get('formato') ?? 'json').trim();
 
     const rows = (await sql`
@@ -187,7 +190,9 @@ export async function handleReportesRoutes(
       FROM bienes b
       JOIN categorias c ON c.id = b.categoria_id
       JOIN sedes s ON s.id = b.sede_actual_id
-      WHERE b.deleted_at IS NULL AND c.tipo_bien = 'CULTURAL'
+      WHERE b.deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
+        AND c.tipo_bien = 'CULTURAL'
       ORDER BY b.placa_inventario ASC
     `) as Array<Record<string, unknown>>;
 
@@ -234,8 +239,8 @@ export async function handleReportesRoutes(
 
   const kardexMatch = pathname.match(/^\/api\/v1\/reportes\/kardex\/([0-9a-fA-F-]+)$/);
   if (kardexMatch && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const bienId = kardexMatch[1] ?? '';
 
     const movimientos = (await sql`
@@ -247,10 +252,12 @@ export async function handleReportesRoutes(
         ur.nombre_completo AS recibe_nombre
       FROM movimiento_detalles md
       JOIN movimientos m ON m.id = md.movimiento_id
+      JOIN bienes b ON b.id = md.bien_id
       LEFT JOIN sedes sd ON sd.id = m.sede_destino_id
       LEFT JOIN usuarios ue ON ue.id = m.usuario_entrega_id
       LEFT JOIN usuarios ur ON ur.id = m.usuario_recibe_id
       WHERE md.bien_id = ${bienId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
       ORDER BY m.created_at DESC
     `) as Array<Record<string, unknown>>;
 

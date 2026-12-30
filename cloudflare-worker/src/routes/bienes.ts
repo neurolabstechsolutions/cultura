@@ -328,12 +328,26 @@ export async function handleBienesRoutes(
       return jsonError('Nombre, categoriaId, sedeActualId y fechaAdquisicion son obligatorios.', 400, request, env, 'VALIDATION_ERROR');
     }
 
-    const catRows = (await sql`SELECT id, tipo_bien FROM categorias WHERE id = ${body.categoriaId}::uuid LIMIT 1`) as Array<{ id: string; tipo_bien: string }>;
+    const catRows = (await sql`
+      SELECT id, tipo_bien FROM categorias
+      WHERE id = ${body.categoriaId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid OR empresa_id IS NULL)
+      LIMIT 1
+    `) as Array<{ id: string; tipo_bien: string }>;
     const categoria = catRows[0];
     if (!categoria) return jsonError('Categoría no válida.', 400, request, env, 'VALIDATION_ERROR');
     if (categoria.tipo_bien === 'CULTURAL' && !body.fichaCultural) {
       return jsonError('Los bienes CULTURALES requieren el objeto fichaCultural.', 400, request, env, 'VALIDATION_ERROR');
     }
+
+    const sedeRows = (await sql`
+      SELECT id FROM sedes
+      WHERE id = ${body.sedeActualId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string }>;
+    if (!sedeRows[0]) return jsonError('Sede no válida para esta entidad.', 400, request, env, 'VALIDATION_ERROR');
 
     const year = new Date().getUTCFullYear();
     const prefix = `SEC-CULT-${year}-`;
@@ -399,6 +413,7 @@ export async function handleBienesRoutes(
     }
 
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'bienes',
       registroId: created.id,
       accion: 'INSERT',
@@ -428,14 +443,16 @@ export async function handleBienesRoutes(
   // Etiqueta PDF del bien
   const etiquetaMatch = pathname.match(/^\/api\/v1\/bienes\/([0-9a-fA-F-]+)\/etiqueta-pdf$/);
   if (etiquetaMatch && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR']);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const id = etiquetaMatch[1] ?? '';
     const rows = (await sql`
       SELECT b.placa_inventario, b.nombre, b.serial_fabricante, s.nombre AS sede_nombre
       FROM bienes b
       JOIN sedes s ON s.id = b.sede_actual_id
-      WHERE b.id = ${id}::uuid AND b.deleted_at IS NULL
+      WHERE b.id = ${id}::uuid
+        AND b.deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
       LIMIT 1
     `) as Array<{ placa_inventario: string; nombre: string; serial_fabricante: string | null; sede_nombre: string }>;
     const bien = rows[0];
@@ -464,6 +481,15 @@ export async function handleBienesRoutes(
     const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA']);
     if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const bienId = archivosMatch[1] ?? '';
+
+    const ownRows = (await sql`
+      SELECT id FROM bienes
+      WHERE id = ${bienId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string }>;
+    if (!ownRows[0]) return jsonError('Bien no encontrado.', 404, request, env);
 
     const formData = await request.formData();
     const fileEntry = extractFormFile(formData, 'file');
@@ -525,8 +551,8 @@ export async function handleBienesRoutes(
     const id = bienMatch[1] ?? '';
 
     if (request.method === 'GET') {
-      const { errorResponse } = await authenticateRequest(request, env);
-      if (errorResponse) return errorResponse;
+      const { auth, errorResponse } = await authenticateRequest(request, env);
+      if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
       const rows = (await sql`
         SELECT
@@ -538,7 +564,9 @@ export async function handleBienesRoutes(
         JOIN categorias c ON c.id = b.categoria_id
         JOIN sedes s ON s.id = b.sede_actual_id
         LEFT JOIN usuarios u ON u.id = b.cuentadante_actual_id
-        WHERE b.id = ${id}::uuid AND b.deleted_at IS NULL
+        WHERE b.id = ${id}::uuid
+          AND b.deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
         LIMIT 1
       `) as BienJoinedRow[];
       const row = rows[0];
@@ -573,7 +601,13 @@ export async function handleBienesRoutes(
       const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA']);
       if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
-      const prevRows = (await sql`SELECT * FROM bienes WHERE id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<Record<string, unknown>>;
+      const prevRows = (await sql`
+        SELECT * FROM bienes
+        WHERE id = ${id}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as Array<Record<string, unknown>>;
       const prev = prevRows[0];
       if (!prev) return jsonError('Bien no encontrado.', 404, request, env);
 
@@ -596,10 +630,12 @@ export async function handleBienesRoutes(
           modelo = ${body?.modelo !== undefined ? body.modelo : (prev.modelo as string | null)},
           ficha_cultural = ${body?.fichaCultural ? JSON.stringify(body.fichaCultural) : (prev.ficha_cultural ? JSON.stringify(prev.ficha_cultural) : null)}::jsonb
         WHERE id = ${id}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
         RETURNING id, nombre, estado_fisico
       `) as Array<Record<string, unknown>>;
 
       await writeAuditLog(sql, {
+        empresaId: auth.empresaId,
         tablaAfectada: 'bienes',
         registroId: id,
         accion: 'UPDATE',
@@ -616,12 +652,23 @@ export async function handleBienesRoutes(
       const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA']);
       if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
-      const prevRows = (await sql`SELECT id, placa_inventario, nombre FROM bienes WHERE id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<Record<string, unknown>>;
+      const prevRows = (await sql`
+        SELECT id, placa_inventario, nombre FROM bienes
+        WHERE id = ${id}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as Array<Record<string, unknown>>;
       const prev = prevRows[0];
       if (!prev) return jsonError('Bien no encontrado.', 404, request, env);
 
-      await sql`UPDATE bienes SET deleted_at = NOW() WHERE id = ${id}::uuid`;
+      await sql`
+        UPDATE bienes SET deleted_at = NOW()
+        WHERE id = ${id}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      `;
       await writeAuditLog(sql, {
+        empresaId: auth.empresaId,
         tablaAfectada: 'bienes',
         registroId: id,
         accion: 'SOFT_DELETE',

@@ -5,10 +5,10 @@ import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { TechnicalFlow } from '@/components/ui/TechnicalFlow';
 import { formatMoney } from '@/lib/utils';
 import {
   UploadCloud,
-  FileSpreadsheet,
   Download,
   CheckCircle2,
   AlertTriangle,
@@ -16,9 +16,6 @@ import {
   ShieldAlert,
   Loader2,
   Database,
-  ArrowRight,
-  Info,
-  Check,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -66,7 +63,6 @@ export default function MigracionPage() {
   const [importando, setImportando] = useState<boolean>(false);
   const [downloadingTemplate, setDownloadingTemplate] = useState<boolean>(false);
 
-  // Estados de Resultados
   const [diagnostico, setDiagnostico] = useState<DiagnosticoResponse | null>(null);
   const [resultadoImportacion, setResultadoImportacion] = useState<ImportacionResponse | null>(null);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
@@ -126,115 +122,82 @@ export default function MigracionPage() {
     }
   };
 
+  const activePhase = diagnostico?.puedeImportar ? 2 : diagnostico ? 1 : 0;
+
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 INGESTA MASIVA DE DATOS
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-slate-700">
+              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-white">
                 VALIDACIÓN EN MEMORIA DRY-RUN
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Terminal de Migración y Carga Masiva por Lotes
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+              Migración y Carga por Lotes
             </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Incorporación de inventarios legados mediante hojas de cálculo Excel normalizadas y asignación consecutiva de placas.
+            <p className="text-[14px] text-[#999999] mt-1">
+              Incorporación de inventarios legados mediante hojas normalizadas y asignación consecutiva de placas.
             </p>
           </div>
 
           <Button
+            variant="translucent"
+            size="md"
             onClick={handleDescargarPlantilla}
             disabled={downloadingTemplate}
-            variant="outline"
-            className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9 shrink-0 shadow-xs"
+            isLoading={downloadingTemplate}
+            icon={<Download className="h-4 w-4" aria-hidden="true" />}
           >
-            {downloadingTemplate ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                Descargando...
-              </>
-            ) : (
-              <>
-                <Download className="h-3.5 w-3.5 mr-1.5" />
-                Descargar Plantilla Oficial (.xlsx)
-              </>
-            )}
+            {downloadingTemplate ? 'Descargando...' : 'Descargar Plantilla Oficial'}
           </Button>
         </div>
-      </div>
+      </section>
 
-      {/* Terminal de Proceso en 3 Fases Lineales (Sin tarjetas apiladas) */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
-        {/* Barra de Progreso de las 3 Fases */}
-        <div className="border-b border-slate-200 bg-slate-50/70 p-4 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-xs">
-          <div className="px-3 py-1 flex items-center gap-3">
-            <span className="w-6 h-6 rounded-full bg-slate-900 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">
-              1
-            </span>
-            <div>
-              <span className="font-bold text-slate-900 block">Diligenciar Plantilla</span>
-              <span className="text-[11px] text-slate-500">Usar códigos de sedes y categorías</span>
-            </div>
-          </div>
+      <TechnicalFlow
+        activeIndex={activePhase}
+        steps={[
+          { code: '01', title: 'Diligenciar Plantilla', subtitle: 'Códigos oficiales de sedes y categorías' },
+          { code: '02', title: 'Simulación Dry-Run', subtitle: 'Detección de duplicados e inconsistencias' },
+          { code: '03', title: 'Ingesta Transaccional', subtitle: 'Asignación consecutiva de placas SEC-CULT' },
+        ]}
+      />
 
-          <div className="px-3 py-1 flex items-center gap-3">
-            <span className={`w-6 h-6 rounded-full font-mono font-bold flex items-center justify-center text-xs shrink-0 ${diagnostico ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}`}>
-              2
-            </span>
-            <div>
-              <span className="font-bold text-slate-900 block">Simulación en Memoria</span>
-              <span className="text-[11px] text-slate-500">Detección de duplicados y errores</span>
-            </div>
-          </div>
-
-          <div className="px-3 py-1 flex items-center gap-3">
-            <span className={`w-6 h-6 rounded-full font-mono font-bold flex items-center justify-center text-xs shrink-0 ${diagnostico?.puedeImportar ? 'bg-emerald-800 text-white' : 'bg-slate-200 text-slate-600'}`}>
-              3
-            </span>
-            <div>
-              <span className="font-bold text-slate-900 block">Ingesta Transaccional</span>
-              <span className="text-[11px] text-slate-500">Generación de placas oficiales</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Zona de Carga Integrada */}
-        <div className="p-6 border-b border-slate-200 bg-slate-50/20">
-          <div className="max-w-2xl mx-auto border-2 border-dashed border-slate-300 rounded p-6 text-center hover:border-slate-400 transition-colors bg-white">
-            <UploadCloud className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-            <p className="text-xs font-bold text-slate-800">
-              Seleccione el archivo oficial diligenciado (.xlsx)
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        <div className="p-6 sm:p-8 border-b border-[#1A1A1A]">
+          <div className="max-w-2xl mx-auto border border-dashed border-[#262626] rounded-[20px] p-8 text-center hover:border-[#0099FF]/50 transition-colors bg-[#090909]">
+            <UploadCloud className="h-8 w-8 text-[#999999] mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm font-medium text-white">
+              Seleccione el archivo oficial diligenciado (.xlsx o .csv)
             </p>
-            <p className="text-[11px] text-slate-500 mt-0.5 mb-3">
-              Verifique haber consultado las pestañas Catalogo_Sedes y Catalogo_Categorias
+            <p className="text-xs text-[#999999] mt-1 mb-4">
+              Verifique haber consultado las hojas de catálogo de sedes y categorías
             </p>
 
             <input
               type="file"
-              accept=".xlsx, .xls"
+              accept=".xlsx, .xls, .csv"
               id="file-upload-input"
               onChange={handleFileChange}
               className="hidden"
             />
             <label
               htmlFor="file-upload-input"
-              className="cursor-pointer inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-semibold rounded text-slate-700 bg-white hover:bg-slate-50 shadow-xs transition-colors"
+              className="cursor-pointer inline-flex items-center px-5 py-2.5 min-h-[40px] text-xs font-medium rounded-full text-black bg-white hover:bg-white/90 motion-safe-transform"
             >
-              Examinar Libro Excel
+              Examinar Archivo
             </label>
 
             {selectedFile && (
-              <div className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-slate-900 bg-slate-100 border border-slate-200 px-3 py-1 rounded">
-                <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-white bg-[#1C1C1C] px-3.5 py-1.5 rounded-full">
+                <FileCheck className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" />
                 <span>{selectedFile.name}</span>
-                <span className="text-slate-500 font-normal">
+                <span className="text-[#999999] font-mono">
                   ({(selectedFile.size / 1024).toFixed(1)} KB)
                 </span>
               </div>
@@ -242,50 +205,41 @@ export default function MigracionPage() {
           </div>
 
           {selectedFile && (
-            <div className="mt-4 flex justify-center">
+            <div className="mt-5 flex justify-center">
               <Button
+                variant="primary"
+                size="md"
                 onClick={handleValidarArchivo}
                 disabled={validando}
-                className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs h-9 shadow-xs"
+                isLoading={validando}
+                icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
               >
-                {validando ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                    Analizando Archivo en Memoria...
-                  </>
-                ) : (
-                  <>
-                    <ShieldAlert className="h-3.5 w-3.5 mr-1.5" />
-                    Ejecutar Simulación Dry-Run en Memoria
-                  </>
-                )}
+                {validando ? 'Analizando Archivo en Memoria...' : 'Ejecutar Simulación Dry-Run'}
               </Button>
             </div>
           )}
         </div>
 
-        {/* Diagnóstico de la Simulación Dry-Run */}
         {diagnostico && (
           <div>
-            {/* Cinta de Métricas de Validación */}
-            <div className="border-b border-slate-200 bg-slate-100/50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-4 p-4 text-xs">
+            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Total Filas Leídas</span>
-                <span className="text-lg font-black font-mono text-slate-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Total Filas Leídas</span>
+                <span className="text-xl font-bold font-mono text-white mt-1 block">
                   {diagnostico.totalFilas} filas
                 </span>
               </div>
 
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Filas Válidas</span>
-                <span className="text-lg font-black font-mono text-emerald-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Filas Válidas</span>
+                <span className="text-xl font-bold font-mono text-[#4ADE80] mt-1 block">
                   {diagnostico.validasCount} sin errores
                 </span>
               </div>
 
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Filas con Inconsistencias</span>
-                <span className="text-lg font-black font-mono text-red-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Inconsistencias</span>
+                <span className="text-xl font-bold font-mono text-[#FB7185] mt-1 block">
                   {diagnostico.erroresCount} rechazadas
                 </span>
               </div>
@@ -293,60 +247,51 @@ export default function MigracionPage() {
               <div className="px-3 py-1 flex items-center justify-end">
                 {diagnostico.puedeImportar ? (
                   <Button
+                    variant="primary"
+                    size="sm"
                     onClick={handleImportarDatos}
                     disabled={importando}
-                    className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs h-8 shadow-xs"
+                    isLoading={importando}
+                    icon={<Database className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
-                    {importando ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                        Ingestando...
-                      </>
-                    ) : (
-                      <>
-                        <Database className="h-3.5 w-3.5 mr-1.5" />
-                        Confirmar Ingesta Transaccional
-                      </>
-                    )}
+                    {importando ? 'Ingestando...' : 'Confirmar Ingesta'}
                   </Button>
                 ) : (
-                  <span className="text-[11px] font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded">
-                    Corrija las inconsistencias para proceder
-                  </span>
+                  <Badge variant="danger">Corrija inconsistencias para proceder</Badge>
                 )}
               </div>
             </div>
 
-            {/* Si hay errores: Detalle de Inconsistencias */}
             {diagnostico.erroresCount > 0 && (
-              <div className="border-b border-slate-200">
-                <div className="px-4 py-2 bg-red-50 text-red-900 font-bold text-xs flex items-center gap-1.5 border-b border-red-200">
-                  <AlertTriangle className="h-4 w-4 text-red-600" />
+              <div className="border-b border-[#1A1A1A]">
+                <div className="px-5 py-3 bg-[#1C1C1C] text-[#FB7185] font-medium text-xs flex items-center gap-2 border-b border-[#262626]">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Detalle de Inconsistencias Detectadas (Fila por Fila)</span>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                <div tabIndex={0} role="region" aria-label="Inconsistencias detectadas" className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <caption className="visually-hidden">Filas rechazadas en validación</caption>
+                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
-                        <th className="px-4 py-2.5">Línea Excel</th>
-                        <th className="px-4 py-2.5">Activo en Hoja</th>
-                        <th className="px-4 py-2.5">Serial</th>
-                        <th className="px-4 py-2.5">Causas del Rechazo Notarial</th>
+                        <th scope="col" className="px-4 py-3">Línea Excel</th>
+                        <th scope="col" className="px-4 py-3">Activo en Hoja</th>
+                        <th scope="col" className="px-4 py-3">Serial</th>
+                        <th scope="col" className="px-4 py-3">Causas del Rechazo</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#1A1A1A]">
                       {diagnostico.errores.map((err) => (
-                        <tr key={err.fila} className="hover:bg-slate-50">
-                          <td className="px-4 py-2 font-mono font-bold text-red-700">
+                        <tr key={err.fila} className="hover:bg-[#1C1C1C]/70">
+                          <th scope="row" className="px-4 py-2.5 font-mono font-semibold text-[#FB7185]">
                             Fila {err.fila}
-                          </td>
-                          <td className="px-4 py-2 font-medium text-slate-900">
+                          </th>
+                          <td className="px-4 py-2.5 font-medium text-white">
                             {err.nombre || '(Sin nombre)'}
                           </td>
-                          <td className="px-4 py-2 font-mono text-slate-600">
+                          <td className="px-4 py-2.5 font-mono text-[#999999]">
                             {err.serial || 'S/N'}
                           </td>
-                          <td className="px-4 py-2 text-red-800">
+                          <td className="px-4 py-2.5 text-[#FB7185]">
                             <ul className="list-disc pl-4 space-y-0.5">
                               {err.errores.map((e, idx) => (
                                 <li key={idx}>{e}</li>
@@ -361,52 +306,46 @@ export default function MigracionPage() {
               </div>
             )}
 
-            {/* Muestra de Filas Analizadas */}
             <div>
-              <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-slate-700 font-bold text-xs">
+              <div className="px-5 py-3 bg-[#090909]/60 border-b border-[#262626] text-white font-medium text-xs">
                 Muestra de Filas Analizadas (Primeros 50 Registros)
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+              <div tabIndex={0} role="region" aria-label="Muestra de filas analizadas" className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <caption className="visually-hidden">Resumen de filas analizadas en simulación</caption>
+                  <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                     <tr>
-                      <th className="px-4 py-2 text-center">Fila</th>
-                      <th className="px-4 py-2">Nombre del Activo</th>
-                      <th className="px-4 py-2">Sede</th>
-                      <th className="px-4 py-2">Categoría</th>
-                      <th className="px-4 py-2">Estado</th>
-                      <th className="px-4 py-2 text-right">Valor Compra</th>
-                      <th className="px-4 py-2 text-center">Diagnóstico</th>
+                      <th scope="col" className="px-4 py-3 text-center">Fila</th>
+                      <th scope="col" className="px-4 py-3">Nombre del Activo</th>
+                      <th scope="col" className="px-4 py-3">Sede</th>
+                      <th scope="col" className="px-4 py-3">Categoría</th>
+                      <th scope="col" className="px-4 py-3">Estado</th>
+                      <th scope="col" className="px-4 py-3 text-right">Valor Compra</th>
+                      <th scope="col" className="px-4 py-3 text-center">Diagnóstico</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#1A1A1A]">
                     {diagnostico.resumenFilas.map((row) => (
-                      <tr key={row.fila} className="hover:bg-slate-50">
-                        <td className="px-4 py-2 text-center font-mono text-slate-500">{row.fila}</td>
-                        <td className="px-4 py-2 text-slate-900 font-medium">
+                      <tr key={row.fila} className="hover:bg-[#1C1C1C]/70">
+                        <td className="px-4 py-2.5 text-center font-mono text-[#999999]">{row.fila}</td>
+                        <td className="px-4 py-2.5 text-white font-medium">
                           {row.nombre}
                           {row.serial && (
-                            <span className="block text-[10px] text-slate-500 font-mono">
+                            <span className="block text-[10px] text-[#999999] font-mono">
                               SN: {row.serial}
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-2 text-slate-600">{row.sedeCodigo}</td>
-                        <td className="px-4 py-2 text-slate-600">{row.categoriaNombre}</td>
-                        <td className="px-4 py-2 font-semibold text-slate-700">{row.estadoFisico}</td>
-                        <td className="px-4 py-2 text-right font-mono text-slate-900">
+                        <td className="px-4 py-2.5 text-[#999999]">{row.sedeCodigo}</td>
+                        <td className="px-4 py-2.5 text-[#999999]">{row.categoriaNombre}</td>
+                        <td className="px-4 py-2.5 font-medium text-white">{row.estadoFisico}</td>
+                        <td className="px-4 py-2.5 text-right font-mono text-white">
                           {formatMoney(row.valorCompra || 0)}
                         </td>
-                        <td className="px-4 py-2 text-center">
-                          {row.valida ? (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                              Válido
-                            </span>
-                          ) : (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-red-100 text-red-800">
-                              Error
-                            </span>
-                          )}
+                        <td className="px-4 py-2.5 text-center">
+                          <Badge variant={row.valida ? 'success' : 'danger'}>
+                            {row.valida ? 'Válido' : 'Error'}
+                          </Badge>
                         </td>
                       </tr>
                     ))}
@@ -416,9 +355,8 @@ export default function MigracionPage() {
             </div>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Modal de Ingesta Exitosa */}
       {resultadoImportacion && (
         <Modal
           isOpen={modalOpen}
@@ -426,56 +364,52 @@ export default function MigracionPage() {
           title="Ingesta Masiva Ejecutada con Éxito"
           description="Los activos han sido incorporados formalmente al inventario oficial con sus respectivas placas consecutivas."
         >
-          <div className="space-y-4">
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-900 flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+          <div className="space-y-4 text-xs">
+            <div className="p-3.5 bg-[#1C1C1C] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
+              <CheckCircle2 className="h-5 w-5 text-[#22C55E] shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold">Base de Datos Actualizada</p>
-                <p className="text-[11px] text-emerald-800">{resultadoImportacion.message}</p>
+                <p className="font-semibold text-white">Base de Datos Actualizada</p>
+                <p className="text-[11px] text-[#999999] mt-0.5">{resultadoImportacion.message}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-50 p-3 rounded border border-slate-200">
-                <span className="text-slate-500 block">Total Activos Creados</span>
-                <span className="text-lg font-bold font-mono text-slate-900">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#090909] p-3.5 rounded-[12px] border border-[#262626]">
+                <span className="text-[#999999] block">Total Activos Creados</span>
+                <span className="text-lg font-bold font-mono text-white mt-0.5 block">
                   {resultadoImportacion.totalImportados} unidades
                 </span>
               </div>
-              <div className="bg-slate-50 p-3 rounded border border-slate-200">
-                <span className="text-slate-500 block">Monto Total Ingestado</span>
-                <span className="text-lg font-bold font-mono text-emerald-800">
+              <div className="bg-[#090909] p-3.5 rounded-[12px] border border-[#262626]">
+                <span className="text-[#999999] block">Monto Total Ingestado</span>
+                <span className="text-lg font-bold font-mono text-[#4ADE80] mt-0.5 block">
                   {formatMoney(resultadoImportacion.montoTotalCargado)}
                 </span>
               </div>
             </div>
 
-            <div className="bg-slate-50 p-3 rounded border border-slate-200 text-xs">
-              <span className="text-slate-500 block mb-1 font-semibold">
-                Rango Consecutivo de Placas Asignadas:
+            <div className="bg-[#090909] p-3.5 rounded-[12px] border border-[#262626]">
+              <span className="text-[#999999] block mb-2 font-medium">
+                Rango Consecutivo de Placas Asignadas
               </span>
-              <div className="flex items-center gap-2 font-mono text-slate-900 font-bold">
-                <span className="bg-white px-2 py-1 border border-slate-300 rounded">
+              <div className="flex items-center gap-2 font-mono text-white font-bold">
+                <span className="bg-[#141414] px-3 py-1.5 border border-[#262626] rounded-[8px]">
                   {resultadoImportacion.rangoPlacasAsignadas.primeraPlaca}
                 </span>
-                <span>&rarr;</span>
-                <span className="bg-white px-2 py-1 border border-slate-300 rounded">
+                <span className="text-[#999999]">&rarr;</span>
+                <span className="bg-[#141414] px-3 py-1.5 border border-[#262626] rounded-[8px]">
                   {resultadoImportacion.rangoPlacasAsignadas.ultimaPlaca}
                 </span>
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setModalOpen(false)}
-              >
+            <div className="flex justify-end gap-2.5 pt-2">
+              <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
                 Cerrar
               </Button>
               <Link
                 href="/dashboard/bienes"
-                className="inline-flex items-center justify-center font-medium rounded text-xs px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white transition-colors"
+                className="inline-flex items-center justify-center font-medium rounded-full text-xs px-4 py-2.5 bg-white hover:bg-white/90 text-black motion-safe-transform"
               >
                 Ver Catálogo de Bienes &rarr;
               </Link>

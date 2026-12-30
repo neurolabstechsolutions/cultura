@@ -9,30 +9,32 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cultura: {
-          50: "#f0f7ff",
-          100: "#e0effe",
-          200: "#bae0fd",
-          300: "#7cc4fa",
-          400: "#38a5f6",
-          500: "#0284c7",
-          600: "#0369a1",
-          700: "#075985",
-          800: "#0c4a6e",
-          900: "#0f3b57",
-          950: "#082f49",
-        },
-        patrimonio: {
-          50: "#fffbeb",
-          100: "#fef3c7",
-          500: "#d97706",
-          600: "#b45309",
-          700: "#92400e",
-        },
+        canvas: "#090909",
+        "surface-1": "#141414",
+        "surface-2": "#1C1C1C",
+        hairline: "#262626",
+        "hairline-soft": "#1A1A1A",
+        ink: "#FFFFFF",
+        "ink-muted": "#999999",
+        "accent-blue": "#0099FF",
+        "gradient-violet": "#6A4CF5",
+        "gradient-magenta": "#D44DF0",
+        "gradient-orange": "#FF7A3D",
+        "gradient-coral": "#FF5577",
+        "semantic-success": "#22C55E",
       },
       fontFamily: {
+        display: [
+          '"Syne"',
+          '"Inter"',
+          '"Manrope"',
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "sans-serif",
+        ],
         sans: [
-          '"Plus Jakarta Sans"',
+          '"Inter"',
+          '"Manrope"',
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
@@ -45,6 +47,12 @@ const config: Config = {
           "Menlo",
           "monospace",
         ],
+      },
+      boxShadow: {
+        "framer-surface":
+          "inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35)",
+        "framer-spotlight":
+          "inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.45)",
       },
     },
   },

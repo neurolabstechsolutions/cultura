@@ -3,34 +3,136 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  color-scheme: dark;
+  --canvas: #090909;
+  --surface-1: #141414;
+  --surface-2: #1c1c1c;
+  --hairline: #262626;
+  --hairline-soft: #1a1a1a;
+  --ink: #ffffff;
+  --ink-muted: #999999;
+  --accent-blue: #0099ff;
 }
 
 body {
-  color: var(--foreground);
-  background-color: var(--background);
+  color: var(--ink);
+  background-color: var(--canvas);
+  font-feature-settings: "cv01" 1, "cv05" 1, "cv09" 1, "cv11" 1, "ss03" 1, "ss07" 1, "dlig" 1;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: "Syne", "Inter", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.04em;
 }
 
 .font-mono {
   font-variant-numeric: tabular-nums;
 }
 
-/* Scrollbar fina institucional */
+/* Superficies Framer: elevación por paso de tono + luz superior 0.5px */
+.surface-1 {
+  background-color: var(--surface-1);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.surface-2 {
+  background-color: var(--surface-2);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Tarjetas Gradient Spotlight (máximo 1-2 por vista, nunca fondos de sección) */
+.gradient-spotlight-violet {
+  background-color: #6a4cf5;
+  background-image: linear-gradient(135deg, #6a4cf5 0%, #d44df0 100%);
+  border-radius: 30px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.gradient-spotlight-orange {
+  background-color: #ff7a3d;
+  background-image: linear-gradient(135deg, #ff7a3d 0%, #ff5577 100%);
+  border-radius: 30px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Enlaces y foco accesible con azul señal #0099FF */
+.framer-link {
+  color: #0099ff;
+  transition: opacity 150ms ease;
+}
+.framer-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #0099ff;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .surface-1,
+  .surface-2,
+  .gradient-spotlight-violet,
+  .gradient-spotlight-orange {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Utilidad accesible visually-hidden (ej. skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Movimiento seguro: optar por movimiento solo cuando no haya preferencia reducida */
+.motion-safe-transform {
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-safe-transform {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .motion-safe-transform:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse {
+    animation-duration: 6s;
+  }
+}
+
+/* Scrollbar oscuro consistente */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #090909;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: #262626;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #404040;
 }
 
 @layer utilities {

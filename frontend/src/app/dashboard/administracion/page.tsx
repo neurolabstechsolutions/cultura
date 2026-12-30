@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { Badge } from '@/components/ui/Badge';
 import {
   Building2,
   Users,
@@ -13,6 +14,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Rol, TipoBien } from '@/types/api';
+import { cn } from '@/lib/utils';
 
 interface Sede {
   id: string;
@@ -57,7 +59,6 @@ export default function AdministracionPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
 
-  // Modal Nueva Categoría
   const [modalCatOpen, setModalCatOpen] = useState<boolean>(false);
   const [guardandoCat, setGuardandoCat] = useState<boolean>(false);
   const [formCat, setFormCat] = useState({
@@ -68,7 +69,6 @@ export default function AdministracionPage() {
     codigoContable: '',
   });
 
-  // Modal Nueva Sede
   const [modalSedeOpen, setModalSedeOpen] = useState<boolean>(false);
   const [guardandoSede, setGuardandoSede] = useState<boolean>(false);
   const [formSede, setFormSede] = useState({
@@ -79,7 +79,6 @@ export default function AdministracionPage() {
     responsableNombre: '',
   });
 
-  // Modal Nuevo Usuario
   const [modalUserOpen, setModalUserOpen] = useState<boolean>(false);
   const [guardandoUser, setGuardandoUser] = useState<boolean>(false);
   const [formUser, setFormUser] = useState({
@@ -241,130 +240,129 @@ export default function AdministracionPage() {
   const getRolBadge = (rol: Rol) => {
     switch (rol) {
       case 'SUPER_ADMIN':
-        return (
-          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-900 text-white">
-            SUPER_ADMIN
-          </span>
-        );
+        return <Badge variant="default">SUPER_ADMIN</Badge>;
       case 'ALMACENISTA':
-        return (
-          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-100 text-sky-900 border border-sky-300">
-            ALMACENISTA
-          </span>
-        );
+        return <Badge variant="info">ALMACENISTA</Badge>;
       case 'AUDITOR':
-        return (
-          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-100 text-purple-900 border border-purple-300">
-            AUDITOR
-          </span>
-        );
+        return <Badge variant="cultural">AUDITOR</Badge>;
       case 'CUENTADANTE':
-        return (
-          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
-            CUENTADANTE
-          </span>
-        );
+        return <Badge variant="success">CUENTADANTE</Badge>;
       default:
-        return <span>{rol}</span>;
+        return <Badge variant="neutral">{rol}</Badge>;
     }
   };
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/80 rounded-lg p-4 sm:p-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 GOBERNANZA Y CONTROL DE ACCESO
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-slate-700">
+              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-white">
                 CONTROL RBAC
               </span>
             </div>
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
-              Sedes Territoriales, Categorías y Cuentadantes
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+              Sedes, Categorías y Cuentadantes
             </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Administración de sedes, clasificación normativa de bienes y usuarios del sistema.
+            <p className="text-[14px] text-[#999999] mt-1">
+              Administración de sedes territoriales, clasificación normativa de bienes y funcionarios del sistema.
             </p>
           </div>
 
           <Button
-            size="sm"
+            variant="primary"
+            size="md"
             onClick={() => {
               if (tab === 'sedes') setModalSedeOpen(true);
               else if (tab === 'categorias') setModalCatOpen(true);
               else setModalUserOpen(true);
             }}
-            className="w-full md:w-auto bg-[#0B1528] hover:bg-[#162744] text-white font-medium text-xs h-9 shrink-0"
+            icon={<Plus className="w-4 h-4" aria-hidden="true" />}
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
             {tab === 'sedes'
               ? 'Nueva Sede Territorial'
               : tab === 'categorias'
                 ? 'Nueva Categoría'
-                : 'Nuevo Usuario Institucional'}
+                : 'Nuevo Cuentadante'}
           </Button>
         </div>
-      </div>
+      </section>
 
-      {/* Terminal de Administración */}
-      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
-        {/* Barra Superior Integrada: Pestañas y Filtro */}
-        <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        {/* Tabs Framer: canvas -> surface-2 (#1C1C1C) con indicador de selección #0099FF */}
+        <div className="p-4 sm:p-5 border-b border-[#1A1A1A] bg-[#090909]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+          <div role="tablist" aria-label="Catálogos administrativos" className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
             <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'sedes'}
               onClick={() => {
                 setTab('sedes');
                 setSearch('');
               }}
-              className={`px-3 py-1.5 font-semibold rounded transition-all flex items-center gap-2 shrink-0 ${
+              className={cn(
+                'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
                 tab === 'sedes'
-                  ? 'bg-[#0B1528] text-white'
-                  : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
+                  ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-[#090909] text-[#999999] hover:text-white'
+              )}
             >
-              <Building2 className="w-3.5 h-3.5" />
-              Sedes ({sedes.length})
+              {tab === 'sedes' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+              <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Sedes ({sedes.length})</span>
             </button>
 
             <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'categorias'}
               onClick={() => {
                 setTab('categorias');
                 setSearch('');
               }}
-              className={`px-3 py-1.5 font-semibold rounded transition-all flex items-center gap-2 shrink-0 ${
+              className={cn(
+                'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
                 tab === 'categorias'
-                  ? 'bg-[#0B1528] text-white'
-                  : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
+                  ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-[#090909] text-[#999999] hover:text-white'
+              )}
             >
-              <Tags className="w-3.5 h-3.5" />
-              Categorías ({categorias.length})
+              {tab === 'categorias' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+              <Tags className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Categorías ({categorias.length})</span>
             </button>
 
             <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'usuarios'}
               onClick={() => {
                 setTab('usuarios');
                 setSearch('');
               }}
-              className={`px-3 py-1.5 font-semibold rounded transition-all flex items-center gap-2 shrink-0 ${
+              className={cn(
+                'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
                 tab === 'usuarios'
-                  ? 'bg-[#0B1528] text-white'
-                  : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
+                  ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-[#090909] text-[#999999] hover:text-white'
+              )}
             >
-              <Users className="w-3.5 h-3.5" />
-              Usuarios ({usuarios.length})
+              {tab === 'usuarios' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+              <Users className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Cuentadantes ({usuarios.length})</span>
             </button>
           </div>
 
           <div className="relative w-full lg:w-72">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <label htmlFor="admin-search" className="visually-hidden">Buscar en catálogo</label>
+            <Search className="w-4 h-4 text-[#999999] absolute left-3.5 top-2.5" aria-hidden="true" />
             <input
+              id="admin-search"
               type="text"
               placeholder={
                 tab === 'sedes'
@@ -375,7 +373,7 @@ export default function AdministracionPage() {
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full pl-10 pr-3.5 py-2 bg-[#141414] border border-[#262626] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
         </div>
@@ -384,73 +382,64 @@ export default function AdministracionPage() {
         {tab === 'sedes' && (
           <div>
             {loading ? (
-              <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-                <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
-                <p className="text-xs font-semibold text-slate-800">Cargando catálogo territorial...</p>
+              <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+                <p className="text-xs font-mono text-white">Cargando catálogo territorial...</p>
               </div>
             ) : filteredSedes.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-xs">
+              <div className="p-12 text-center text-[#999999] text-sm">
                 No se encontraron sedes con los criterios ingresados.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-slate-100">
+                <div className="md:hidden divide-y divide-[#1A1A1A]">
                   {filteredSedes.map((s) => (
                     <div key={s.id} className="p-4 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="font-mono font-bold text-slate-900 text-xs">{s.codigo}</span>
-                          <p className="text-sm font-semibold text-slate-900">{s.nombre}</p>
+                          <span className="font-mono font-semibold text-white text-xs">{s.codigo}</span>
+                          <p className="text-sm font-medium text-white">{s.nombre}</p>
                         </div>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
-                            s.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
+                        <Badge variant={s.isActive ? 'success' : 'neutral'}>
                           {s.isActive ? 'Activa' : 'Inactiva'}
-                        </span>
+                        </Badge>
                       </div>
-                      <p className="text-xs text-slate-600">{s.direccion || 'Sin dirección registrada'}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-xs text-[#999999]">{s.direccion || 'Sin dirección registrada'}</p>
+                      <p className="text-xs text-[#999999]">
                         Responsable: {s.responsableNombre || 'Sin asignar'} &bull; Bienes: {s._count?.bienes ?? 0}
                       </p>
                     </div>
                   ))}
                 </div>
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                <div tabIndex={0} role="region" aria-label="Tabla de sedes territoriales" className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-[13px] border-collapse">
+                    <caption className="visually-hidden">Sedes territoriales registradas</caption>
+                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
-                        <th className="px-4 py-3">Código Sede</th>
-                        <th className="px-4 py-3">Nombre Oficial</th>
-                        <th className="px-4 py-3">Dirección Física</th>
-                        <th className="px-4 py-3">Teléfono</th>
-                        <th className="px-4 py-3">Director / Responsable</th>
-                        <th className="px-4 py-3 text-center">Bienes Asignados</th>
-                        <th className="px-4 py-3 text-center">Estado</th>
+                        <th scope="col" className="px-5 py-3.5">Código Sede</th>
+                        <th scope="col" className="px-5 py-3.5">Nombre Oficial</th>
+                        <th scope="col" className="px-5 py-3.5">Dirección Física</th>
+                        <th scope="col" className="px-5 py-3.5">Teléfono</th>
+                        <th scope="col" className="px-5 py-3.5">Director / Responsable</th>
+                        <th scope="col" className="px-5 py-3.5 text-center">Bienes</th>
+                        <th scope="col" className="px-5 py-3.5 text-center">Estado</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#1A1A1A]">
                       {filteredSedes.map((s) => (
-                        <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-2.5 font-mono font-bold text-slate-900">{s.codigo}</td>
-                          <td className="px-4 py-2.5 font-medium text-slate-900">{s.nombre}</td>
-                          <td className="px-4 py-2.5 text-slate-600">{s.direccion || 'No registrada'}</td>
-                          <td className="px-4 py-2.5 font-mono text-slate-600">{s.telefono || 'N/A'}</td>
-                          <td className="px-4 py-2.5 text-slate-700">{s.responsableNombre || 'Sin asignar'}</td>
-                          <td className="px-4 py-2.5 text-center font-mono font-bold text-slate-800">
+                        <tr key={s.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                          <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs">{s.codigo}</th>
+                          <td className="px-5 py-3 font-medium text-white">{s.nombre}</td>
+                          <td className="px-5 py-3 text-[#999999]">{s.direccion || 'No registrada'}</td>
+                          <td className="px-5 py-3 font-mono text-[#999999]">{s.telefono || 'N/A'}</td>
+                          <td className="px-5 py-3 text-white">{s.responsableNombre || 'Sin asignar'}</td>
+                          <td className="px-5 py-3 text-center font-mono font-semibold text-white">
                             {s._count?.bienes ?? '-'}
                           </td>
-                          <td className="px-4 py-2.5 text-center">
-                            {s.isActive ? (
-                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                Activa
-                              </span>
-                            ) : (
-                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
-                                Inactiva
-                              </span>
-                            )}
+                          <td className="px-5 py-3 text-center">
+                            <Badge variant={s.isActive ? 'success' : 'neutral'}>
+                              {s.isActive ? 'Activa' : 'Inactiva'}
+                            </Badge>
                           </td>
                         </tr>
                       ))}
@@ -466,51 +455,52 @@ export default function AdministracionPage() {
         {tab === 'categorias' && (
           <div>
             {loading ? (
-              <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-                <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
-                <p className="text-xs font-semibold text-slate-800">Cargando catálogo de categorías...</p>
+              <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+                <p className="text-xs font-mono text-white">Cargando catálogo de categorías...</p>
               </div>
             ) : filteredCategorias.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-xs">
-                No hay categorías registradas aún. Cree la primera con el botón &ldquo;Nueva Categoría&rdquo;.
+              <div className="p-12 text-center text-[#999999] text-sm">
+                No hay categorías registradas aún.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-slate-100">
+                <div className="md:hidden divide-y divide-[#1A1A1A]">
                   {filteredCategorias.map((c) => (
                     <div key={c.id} className="p-4 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold text-slate-900">{c.nombre}</p>
-                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 shrink-0">
-                          {c.tipoBien}
-                        </span>
+                        <p className="text-sm font-medium text-white">{c.nombre}</p>
+                        <Badge variant={c.tipoBien === 'CULTURAL' ? 'cultural' : 'default'}>{c.tipoBien}</Badge>
                       </div>
-                      <p className="text-xs text-slate-600">{c.descripcion || 'Sin descripción'}</p>
-                      <p className="text-[11px] font-mono text-slate-500">
+                      <p className="text-xs text-[#999999]">{c.descripcion || 'Sin descripción'}</p>
+                      <p className="text-xs font-mono text-[#999999]">
                         Código: {c.codigoContable || 'N/A'} &bull; Vida útil: {c.vidaUtilMeses} meses
                       </p>
                     </div>
                   ))}
                 </div>
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                <div tabIndex={0} role="region" aria-label="Tabla de categorías normativas" className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-[13px] border-collapse">
+                    <caption className="visually-hidden">Categorías normativas de bienes</caption>
+                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
-                        <th className="px-4 py-3">Nombre de Categoría</th>
-                        <th className="px-4 py-3">Tipo Normativo</th>
-                        <th className="px-4 py-3">Código Contable</th>
-                        <th className="px-4 py-3 text-center">Vida Útil (Meses)</th>
-                        <th className="px-4 py-3">Descripción</th>
+                        <th scope="col" className="px-5 py-3.5">Nombre de Categoría</th>
+                        <th scope="col" className="px-5 py-3.5">Tipo Normativo</th>
+                        <th scope="col" className="px-5 py-3.5">Código Contable</th>
+                        <th scope="col" className="px-5 py-3.5 text-center">Vida Útil (Meses)</th>
+                        <th scope="col" className="px-5 py-3.5">Descripción</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#1A1A1A]">
                       {filteredCategorias.map((c) => (
-                        <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-2.5 font-semibold text-slate-900">{c.nombre}</td>
-                          <td className="px-4 py-2.5 font-mono font-bold text-slate-800">{c.tipoBien}</td>
-                          <td className="px-4 py-2.5 font-mono text-slate-600">{c.codigoContable || 'N/A'}</td>
-                          <td className="px-4 py-2.5 text-center font-mono text-slate-800">{c.vidaUtilMeses}</td>
-                          <td className="px-4 py-2.5 text-slate-600">{c.descripcion || 'Sin descripción'}</td>
+                        <tr key={c.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                          <th scope="row" className="px-5 py-3 font-medium text-white">{c.nombre}</th>
+                          <td className="px-5 py-3">
+                            <Badge variant={c.tipoBien === 'CULTURAL' ? 'cultural' : 'default'}>{c.tipoBien}</Badge>
+                          </td>
+                          <td className="px-5 py-3 font-mono text-[#999999]">{c.codigoContable || 'N/A'}</td>
+                          <td className="px-5 py-3 text-center font-mono text-white">{c.vidaUtilMeses}</td>
+                          <td className="px-5 py-3 text-[#999999]">{c.descripcion || 'Sin descripción'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -521,79 +511,74 @@ export default function AdministracionPage() {
           </div>
         )}
 
-        {/* TAB 3: USUARIOS */}
+        {/* TAB 3: USUARIOS / CUENTADANTES */}
         {tab === 'usuarios' && (
           <div>
             {loading ? (
-              <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-                <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
-                <p className="text-xs font-semibold text-slate-800">Cargando catálogo de funcionarios...</p>
+              <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+                <p className="text-xs font-mono text-white">Cargando catálogo de funcionarios...</p>
               </div>
             ) : filteredUsuarios.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-xs">
+              <div className="p-12 text-center text-[#999999] text-sm">
                 No se encontraron usuarios con los criterios ingresados.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-slate-100">
+                <div className="md:hidden divide-y divide-[#1A1A1A]">
                   {filteredUsuarios.map((u) => (
                     <div key={u.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900 truncate">{u.nombreCompleto}</p>
-                          <p className="text-[11px] font-mono text-slate-600 truncate">{u.email}</p>
+                          <p className="text-sm font-medium text-white truncate">{u.nombreCompleto}</p>
+                          <p className="text-xs font-mono text-[#999999] truncate">{u.email}</p>
                         </div>
                         {getRolBadge(u.rol)}
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <div className="flex items-center justify-between text-xs text-[#999999]">
                         <span className="font-mono">CC {u.numeroDocumento}</span>
                         <span>{u.isActive ? 'Habilitado' : 'Deshabilitado'}</span>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                <div tabIndex={0} role="region" aria-label="Tabla de cuentadantes y usuarios" className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-[13px] border-collapse">
+                    <caption className="visually-hidden">Funcionarios y cuentadantes con acceso RBAC</caption>
+                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
-                        <th className="px-4 py-3">Funcionario / Cuentadante</th>
-                        <th className="px-4 py-3">Documento (CC)</th>
-                        <th className="px-4 py-3">Correo Institucional</th>
-                        <th className="px-4 py-3">Rol RBAC</th>
-                        <th className="px-4 py-3">Cargo y Dependencia</th>
-                        <th className="px-4 py-3 text-center">Condición</th>
+                        <th scope="col" className="px-5 py-3.5">Funcionario / Cuentadante</th>
+                        <th scope="col" className="px-5 py-3.5">Documento (CC)</th>
+                        <th scope="col" className="px-5 py-3.5">Correo Institucional</th>
+                        <th scope="col" className="px-5 py-3.5">Rol RBAC</th>
+                        <th scope="col" className="px-5 py-3.5">Cargo y Dependencia</th>
+                        <th scope="col" className="px-5 py-3.5 text-center">Condición</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#1A1A1A]">
                       {filteredUsuarios.map((u) => (
-                        <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-2.5 font-medium text-slate-900">
+                        <tr key={u.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                          <th scope="row" className="px-5 py-3 font-medium text-white">
                             {u.nombreCompleto}
                             {u.telefono && (
-                              <span className="block text-[10px] text-slate-400 font-mono">
+                              <span className="block text-[11px] text-[#999999] font-mono font-normal">
                                 Tel: {u.telefono}
                               </span>
                             )}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono text-slate-800 font-bold">{u.numeroDocumento}</td>
-                          <td className="px-4 py-2.5 font-mono text-slate-600">{u.email}</td>
-                          <td className="px-4 py-2.5">{getRolBadge(u.rol)}</td>
-                          <td className="px-4 py-2.5 text-slate-700">
+                          </th>
+                          <td className="px-5 py-3 font-mono text-white font-semibold text-xs">{u.numeroDocumento}</td>
+                          <td className="px-5 py-3 font-mono text-[#999999] text-xs">{u.email}</td>
+                          <td className="px-5 py-3">{getRolBadge(u.rol)}</td>
+                          <td className="px-5 py-3 text-white">
                             {u.cargo || 'Funcionario'}
                             {u.dependencia && (
-                              <span className="block text-[10px] text-slate-500">{u.dependencia}</span>
+                              <span className="block text-[11px] text-[#999999]">{u.dependencia}</span>
                             )}
                           </td>
-                          <td className="px-4 py-2.5 text-center">
-                            {u.isActive ? (
-                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                Habilitado
-                              </span>
-                            ) : (
-                              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
-                                Deshabilitado
-                              </span>
-                            )}
+                          <td className="px-5 py-3 text-center">
+                            <Badge variant={u.isActive ? 'success' : 'neutral'}>
+                              {u.isActive ? 'Habilitado' : 'Deshabilitado'}
+                            </Badge>
                           </td>
                         </tr>
                       ))}
@@ -604,7 +589,7 @@ export default function AdministracionPage() {
             )}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Modal Nueva Sede */}
       <Modal
@@ -615,79 +600,79 @@ export default function AdministracionPage() {
       >
         <form onSubmit={handleCrearSede} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label htmlFor="sede-codigo" className="block font-medium text-white mb-1.5">
               Código Único de la Sede *
             </label>
             <input
+              id="sede-codigo"
               type="text"
               required
               placeholder="Ej: SEDE-NORTE, CC-COMUNA-3"
               value={formSede.codigo}
               onChange={(e) => setFormSede({ ...formSede, codigo: e.target.value })}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono uppercase bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono uppercase bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label htmlFor="sede-nombre" className="block font-medium text-white mb-1.5">
               Nombre Oficial de la Sede *
             </label>
             <input
+              id="sede-nombre"
               type="text"
               required
               placeholder="Ej: Casa de la Cultura San Fernando"
               value={formSede.nombre}
               onChange={(e) => setFormSede({ ...formSede, nombre: e.target.value })}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label htmlFor="sede-dir" className="block font-medium text-white mb-1.5">
               Dirección Física
             </label>
             <input
+              id="sede-dir"
               type="text"
               placeholder="Ej: Carrera 24 # 35-10"
               value={formSede.direccion}
               onChange={(e) => setFormSede({ ...formSede, direccion: e.target.value })}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Teléfono</label>
+              <label htmlFor="sede-tel" className="block font-medium text-white mb-1.5">Teléfono</label>
               <input
+                id="sede-tel"
                 type="text"
                 placeholder="Ej: 6067341200"
                 value={formSede.telefono}
                 onChange={(e) => setFormSede({ ...formSede, telefono: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Director / Responsable</label>
+              <label htmlFor="sede-resp" className="block font-medium text-white mb-1.5">Director / Responsable</label>
               <input
+                id="sede-resp"
                 type="text"
                 placeholder="Nombre del director"
                 value={formSede.responsableNombre}
                 onChange={(e) => setFormSede({ ...formSede, responsableNombre: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-            <Button type="button" variant="outline" size="sm" onClick={() => setModalSedeOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModalSedeOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={guardandoSede}
-              size="sm"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
-            >
+            <Button type="submit" variant="primary" disabled={guardandoSede} size="sm">
               {guardandoSede ? 'Guardando...' : 'Guardar Sede'}
             </Button>
           </div>
@@ -703,28 +688,30 @@ export default function AdministracionPage() {
       >
         <form onSubmit={handleCrearCategoria} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label htmlFor="cat-nombre" className="block font-medium text-white mb-1.5">
               Nombre de la Categoría *
             </label>
             <input
+              id="cat-nombre"
               type="text"
               required
               placeholder="Ej: Instrumentos de Cuerda, Obras Pictóricas"
               value={formCat.nombre}
               onChange={(e) => setFormCat({ ...formCat, nombre: e.target.value })}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="cat-tipo" className="block font-medium text-white mb-1.5">
                 Clasificación Normativa *
               </label>
               <select
+                id="cat-tipo"
                 value={formCat.tipoBien}
                 onChange={(e) => setFormCat({ ...formCat, tipoBien: e.target.value as TipoBien })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="DEVOLUTIVO">DEVOLUTIVO (Activo fijo)</option>
                 <option value="CONSUMO">CONSUMO (Insumo fungible)</option>
@@ -733,58 +720,56 @@ export default function AdministracionPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="cat-vida" className="block font-medium text-white mb-1.5">
                 Vida Útil (Meses)
               </label>
               <input
+                id="cat-vida"
                 type="number"
                 min={0}
                 disabled={formCat.tipoBien !== 'DEVOLUTIVO'}
                 value={formCat.tipoBien === 'DEVOLUTIVO' ? formCat.vidaUtilMeses : 0}
                 onChange={(e) => setFormCat({ ...formCat, vidaUtilMeses: Number(e.target.value) })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono bg-white disabled:bg-slate-100 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono bg-[#090909] text-white disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="cat-codigo" className="block font-medium text-white mb-1.5">
                 Código Contable
               </label>
               <input
+                id="cat-codigo"
                 type="text"
                 placeholder="Ej: 167001"
                 value={formCat.codigoContable}
                 onChange={(e) => setFormCat({ ...formCat, codigoContable: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="cat-desc" className="block font-medium text-white mb-1.5">
                 Descripción
               </label>
               <input
+                id="cat-desc"
                 type="text"
                 placeholder="Descripción breve"
                 value={formCat.descripcion}
                 onChange={(e) => setFormCat({ ...formCat, descripcion: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-            <Button type="button" variant="outline" size="sm" onClick={() => setModalCatOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModalCatOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={guardandoCat}
-              size="sm"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
-            >
+            <Button type="submit" variant="primary" disabled={guardandoCat} size="sm">
               {guardandoCat ? 'Guardando...' : 'Guardar Categoría'}
             </Button>
           </div>
@@ -799,76 +784,81 @@ export default function AdministracionPage() {
         description="Cree una cuenta para cuentadantes, almacenistas, auditores o administradores."
       >
         <form onSubmit={handleCrearUsuario} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="user-nombre" className="block font-medium text-white mb-1.5">
                 Nombres y Apellidos Completos *
               </label>
               <input
+                id="user-nombre"
                 type="text"
                 required
                 placeholder="Ej: María José Gómez"
                 value={formUser.nombreCompleto}
                 onChange={(e) => setFormUser({ ...formUser, nombreCompleto: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="user-doc" className="block font-medium text-white mb-1.5">
                 Cédula / N° Documento *
               </label>
               <input
+                id="user-doc"
                 type="text"
                 required
                 placeholder="Ej: 1098765432"
                 value={formUser.numeroDocumento}
                 onChange={(e) => setFormUser({ ...formUser, numeroDocumento: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] font-mono bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="user-email" className="block font-medium text-white mb-1.5">
                 Correo Electrónico Oficial *
               </label>
               <input
+                id="user-email"
                 type="email"
                 required
                 placeholder="usuario@cultura.gov.co"
                 value={formUser.email}
                 onChange={(e) => setFormUser({ ...formUser, email: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="user-pass" className="block font-medium text-white mb-1.5">
                 Contraseña Temporal *
               </label>
               <input
+                id="user-pass"
                 type="password"
                 required
                 minLength={6}
                 placeholder="Mínimo 6 caracteres"
                 value={formUser.password}
                 onChange={(e) => setFormUser({ ...formUser, password: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="user-rol" className="block font-medium text-white mb-1.5">
                 Rol en el Sistema (RBAC) *
               </label>
               <select
+                id="user-rol"
                 value={formUser.rol}
                 onChange={(e) => setFormUser({ ...formUser, rol: e.target.value as Rol })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="CUENTADANTE">CUENTADANTE (Custodio de Activos)</option>
                 <option value="ALMACENISTA">ALMACENISTA (Operador General)</option>
@@ -878,53 +868,51 @@ export default function AdministracionPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label htmlFor="user-tel" className="block font-medium text-white mb-1.5">
                 Teléfono de Contacto
               </label>
               <input
+                id="user-tel"
                 type="text"
                 placeholder="Ej: 3105551234"
                 value={formUser.telefono}
                 onChange={(e) => setFormUser({ ...formUser, telefono: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Cargo Oficial</label>
+              <label htmlFor="user-cargo" className="block font-medium text-white mb-1.5">Cargo Oficial</label>
               <input
+                id="user-cargo"
                 type="text"
                 placeholder="Ej: Docente de Música, Curador"
                 value={formUser.cargo}
                 onChange={(e) => setFormUser({ ...formUser, cargo: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Dependencia o Área</label>
+              <label htmlFor="user-dep" className="block font-medium text-white mb-1.5">Dependencia o Área</label>
               <input
+                id="user-dep"
                 type="text"
                 placeholder="Ej: Escuela de Artes, Patrimonio"
                 value={formUser.dependencia}
                 onChange={(e) => setFormUser({ ...formUser, dependencia: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-            <Button type="button" variant="outline" size="sm" onClick={() => setModalUserOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModalUserOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={guardandoUser}
-              size="sm"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
-            >
+            <Button type="submit" variant="primary" disabled={guardandoUser} size="sm">
               {guardandoUser ? 'Registrando...' : 'Registrar Usuario'}
             </Button>
           </div>

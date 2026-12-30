@@ -7,7 +7,7 @@ export function getApiBaseUrl(): string {
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1'
   ) {
-    return 'https://cultura-inventario-api.neurolabs-tech-solutions.workers.dev/api/v1';
+    return 'https://cultura-api.neurolabsolutions.org/api/v1';
   }
   return 'http://localhost:4000/api/v1';
 }

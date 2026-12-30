@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { Rol } from '@/types/api';
+import { TechnicalFlow } from '@/components/ui/TechnicalFlow';
 import {
   ShieldAlert,
   KeyRound,
@@ -11,45 +13,67 @@ import {
   EyeOff,
   ArrowRight,
   Landmark,
-  ShieldCheck,
-  FileCheck2,
   Search,
+  Building2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
-function EscudoInstitucional({ className = 'w-14 h-14' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 200 200" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="100" cy="100" r="94" stroke="url(#goldRing)" strokeWidth="2.5" opacity="0.9" />
-      <circle cx="100" cy="100" r="88" stroke="url(#goldRing)" strokeWidth="1" strokeDasharray="3 3" opacity="0.55" />
-      <path
-        d="M60 60 L140 60 Q140 122 100 156 Q60 122 60 60 Z"
-        fill="#0F172A"
-        stroke="url(#goldRing)"
-        strokeWidth="3"
-      />
-      <rect x="64" y="64" width="72" height="24" fill="#FCD116" opacity="0.92" />
-      <rect x="64" y="88" width="72" height="20" fill="#003893" opacity="0.95" />
-      <path d="M64 108 L136 108 Q128 134 100 150 Q72 134 64 108 Z" fill="#CE1126" opacity="0.9" />
-      <defs>
-        <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FCD116" />
-          <stop offset="50%" stopColor="#D97706" />
-          <stop offset="100%" stopColor="#B45309" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
+interface RoleSpec {
+  id: Rol;
+  label: string;
+  scope: string;
+  description: string;
+  permissions: string[];
 }
+
+const ROLE_SPECS: RoleSpec[] = [
+  {
+    id: 'SUPER_ADMIN',
+    label: 'SUPER_ADMIN',
+    scope: 'Gobernanza Multi-Tenant y Catálogos',
+    description:
+      'Administración de sedes territoriales, usuarios RBAC, categorías contables y trazabilidad global sin borrado físico.',
+    permissions: ['Sedes & RBAC', 'Auditoría Global', 'Paz y Salvo'],
+  },
+  {
+    id: 'ALMACENISTA',
+    label: 'ALMACENISTA',
+    scope: 'Operación Integral de Inventario',
+    description:
+      'Incorporación de bienes, generación de placas SEC-CULT y QR térmico, traslados, préstamos con semáforo 24h y bajas.',
+    permissions: ['Altas y Placas', 'Actas SHA-256', 'Migración CSV/XLSX'],
+  },
+  {
+    id: 'AUDITOR',
+    label: 'AUDITOR',
+    scope: 'Fiscalización y Control Interno',
+    description:
+      'Inspección irrestricta de kardex por activo, balances de depreciación lineal, censo cultural y logs inmutables.',
+    permissions: ['Solo Lectura', 'Snapshot Diff', 'Balances Excel'],
+  },
+  {
+    id: 'CUENTADANTE',
+    label: 'CUENTADANTE',
+    scope: 'Custodia Asignada de Activos',
+    description:
+      'Consulta de inventario bajo responsabilidad personal, trazabilidad de traslados y estado de Paz y Salvo fiscal.',
+    permissions: ['Mis Bienes', 'Actas de Cargo', 'Paz y Salvo'],
+  },
+];
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [nit, setNit] = useState('');
+  const [selectedRole, setSelectedRole] = useState<Rol>('ALMACENISTA');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [nit, setNit] = useState('');
+  const [showTenantField, setShowTenantField] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const activeRoleSpec = ROLE_SPECS.find((r) => r.id === selectedRole) ?? ROLE_SPECS[1];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,9 +81,9 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(email, password, nit);
+      await login(email, password, nit || undefined);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Verifique su NIT, usuario y contraseña.';
+      const msg = err instanceof Error ? err.message : 'Verifique su usuario o correo y contraseña.';
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -67,218 +91,343 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-white text-slate-900 font-sans">
-      {/* Cinta institucional tricolor superior */}
-      <div className="h-1 w-full flex shrink-0">
-        <div className="h-full w-1/2 bg-[#FCD116]" />
-        <div className="h-full w-1/4 bg-[#003893]" />
-        <div className="h-full w-1/4 bg-[#CE1126]" />
-      </div>
+    <div className="min-h-screen w-full flex flex-col bg-[#090909] text-white font-sans">
+      <a
+        href="#login-form-panel"
+        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
+      >
+        Ir directamente al formulario de acceso
+      </a>
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
-        {/* Panel Institucional Izquierdo (segundo en móvil para priorizar acceso inmediato) */}
-        <section className="order-2 lg:order-1 lg:col-span-5 bg-[#0B1528] text-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between">
-          <div>
-            <div className="hidden lg:flex items-center gap-4">
-              <EscudoInstitucional className="w-16 h-16 shrink-0" />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-                  República de Colombia
-                </p>
-                <h2 className="text-xl font-bold text-white tracking-tight mt-0.5">
-                  Secretaría de Cultura
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Control Patrimonial e Inventario Público
-                </p>
-              </div>
+      {/* Top-nav estricto de 56px en #090909 con selector de rol en surface-2 (#1C1C1C) */}
+      <header className="h-14 sticky top-0 z-30 bg-[#090909]/95 backdrop-blur-md border-b border-[#1A1A1A]">
+        <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#141414] flex items-center justify-center text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]">
+              <Landmark className="w-4 h-4" aria-hidden="true" />
             </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-sm font-bold tracking-[-0.035em] text-white">
+                SICP
+              </span>
+              <span className="hidden sm:inline text-xs text-[#999999] font-medium">
+                Secretaría de Cultura
+              </span>
+            </div>
+          </div>
 
-            <div className="lg:mt-10 max-w-md">
-              <h1 className="text-xl sm:text-3xl font-bold text-white leading-tight tracking-tight">
-                Gestión integral de bienes públicos y patrimonio cultural
+          {/* Selector de rol activo: canvas (#090909) -> surface-2 (#1C1C1C) + punto #0099FF */}
+          <div
+            role="tablist"
+            aria-label="Perfil operativo de referencia"
+            className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#090909]"
+          >
+            {ROLE_SPECS.map((role) => {
+              const isSelected = selectedRole === role.id;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedRole(role.id)}
+                  className={cn(
+                    'px-3.5 py-1.5 rounded-full text-[12px] font-mono font-medium transition-colors inline-flex items-center gap-2',
+                    isSelected
+                      ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                      : 'bg-[#090909] text-[#999999] hover:text-white'
+                  )}
+                >
+                  {isSelected && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />
+                  )}
+                  <span>{role.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <nav aria-label="Consultas ciudadanas" className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <Link
+              href="/consultar"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4"
+            >
+              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Consultar Placa</span>
+              <span className="sm:hidden">Placa</span>
+            </Link>
+            <Link
+              href="/validar-paz-y-salvo"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4"
+            >
+              <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Validar Paz y Salvo</span>
+              <span className="sm:hidden">QR</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 flex flex-col justify-between gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Columna Editorial & Spotlight (Artboard izquierdo) */}
+          <section className="order-2 lg:order-1 lg:col-span-7 space-y-8">
+            <div className="space-y-4">
+              <p className="font-mono text-[12px] font-medium text-[#999999] tracking-[0.02em] uppercase">
+                República de Colombia &bull; Vigencia Fiscal 2026
+              </p>
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-bold text-white leading-[0.95] tracking-[-0.045em] text-balance">
+                Patrimonio público bajo control exacto.
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2.5 sm:mt-3 leading-relaxed">
-                Plataforma oficial para el registro, asignación de custodia, préstamos temporales, bajas y emisión de certificados institucionales.
+              <p className="text-[16px] sm:text-[18px] text-[#999999] leading-[1.4] tracking-[-0.01em] max-w-xl">
+                Plataforma multi-tenant para registro tripartito, marcación QR, custodia RBAC y emisión de actas oficiales con integridad SHA-256.
               </p>
             </div>
 
-            <div className="mt-7 sm:mt-10 space-y-4 sm:space-y-5 max-w-md">
-              <div className="flex items-start gap-3">
-                <Landmark className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-white">Protección del Patrimonio Cultural</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Registro especializado de obras, piezas históricas y bienes culturales con ficha técnica dedicada.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FileCheck2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-white">Actas y Certificados Verificables</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Emisión oficial de actas de traslado, préstamos con control de devolución y certificados de Paz y Salvo.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-white">Trazabilidad Institucional Permanente</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Historial completo de custodia por funcionario, sede territorial y vigencia fiscal.
-                  </p>
-                </div>
-              </div>
+            {/* Selector de rol visible también en móvil/tablet */}
+            <div className="lg:hidden flex flex-wrap gap-1.5">
+              {ROLE_SPECS.map((role) => {
+                const isSelected = selectedRole === role.id;
+                return (
+                  <button
+                    key={role.id}
+                    type="button"
+                    onClick={() => setSelectedRole(role.id)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-full text-[11px] font-mono font-medium transition-colors inline-flex items-center gap-1.5',
+                      isSelected
+                        ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                        : 'bg-[#141414] text-[#999999]'
+                    )}
+                  >
+                    {isSelected && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />
+                    )}
+                    <span>{role.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
 
-          <div className="mt-8 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-            <span>Secretaría de Cultura &bull; Vigencia 2026</span>
-            <span className="font-mono text-[11px] text-slate-400">Acceso Autorizado</span>
-          </div>
-        </section>
+            {/* Única tarjeta gradient-spotlight-card del portal (rounded-[30px], #6A4CF5 -> #D44DF0 con scrim accesible >=4.5:1) */}
+            <article className="gradient-spotlight-violet relative overflow-hidden p-7 sm:p-8">
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-[#090909]/50 to-[#090909]/20 pointer-events-none"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1C1C1C] text-white text-[12px] font-mono font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />
+                    PERFIL {activeRoleSpec.label}
+                  </span>
+                  <span className="text-[12px] font-mono text-white/90">
+                    Devolutivos &middot; Consumo &middot; Cultural
+                  </span>
+                </div>
 
-        {/* Panel de Acceso Derecho (primero en móvil) */}
-        <section className="order-1 lg:order-2 lg:col-span-7 bg-[#F8FAFC] p-5 sm:p-12 lg:p-16 flex flex-col justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 lg:hidden">
-              <EscudoInstitucional className="w-9 h-9 shrink-0" />
-              <div>
-                <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-700">
-                  República de Colombia
-                </p>
-                <p className="text-xs font-bold text-slate-900">Secretaría de Cultura</p>
+                <div>
+                  <h2 className="font-display text-2xl sm:text-[28px] font-bold text-white tracking-[-0.035em] leading-[1.1]">
+                    {activeRoleSpec.scope}
+                  </h2>
+                  <p className="text-[15px] text-white/95 mt-2 leading-[1.45] max-w-xl">
+                    {activeRoleSpec.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {activeRoleSpec.permissions.map((perm) => (
+                    <span
+                      key={perm}
+                      className="px-3 py-1 rounded-full bg-[#090909]/70 text-white text-[12px] font-mono"
+                    >
+                      {perm}
+                    </span>
+                  ))}
+                </div>
               </div>
+            </article>
+
+            {/* Indicador de flujo técnico real sin emojis */}
+            <div className="space-y-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#999999]">
+                Flujo Operativo Institucional
+              </p>
+              <TechnicalFlow />
             </div>
-            <span className="hidden lg:inline text-xs font-medium text-slate-500">
-              Portal de Funcionarios Autorizados
-            </span>
-            <div className="flex items-center gap-3 sm:gap-4 text-xs font-medium">
-              <Link
-                href="/consultar"
-                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors"
+          </section>
+
+          {/* Columna Derecha: Formulario de Acceso en surface-1 (#141414) */}
+          <section
+            id="login-form-panel"
+            aria-labelledby="login-heading"
+            className="order-1 lg:order-2 lg:col-span-5 surface-1 rounded-[20px] p-6 sm:p-8"
+          >
+            <div className="mb-6">
+              <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#999999]">
+                Portal de Funcionarios Autorizados
+              </p>
+              <h2
+                id="login-heading"
+                className="font-display text-2xl sm:text-[28px] font-bold text-white tracking-[-0.035em] mt-1"
               >
-                <Search className="w-3.5 h-3.5 text-slate-500" />
-                <span>Consultar Placa</span>
-              </Link>
-              <Link
-                href="/validar-paz-y-salvo"
-                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors"
-              >
-                <QrCode className="w-3.5 h-3.5 text-amber-700" />
-                <span>Validar Certificado</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="max-w-md w-full mx-auto my-auto py-8">
-            <div className="mb-7">
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
                 Iniciar sesión
               </h2>
-              <p className="text-sm text-slate-500 mt-1.5">
-                Ingrese sus credenciales institucionales para acceder a la consola de inventario.
+              <p className="text-[14px] text-[#999999] mt-1.5 leading-snug">
+                Ingrese sus credenciales institucionales para operar en la consola patrimonial.
               </p>
             </div>
 
             {error && (
-              <div className="mb-5 p-3.5 bg-rose-50 rounded-lg text-xs text-rose-900 flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <div
+                role="alert"
+                className="mb-5 p-4 rounded-[12px] bg-[#1C1C1C] border border-[#FB7185]/40 text-xs text-white flex items-start gap-3"
+              >
+                <ShieldAlert className="w-4 h-4 text-[#FB7185] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <strong className="block font-semibold">No se pudo iniciar sesión</strong>
-                  <span className="text-rose-700">{error}</span>
+                  <strong className="block font-semibold text-[#FB7185]">
+                    No se pudo iniciar sesión
+                  </strong>
+                  <span className="text-white/95 mt-0.5 block">{error}</span>
                 </div>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  NIT o código de entidad <span className="font-normal text-slate-400">(opcional)</span>
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Landmark className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    autoComplete="organization"
-                    placeholder="Ej. 800123456-1"
-                    value={nit}
-                    onChange={(e) => setNit(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-white text-slate-900 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent placeholder:text-slate-400 transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label
+                  htmlFor="login-email"
+                  className="block text-[13px] font-medium text-white mb-1.5"
+                >
                   Usuario o correo institucional
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Mail className="w-4 h-4" />
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#999999]">
+                    <Mail className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <input
+                    id="login-email"
                     type="text"
                     autoComplete="username"
                     placeholder="admin o nombre@cultura.gov.co"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full pl-10 pr-4 py-3 bg-white text-slate-900 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent placeholder:text-slate-400 transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-[#090909] text-white text-[14px] rounded-[10px] border border-[#262626] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999] transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label
+                  htmlFor="login-password"
+                  className="block text-[13px] font-medium text-white mb-1.5"
+                >
                   Contraseña
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <KeyRound className="w-4 h-4" />
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#999999]">
+                    <KeyRound className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     placeholder="Ingrese su contraseña"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="w-full pl-10 pr-11 py-3 bg-white text-slate-900 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent placeholder:text-slate-400 transition-all"
+                    className="w-full pl-10 pr-12 py-3 bg-[#090909] text-white text-[14px] rounded-[10px] border border-[#262626] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label="Mostrar u ocultar contraseña"
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700"
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 px-3.5 flex items-center text-[#999999] hover:text-white rounded-r-[10px]"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
                   </button>
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-[#0B1528] hover:bg-[#162744] disabled:opacity-60 text-white font-semibold text-sm py-3 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2"
-              >
-                <span>{isLoading ? 'Verificando acceso...' : 'Ingresar al sistema'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowTenantField((prev) => !prev)}
+                  aria-expanded={showTenantField}
+                  className="text-[12px] font-medium text-[#0099FF] hover:underline underline-offset-4 inline-flex items-center gap-1.5"
+                >
+                  <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {showTenantField
+                      ? 'Ocultar NIT de entidad'
+                      : 'Ingresar con NIT de entidad (multi-tenant)'}
+                  </span>
+                </button>
 
-          <footer className="pt-5 text-center text-xs text-slate-400 border-t border-slate-200/70">
-            Secretaría de Cultura &bull; Área de Almacén e Inventarios Públicos
-          </footer>
-        </section>
-      </div>
+                {showTenantField && (
+                  <div className="mt-2.5">
+                    <label
+                      htmlFor="login-nit"
+                      className="block text-[12px] font-medium text-[#999999] mb-1.5"
+                    >
+                      NIT de la Entidad (Opcional)
+                    </label>
+                    <input
+                      id="login-nit"
+                      type="text"
+                      placeholder="Ej: 890900123-4"
+                      value={nit}
+                      onChange={(e) => setNit(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#090909] text-white font-mono text-[13px] rounded-[10px] border border-[#262626] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF] placeholder:text-[#999999]"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-2 space-y-2.5">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full min-h-[44px] bg-white hover:bg-white/90 disabled:opacity-50 text-black font-medium text-[14px] py-2.5 px-5 rounded-full motion-safe-transform flex items-center justify-center gap-2"
+                >
+                  <span>{isLoading ? 'Verificando acceso...' : 'Ingresar al sistema'}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    href="/consultar"
+                    className="min-h-[40px] bg-[#1C1C1C] hover:bg-[#262626] text-white text-[13px] font-medium py-2 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)] transition-colors"
+                  >
+                    <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Consultar Placa</span>
+                  </Link>
+                  <Link
+                    href="/validar-paz-y-salvo"
+                    className="min-h-[40px] bg-[#1C1C1C] hover:bg-[#262626] text-white text-[13px] font-medium py-2 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)] transition-colors"
+                  >
+                    <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Validar QR</span>
+                  </Link>
+                </div>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <footer className="pt-6 border-t border-[#1A1A1A] flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#999999]">
+          <span>Secretaría de Cultura &bull; Área de Almacén e Inventarios Públicos</span>
+          <span className="font-mono text-[12px]">
+            Trazabilidad Cero Borrado Físico &bull; SHA-256
+          </span>
+        </footer>
+      </main>
     </div>
   );
 }

@@ -81,14 +81,24 @@ export async function handleBajasRoutes(
     const body = await parseJsonBody<{ bienId?: string; motivo?: string; conceptoTecnico?: string }>(request);
     if (!body?.bienId) return jsonError('bienId es obligatorio.', 400, request, env, 'VALIDATION_ERROR');
 
-    const rows = (await sql`SELECT id, estado_operativo FROM bienes WHERE id = ${body.bienId}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<{ id: string; estado_operativo: string }>;
+    const rows = (await sql`
+      SELECT id, estado_operativo FROM bienes
+      WHERE id = ${body.bienId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string; estado_operativo: string }>;
     const bien = rows[0];
     if (!bien) return jsonError('Bien no encontrado.', 404, request, env);
     if (bien.estado_operativo === 'DADO_DE_BAJA' || bien.estado_operativo === 'EN_PRESTAMO') {
       return jsonError('No es posible solicitar baja en el estado actual del bien.', 400, request, env);
     }
 
-    await sql`UPDATE bienes SET estado_operativo = 'EN_PROCESO_BAJA' WHERE id = ${body.bienId}::uuid`;
+    await sql`
+      UPDATE bienes SET estado_operativo = 'EN_PROCESO_BAJA'
+      WHERE id = ${body.bienId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `;
     await writeAuditLog(sql, {
       empresaId: auth.empresaId,
       tablaAfectada: 'bienes',
@@ -114,7 +124,13 @@ export async function handleBajasRoutes(
     const bienId = aprobarMatch[1] ?? '';
     const body = await parseJsonBody<{ numeroResolucion?: string; dictamenComite?: string; observaciones?: string }>(request);
 
-    const rows = (await sql`SELECT id, placa_inventario, estado_operativo, estado_fisico FROM bienes WHERE id = ${bienId}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<{ id: string; placa_inventario: string; estado_operativo: string; estado_fisico: string }>;
+    const rows = (await sql`
+      SELECT id, placa_inventario, estado_operativo, estado_fisico FROM bienes
+      WHERE id = ${bienId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string; placa_inventario: string; estado_operativo: string; estado_fisico: string }>;
     const bien = rows[0];
     if (!bien) return jsonError('Bien no encontrado.', 404, request, env);
     if (bien.estado_operativo === 'DADO_DE_BAJA') return jsonError('El bien ya fue dado de baja.', 400, request, env);
@@ -124,7 +140,11 @@ export async function handleBajasRoutes(
     const numeroActa = `ACTA-BAJA-${year}-${String((countRows[0]?.total ?? 0) + 1).padStart(4, '0')}`;
     const hash = await sha256Hex(`${numeroActa}|${bienId}|${body?.numeroResolucion ?? 'RES-COMITE'}|${new Date().toISOString()}`);
 
-    await sql`UPDATE bienes SET estado_operativo = 'DADO_DE_BAJA', cuentadante_actual_id = NULL WHERE id = ${bienId}::uuid`;
+    await sql`
+      UPDATE bienes SET estado_operativo = 'DADO_DE_BAJA', cuentadante_actual_id = NULL
+      WHERE id = ${bienId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `;
     const movRows = (await sql`
       INSERT INTO movimientos (empresa_id, numero_acta, tipo_movimiento, usuario_entrega_id, observaciones, hash_integridad)
       VALUES (${auth.empresaId}::uuid, ${numeroActa}, 'BAJA', ${auth.userId}::uuid, ${body?.dictamenComite ?? body?.observaciones ?? 'Baja aprobada por Comité'}, ${hash})
@@ -158,12 +178,22 @@ export async function handleBajasRoutes(
     if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
 
     const bienId = rechazarMatch[1] ?? '';
-    const rows = (await sql`SELECT id, cuentadante_actual_id FROM bienes WHERE id = ${bienId}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<{ id: string; cuentadante_actual_id: string | null }>;
+    const rows = (await sql`
+      SELECT id, cuentadante_actual_id FROM bienes
+      WHERE id = ${bienId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string; cuentadante_actual_id: string | null }>;
     const bien = rows[0];
     if (!bien) return jsonError('Bien no encontrado.', 404, request, env);
 
     const nuevoEstado = bien.cuentadante_actual_id ? 'ASIGNADO' : 'DISPONIBLE';
-    await sql`UPDATE bienes SET estado_operativo = ${nuevoEstado} WHERE id = ${bienId}::uuid`;
+    await sql`
+      UPDATE bienes SET estado_operativo = ${nuevoEstado}
+      WHERE id = ${bienId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `;
     await writeAuditLog(sql, {
       empresaId: auth.empresaId,
       tablaAfectada: 'bienes',

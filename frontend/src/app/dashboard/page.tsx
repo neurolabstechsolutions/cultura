@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { Bien } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { EstadoBadge } from '@/components/ui/Badge';
+import { TechnicalFlow } from '@/components/ui/TechnicalFlow';
 import { formatMoney } from '@/lib/utils';
 import {
   Package,
@@ -132,39 +133,39 @@ export default function DashboardPage() {
   }, [user]);
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Ejecutivo Único */}
-      <div className="bg-white rounded-lg border border-slate-200/80 p-4 sm:p-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+    <div className="space-y-6">
+      {/* Encabezado Editorial sobre Canvas #090909 */}
+      <section className="surface-1 rounded-[20px] p-5 sm:p-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 {empresa?.razonSocial || 'Secretaría de Cultura'}
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1C1C1C] text-[11px] font-mono text-[#4ADE80]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
                 AUDITORÍA ACTIVA
               </span>
             </div>
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
-              Panel de Control y Custodia de Activos
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-[-0.04em] leading-[1.02]">
+              Dashboard Patrimonial y Custodia
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5 truncate">
-              <strong className="text-slate-700">{user?.nombreCompleto}</strong> &bull; {user?.cargo || 'Funcionario de Control'} ({user?.rol})
+            <p className="text-[14px] text-[#999999] truncate">
+              <strong className="text-white font-medium">{user?.nombreCompleto}</strong> &bull;{' '}
+              {user?.cargo || 'Funcionario de Control'} &bull;{' '}
+              <span className="font-mono text-white">{user?.rol}</span>
             </p>
           </div>
 
           {hasRole('ALMACENISTA', 'SUPER_ADMIN') && (
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-              <Link href="/dashboard/bienes/nuevo" className="w-full sm:w-auto">
-                <Button size="sm" className="w-full sm:w-auto bg-[#0B1528] hover:bg-[#162744] text-white font-medium text-xs h-9">
-                  <Plus className="w-3.5 h-3.5 mr-1.5" />
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link href="/dashboard/bienes/nuevo">
+                <Button variant="primary" size="md" icon={<Plus className="w-4 h-4" aria-hidden="true" />}>
                   Registrar Activo
                 </Button>
               </Link>
-              <Link href="/dashboard/movimientos" className="w-full sm:w-auto">
-                <Button size="sm" variant="outline" className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9">
-                  <ArrowLeftRight className="w-3.5 h-3.5 mr-1.5" />
+              <Link href="/dashboard/movimientos">
+                <Button variant="translucent" size="md" icon={<ArrowLeftRight className="w-4 h-4" aria-hidden="true" />}>
                   Traslado Masivo
                 </Button>
               </Link>
@@ -172,202 +173,252 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Cinta compacta de accesos operativos sin tarjetas separadas */}
-        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+        {/* Enlaces técnicos en #0099FF */}
+        <div className="mt-5 pt-4 border-t border-[#1A1A1A] flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
           <Link
             href="/dashboard/bienes"
-            className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1.5 font-medium text-[#0099FF] hover:underline underline-offset-4"
           >
-            <Package className="w-3.5 h-3.5 text-slate-500" />
+            <Package className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Catálogo de Inventario</span>
           </Link>
           <Link
             href="/dashboard/reportes"
-            className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1.5 font-medium text-[#0099FF] hover:underline underline-offset-4"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
-            <span>Reportes Excel</span>
+            <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Balances Excel</span>
           </Link>
           {hasRole('ALMACENISTA', 'SUPER_ADMIN') && (
             <Link
               href="/dashboard/migracion"
-              className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+              className="inline-flex items-center gap-1.5 font-medium text-[#0099FF] hover:underline underline-offset-4"
             >
-              <UploadCloud className="w-3.5 h-3.5 text-slate-500" />
-              <span>Carga Masiva</span>
+              <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Carga Masiva por Lotes</span>
             </Link>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Cinta Unificada de 4 Métricas (Sin tarjetas sueltas) */}
-      <div className="bg-white rounded-lg border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
-        <div className="p-4 flex items-center justify-between gap-3">
-          <div className="border-l-2 border-slate-800 pl-3 min-w-0">
-            <p className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+      {/* Indicadores de flujo técnico reales (01 -> 02 -> 03) */}
+      <TechnicalFlow
+        steps={[
+          {
+            code: '01',
+            title: 'Radicación e Ingreso',
+            subtitle: 'Alta normativa devolutivo, consumo o cultural',
+            href: hasRole('ALMACENISTA', 'SUPER_ADMIN') ? '/dashboard/bienes/nuevo' : '/dashboard/bienes',
+          },
+          {
+            code: '02',
+            title: 'Placa QR y Custodia Cuentadante',
+            subtitle: 'Etiquetado SEC-CULT y actas de custodia',
+            href: '/dashboard/movimientos',
+          },
+          {
+            code: '03',
+            title: 'Auditoría y Paz y Salvo',
+            subtitle: 'Verificación inmutable y certificado SHA-256',
+            href: '/dashboard/paz-y-salvo',
+          },
+        ]}
+      />
+
+      {/* Grid de 4 Métricas: máximo 2 gradient-spotlight-card (#6A4CF5->#D44DF0 y #FF7A3D->#FF5577) + 2 tarjetas surface */}
+      <section aria-label="Resumen patrimonial" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: surface-1 (#141414) */}
+        <article className="surface-1 rounded-[20px] p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono font-medium text-[#999999] uppercase tracking-[0.04em]">
               INVENTARIO ACTIVO
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-900 mt-1 truncate">
+            </span>
+            <Package className="w-4 h-4 text-[#999999]" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="font-mono text-2xl font-bold text-white tracking-[-0.03em] truncate">
               {isLoading ? '...' : formatMoney(stats.totalValor)}
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5 font-medium">
+            </p>
+            <p className="text-[13px] text-[#999999] mt-1 font-mono">
               {isLoading ? 'Consultando...' : `${stats.totalBienes} bienes inventariados`}
             </p>
           </div>
-          <Package className="w-5 h-5 text-slate-400 shrink-0" />
-        </div>
+        </article>
 
-        <div className="p-4 flex items-center justify-between gap-3">
-          <div className="border-l-2 border-amber-600 pl-3 min-w-0">
-            <p className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+        {/* Card 2: Spotlight #1 Violeta -> Magenta (rounded-[30px] + scrim WCAG >= 4.5:1) */}
+        <article className="gradient-spotlight-violet relative overflow-hidden p-6 flex flex-col justify-between gap-4">
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-[#090909]/55 to-[#090909]/20 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono font-medium text-white uppercase tracking-[0.04em]">
               PATRIMONIO CULTURAL
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-900 mt-1 truncate">
+            </span>
+            <Landmark className="w-4 h-4 text-white" aria-hidden="true" />
+          </div>
+          <div className="relative z-10">
+            <p className="font-mono text-2xl font-bold text-white tracking-[-0.03em] truncate">
               {isLoading ? '...' : `${stats.totalCulturales} Piezas`}
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5 font-medium truncate">
+            </p>
+            <p className="text-[13px] text-white/95 mt-1 font-mono truncate">
               {isLoading ? 'Consultando...' : `Avalúo: ${formatMoney(stats.avaluoCultural)}`}
             </p>
           </div>
-          <Landmark className="w-5 h-5 text-amber-600 shrink-0" />
-        </div>
+        </article>
 
-        <div className="p-4 flex items-center justify-between gap-3">
-          <div className="border-l-2 border-slate-500 pl-3 min-w-0">
-            <p className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+        {/* Card 3: Spotlight #2 Naranja -> Coral (rounded-[30px] + scrim WCAG >= 4.5:1) */}
+        <article className="gradient-spotlight-orange relative overflow-hidden p-6 flex flex-col justify-between gap-4">
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#090909]/85 via-[#090909]/55 to-[#090909]/25 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono font-medium text-white uppercase tracking-[0.04em]">
               PRÉSTAMOS A EVENTOS
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-900 mt-1 truncate">
+            </span>
+            <ClockAlert className="w-4 h-4 text-white" aria-hidden="true" />
+          </div>
+          <div className="relative z-10">
+            <p className="font-mono text-2xl font-bold text-white tracking-[-0.03em] truncate">
               {isLoading ? '...' : `${stats.prestamosActivos} Activos`}
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5 font-medium">
-              {stats.prestamosAlerta > 0 ? (
-                <span className="text-amber-700 font-semibold">{stats.prestamosAlerta} en alerta</span>
-              ) : (
-                'Todos dentro del plazo'
-              )}
+            </p>
+            <p className="text-[13px] text-white/95 mt-1">
+              {stats.prestamosAlerta > 0
+                ? `${stats.prestamosAlerta} en alerta preventiva`
+                : 'Todos dentro del plazo'}
             </p>
           </div>
-          <ClockAlert className="w-5 h-5 text-slate-400 shrink-0" />
-        </div>
+        </article>
 
-        <div className="p-4 flex items-center justify-between gap-3">
-          <div className="border-l-2 border-slate-400 pl-3 min-w-0">
-            <p className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
+        {/* Card 4: surface-2 (#1C1C1C) */}
+        <article className="surface-2 rounded-[20px] p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono font-medium text-[#999999] uppercase tracking-[0.04em]">
               COMITÉ DE BAJAS
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-900 mt-1 truncate">
+            </span>
+            <FileCheck2 className="w-4 h-4 text-[#999999]" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="font-mono text-2xl font-bold text-white tracking-[-0.03em] truncate">
               {isLoading ? '...' : `${stats.bajasPendientes} Solicitudes`}
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5 font-medium">
+            </p>
+            <p className="text-[13px] text-[#999999] mt-1">
               En proceso de dictamen
             </p>
           </div>
-          <FileCheck2 className="w-5 h-5 text-slate-400 shrink-0" />
-        </div>
-      </div>
+        </article>
+      </section>
 
-      {/* Libro de Últimos Activos Incorporados (Adaptado PC + Móvil) */}
-      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* Tabla de Últimos Activos Incorporados */}
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        <div className="px-6 py-5 border-b border-[#1A1A1A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="font-display text-lg font-bold text-white tracking-[-0.03em]">
               Últimos Activos Incorporados
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Bienes dados de alta recientemente en el inventario institucional
+            <p className="text-[13px] text-[#999999] mt-0.5">
+              Bienes incorporados recientemente al inventario institucional
             </p>
           </div>
           <Link
             href="/dashboard/bienes"
-            className="text-xs font-semibold text-slate-700 hover:text-slate-900 inline-flex items-center gap-1 group self-start sm:self-auto"
+            className="text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4 inline-flex items-center gap-1 self-start sm:self-auto"
           >
             <span>Ver Catálogo Completo</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
 
         {isLoading ? (
-          <div className="p-12 text-center text-slate-400 flex flex-col items-center gap-2">
-            <Loader2 className="w-6 h-6 animate-spin text-slate-700" />
-            <p className="text-xs font-medium">Consultando catálogo de bienes...</p>
+          <div className="p-12 text-center text-[#999999] flex flex-col items-center gap-2.5">
+            <Loader2 className="w-6 h-6 animate-spin text-[#0099FF]" aria-hidden="true" />
+            <p className="text-xs font-mono">Consultando catálogo de bienes...</p>
           </div>
         ) : recentBienes.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 text-xs">
+          <div className="p-12 text-center text-[#999999] text-sm">
             No hay bienes registrados en el sistema.
           </div>
         ) : (
           <>
-            {/* Vista optimizada para teléfonos */}
-            <div className="md:hidden divide-y divide-slate-100">
+            {/* Vista móvil */}
+            <div className="md:hidden divide-y divide-[#1A1A1A]">
               {recentBienes.map((bien) => (
                 <Link
                   key={bien.id}
                   href={`/dashboard/bienes/detalle?id=${bien.id}`}
-                  className="block p-4 hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                  className="block p-4 hover:bg-[#1C1C1C] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <span className="font-mono text-[11px] font-bold text-slate-900">
+                      <span className="font-mono text-xs font-semibold text-white">
                         {bien.placaInventario}
                       </span>
-                      <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+                      <p className="text-sm font-medium text-white truncate mt-0.5">
                         {bien.nombre}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                      <p className="text-xs text-[#999999] mt-0.5 truncate">
                         {bien.sedeActual?.nombre || 'Bodega Central'} &bull; {bien.categoria?.nombre}
                       </p>
                     </div>
                     <EstadoBadge estado={bien.estadoOperativo} />
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between text-xs">
-                    <span className="font-mono font-semibold text-slate-900">
+                  <div className="mt-3 flex items-center justify-between text-xs">
+                    <span className="font-mono font-semibold text-white">
                       {formatMoney(bien.valorAdquisicion)}
                     </span>
-                    <span className="text-slate-600 font-semibold">Ver Ficha &rarr;</span>
+                    <span className="text-[#0099FF] font-medium">Ver Ficha &rarr;</span>
                   </div>
                 </Link>
               ))}
             </div>
 
-            {/* Tabla de escritorio */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+            {/* Tabla accesible de escritorio */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Últimos activos incorporados"
+              className="hidden md:block overflow-x-auto"
+            >
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">
+                  Últimos activos incorporados al inventario institucional
+                </caption>
+                <thead className="bg-[#090909]/60 text-[#999999] font-mono text-[11px] uppercase border-b border-[#262626]">
                   <tr>
-                    <th className="px-4 py-3 font-mono text-[10px] uppercase">Placa Institucional</th>
-                    <th className="px-4 py-3 font-mono text-[10px] uppercase">Descripción del Activo</th>
-                    <th className="px-4 py-3 font-mono text-[10px] uppercase">Sede Asignada</th>
-                    <th className="px-4 py-3 font-mono text-[10px] uppercase">Estado</th>
-                    <th className="px-4 py-3 text-right font-mono text-[10px] uppercase">Valor Adquisición</th>
-                    <th className="px-4 py-3 text-center font-mono text-[10px] uppercase">Expediente</th>
+                    <th scope="col" className="px-5 py-3.5 font-medium">Placa Institucional</th>
+                    <th scope="col" className="px-5 py-3.5 font-medium">Descripción del Activo</th>
+                    <th scope="col" className="px-5 py-3.5 font-medium">Sede Asignada</th>
+                    <th scope="col" className="px-5 py-3.5 font-medium">Estado</th>
+                    <th scope="col" className="px-5 py-3.5 font-medium text-right">Valor Adquisición</th>
+                    <th scope="col" className="px-5 py-3.5 font-medium text-center">Expediente</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {recentBienes.map((bien) => (
-                    <tr key={bien.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-4 py-3 font-mono font-bold text-slate-900 text-xs">
+                    <tr key={bien.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-5 py-3.5 font-mono font-semibold text-white text-xs whitespace-nowrap">
                         {bien.placaInventario}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-slate-900 max-w-[220px] truncate">
+                      </th>
+                      <td className="px-5 py-3.5 font-medium text-white max-w-[240px] truncate">
                         {bien.nombre}
-                        <span className="block text-[10px] text-slate-500 font-normal">
+                        <span className="block text-[11px] text-[#999999] font-normal">
                           {bien.categoria?.nombre} &bull; {bien.categoria?.tipoBien}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-5 py-3.5 text-[#999999]">
                         {bien.sedeActual?.nombre || 'Bodega Central'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <EstadoBadge estado={bien.estadoOperativo} />
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-slate-900 font-medium">
+                      <td className="px-5 py-3.5 text-right font-mono text-white font-medium whitespace-nowrap">
                         {formatMoney(bien.valorAdquisicion)}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-5 py-3.5 text-center whitespace-nowrap">
                         <Link
                           href={`/dashboard/bienes/detalle?id=${bien.id}`}
-                          className="font-semibold text-slate-700 hover:text-slate-900 hover:underline"
+                          className="font-medium text-[#0099FF] hover:underline underline-offset-4"
                         >
                           Ver Ficha &rarr;
                         </Link>
@@ -379,7 +430,7 @@ export default function DashboardPage() {
             </div>
           </>
         )}
-      </div>
+      </section>
     </div>
   );
 }

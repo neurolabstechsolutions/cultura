@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import { Sede, Categoria, Usuario, TipoBien } from '@/types/api';
+import { Sede, Categoria, Usuario } from '@/types/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { ArrowLeft, Save, Landmark, Package, QrCode, CheckCircle2 } from 'lucide-react';
+import { TechnicalFlow } from '@/components/ui/TechnicalFlow';
+import { ArrowLeft, Save, Landmark, QrCode, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function NuevoBienPage() {
@@ -20,10 +21,8 @@ export default function NuevoBienPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal de éxito con placa y QR
   const [successData, setSuccessData] = useState<{ id: string; placa: string } | null>(null);
 
-  // Form State
   const [formData, setFormData] = useState({
     nombre: '',
     marca: '',
@@ -39,7 +38,6 @@ export default function NuevoBienPage() {
     numeroFacturaContrato: '',
     proveedorNombre: '',
     descripcion: '',
-    // Ficha cultural
     autor: '',
     tecnica: '',
     dimensiones: '',
@@ -131,26 +129,29 @@ export default function NuevoBienPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Botón Volver y Título */}
-      <div className="flex items-center gap-3 pb-2 border-b border-slate-200">
-        <Link href="/dashboard/bienes">
-          <Button variant="outline" size="sm" icon={<ArrowLeft className="w-3.5 h-3.5" />}>
-            Volver al Catálogo
-          </Button>
-        </Link>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#1A1A1A]">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Registro y Alta de Activo Institucional
+          <Link
+            href="/dashboard/bienes"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4 mb-2"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Volver al Catálogo</span>
+          </Link>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em]">
+            Registro y Alta de Activo
           </h1>
-          <p className="text-xs text-slate-500">
-            Incorporación al inventario público con consecutivo automático y marcación QR.
+          <p className="text-[13px] text-[#999999] mt-1">
+            Incorporación al inventario público con consecutivo automático SEC-CULT y marcación QR.
           </p>
         </div>
       </div>
 
+      <TechnicalFlow activeIndex={0} />
+
       {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs text-rose-800">
-          <strong>Aviso:</strong> {error}
+        <div role="alert" className="p-4 bg-[#1C1C1C] border border-[#FB7185]/40 rounded-[12px] text-xs text-white">
+          <strong className="text-[#FB7185]">Aviso:</strong> {error}
         </div>
       )}
 
@@ -158,21 +159,25 @@ export default function NuevoBienPage() {
         {/* 1. Clasificación y Ubicación */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">1. Clasificación Normativa y Ubicación Física</CardTitle>
-            <CardDescription>Defina la naturaleza pública del activo y el punto territorial de custodia</CardDescription>
+            <div>
+              <CardTitle>01. Clasificación Normativa y Ubicación</CardTitle>
+              <CardDescription>Defina la naturaleza pública del activo y el punto territorial de custodia</CardDescription>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Categoría del Bien <span className="text-rose-500">*</span>
+                <label htmlFor="categoriaId" className="block text-[13px] font-medium text-white mb-1.5">
+                  Categoría del Bien <span className="text-[#FB7185]" aria-hidden="true">*</span>
                 </label>
                 <select
+                  id="categoriaId"
                   name="categoriaId"
                   value={formData.categoriaId}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-cultura-600"
+                  disabled={isLoadingCatalogs}
+                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   {categorias.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -183,15 +188,17 @@ export default function NuevoBienPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Sede Inicial de Destino <span className="text-rose-500">*</span>
+                <label htmlFor="sedeActualId" className="block text-[13px] font-medium text-white mb-1.5">
+                  Sede Inicial de Destino <span className="text-[#FB7185]" aria-hidden="true">*</span>
                 </label>
                 <select
+                  id="sedeActualId"
                   name="sedeActualId"
                   value={formData.sedeActualId}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-cultura-600"
+                  disabled={isLoadingCatalogs}
+                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   {sedes.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -202,14 +209,16 @@ export default function NuevoBienPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="cuentadanteActualId" className="block text-[13px] font-medium text-white mb-1.5">
                   Funcionario Cuentadante Responsable (Opcional)
                 </label>
                 <select
+                  id="cuentadanteActualId"
                   name="cuentadanteActualId"
                   value={formData.cuentadanteActualId}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-cultura-600"
+                  disabled={isLoadingCatalogs}
+                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   <option value="">Bodega Central / Custodia Almacén General</option>
                   {cuentadantes.map((u) => (
@@ -223,21 +232,21 @@ export default function NuevoBienPage() {
           </CardContent>
         </Card>
 
-        {/* 2. Ficha Cultural Especializada (Solo si TipoBien es CULTURAL) */}
+        {/* 2. Ficha Cultural Especializada */}
         {isCultural && (
-          <Card className="border-patrimonio-200 bg-patrimonio-50/20">
-            <CardHeader className="border-b-patrimonio-100">
-              <div className="flex items-center gap-2">
-                <Landmark className="w-4 h-4 text-patrimonio-700" />
-                <CardTitle className="text-sm text-patrimonio-900">
-                  2. Ficha Técnica Catalográfica de Patrimonio Cultural
-                </CardTitle>
+          <Card featured className="border border-[#D44DF0]/35">
+            <CardHeader>
+              <div>
+                <div className="flex items-center gap-2">
+                  <Landmark className="w-4 h-4 text-[#D44DF0]" aria-hidden="true" />
+                  <CardTitle>02. Ficha Catalográfica de Patrimonio Cultural</CardTitle>
+                </div>
+                <CardDescription>
+                  Régimen especial sin depreciación contable; valorizable por avalúo histórico
+                </CardDescription>
               </div>
-              <CardDescription>
-                Registro patrimonial y curatorial conforme al Régimen Especial de Bienes Culturales (Sin depreciación contable)
-              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4 pt-4">
+            <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
                   label="Autor / Creador / Maestro"
@@ -274,14 +283,15 @@ export default function NuevoBienPage() {
                 />
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label htmlFor="estadoConservacion" className="block text-[13px] font-medium text-white mb-1.5">
                     Estado de Conservación Patrimonial
                   </label>
                   <select
+                    id="estadoConservacion"
                     name="estadoConservacion"
                     value={formData.estadoConservacion}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-cultura-600"
+                    className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                   >
                     <option value="EXCELENTE">Excelente (Sin alteraciones)</option>
                     <option value="BUENO">Bueno (Pátina natural estable)</option>
@@ -303,13 +313,13 @@ export default function NuevoBienPage() {
           </Card>
         )}
 
-        {/* 3. Características Físicas y de Identificación */}
+        {/* Identificación y Especificaciones */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">
-              {isCultural ? '3' : '2'}. Identificación y Especificaciones Técnicas
-            </CardTitle>
-            <CardDescription>Datos de fábrica y estado físico en el momento del ingreso</CardDescription>
+            <div>
+              <CardTitle>{isCultural ? '03' : '02'}. Identificación y Especificaciones Técnicas</CardTitle>
+              <CardDescription>Datos de fábrica y estado físico en el momento del ingreso</CardDescription>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -346,19 +356,20 @@ export default function NuevoBienPage() {
                 placeholder="Ej: BEH-908123-X"
                 value={formData.serialFabricante}
                 onChange={handleChange}
-                helperText="Si no posee número de serie legible, el sistema le asignará únicamente la placa oficial."
+                helperText="Si no posee número de serie legible, el sistema asignará únicamente la placa oficial."
               />
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Estado Físico en Entrega <span className="text-rose-500">*</span>
+                <label htmlFor="estadoFisico" className="block text-[13px] font-medium text-white mb-1.5">
+                  Estado Físico en Entrega <span className="text-[#FB7185]" aria-hidden="true">*</span>
                 </label>
                 <select
+                  id="estadoFisico"
                   name="estadoFisico"
                   value={formData.estadoFisico}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-cultura-600"
+                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   <option value="EXCELENTE">Excelente (Nuevo o impecable)</option>
                   <option value="BUENO">Bueno (Uso normal funcional)</option>
@@ -369,29 +380,30 @@ export default function NuevoBienPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="descripcion" className="block text-[13px] font-medium text-white mb-1.5">
                   Descripción Complementaria u Observaciones
                 </label>
                 <textarea
+                  id="descripcion"
                   name="descripcion"
                   rows={2}
                   placeholder="Detalles de accesorios incluidos, estuches, cables o notas de entrega..."
                   value={formData.descripcion}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-cultura-600"
+                  className="w-full px-3.5 py-2.5 bg-[#090909] border border-[#262626] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                 />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* 4. Información Presupuestal y Contable */}
+        {/* Información Presupuestal y Contable */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">
-              {isCultural ? '4' : '3'}. Información Contable y Soporte de Adquisición
-            </CardTitle>
-            <CardDescription>Valores para cálculo de depreciación lineal y conciliación patrimonial</CardDescription>
+            <div>
+              <CardTitle>{isCultural ? '04' : '03'}. Información Contable y Soporte de Factura</CardTitle>
+              <CardDescription>Valores para cálculo de depreciación lineal y conciliación patrimonial</CardDescription>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -444,52 +456,51 @@ export default function NuevoBienPage() {
               />
             </div>
           </CardContent>
-          <CardFooter className="flex justify-end gap-3">
+          <CardFooter className="justify-end">
             <Link href="/dashboard/bienes">
-              <Button variant="outline" type="button">
+              <Button variant="secondary" type="button">
                 Cancelar
               </Button>
             </Link>
-            <Button type="submit" isLoading={isSubmitting} icon={<Save className="w-3.5 h-3.5" />}>
+            <Button type="submit" isLoading={isSubmitting} icon={<Save className="w-4 h-4" aria-hidden="true" />}>
               Guardar y Asignar Placa
             </Button>
           </CardFooter>
         </Card>
       </form>
 
-      {/* Modal de Éxito con Placa y Descarga QR */}
       {successData && (
         <Modal
           isOpen={!!successData}
           onClose={() => router.push('/dashboard/bienes')}
           title="Activo Registrado Exitosamente"
         >
-          <div className="text-center py-4 space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
-              <CheckCircle2 className="w-6 h-6" />
+          <div className="text-center py-4 space-y-5">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#1C1C1C] text-[#22C55E] flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
             </div>
 
             <div>
-              <p className="text-xs text-slate-500">Se ha generado la placa institucional única:</p>
-              <h3 className="text-2xl font-mono font-bold text-cultura-900 mt-1">
+              <p className="text-xs text-[#999999]">Placa institucional única asignada</p>
+              <h3 className="text-2xl font-mono font-bold text-white mt-1">
                 {successData.placa}
               </h3>
             </div>
 
-            <p className="text-xs text-slate-600 max-w-sm mx-auto">
-              El bien ha quedado incorporado en el inventario oficial. Ya puede imprimir la etiqueta térmica con código QR para su fijación física en el activo.
+            <p className="text-xs text-[#999999] max-w-sm mx-auto leading-relaxed">
+              El bien ha quedado incorporado en el inventario oficial. Ya puede imprimir la etiqueta térmica con código QR para su fijación física.
             </p>
 
-            <div className="pt-3 flex items-center justify-center gap-3">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Button
                 variant="primary"
                 onClick={handleDescargarEtiquetaModal}
-                icon={<QrCode className="w-4 h-4" />}
+                icon={<QrCode className="w-4 h-4" aria-hidden="true" />}
               >
-                Descargar Etiqueta Adhesiva QR (PDF)
+                Descargar Etiqueta QR (PDF)
               </Button>
               <Button
-                variant="outline"
+                variant="translucent"
                 onClick={() => router.push(`/dashboard/bienes/detalle?id=${successData.id}`)}
               >
                 Ver Hoja de Vida

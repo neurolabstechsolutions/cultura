@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { api } from '@/lib/api';
+import { api, resolveApiAssetUrl } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { EstadoBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { TechnicalFlow } from '@/components/ui/TechnicalFlow';
 import { formatDate, formatMoney } from '@/lib/utils';
 import {
   FileCheck2,
@@ -13,15 +14,9 @@ import {
   CheckCircle2,
   Download,
   Search,
-  User,
-  ShieldCheck,
-  Building,
   Hash,
   Copy,
   Loader2,
-  FileText,
-  UserCheck,
-  ArrowRight,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -83,7 +78,6 @@ export default function PazYSalvoPage() {
   const [generando, setGenerando] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Modal de Certificado Exitoso
   const [certificadoGenerado, setCertificadoGenerado] = useState<CertificadoResponse | null>(null);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [copiadoHash, setCopiadoHash] = useState<boolean>(false);
@@ -157,60 +151,57 @@ export default function PazYSalvoPage() {
   );
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                CONTROL NOTARIAL DE DESVINCULACIÓN
-              </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-slate-700">
-                FIRMA ELECTRÓNICA SHA-256
-              </span>
-            </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Certificaciones Notariales de Paz y Salvo Fiscal
-            </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Inspección obligatoria de cero bienes activos en custodia previo a liquidación o traslado de cargo público.
-            </p>
-          </div>
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
+            CONTROL NOTARIAL DE DESVINCULACIÓN
+          </span>
+          <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+          <span className="text-[11px] font-mono font-medium text-white">
+            FIRMA ELECTRÓNICA SHA-256
+          </span>
         </div>
-      </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+          Certificaciones de Paz y Salvo Fiscal
+        </h1>
+        <p className="text-[14px] text-[#999999] mt-1">
+          Inspección obligatoria de cero bienes activos en custodia previo a liquidación o traslado de cargo público.
+        </p>
+      </section>
 
-      {/* Terminal de Consulta de Custodia */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
-        {/* Selector Integrado de Funcionario */}
+      <TechnicalFlow activeIndex={2} />
+
+      <section className="surface-1 rounded-[20px] overflow-hidden">
         {hasRole('SUPER_ADMIN', 'ALMACENISTA', 'AUDITOR') && (
-          <div className="p-4 bg-slate-50/70 border-b border-slate-200">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="p-5 bg-[#090909]/40 border-b border-[#1A1A1A]">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-5">
-                <span className="text-xs font-semibold text-slate-700 block mb-1">
-                  1. Filtrar Funcionario por Nombre o Cédula:
-                </span>
+                <label htmlFor="pys-search-user" className="text-[13px] font-medium text-white block mb-1.5">
+                  01. Filtrar Funcionario por Nombre o Cédula
+                </label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-2 h-3.5 w-3.5 text-slate-400" />
+                  <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#999999]" aria-hidden="true" />
                   <input
+                    id="pys-search-user"
                     type="text"
                     placeholder="Escriba apellido o documento..."
                     value={searchUser}
                     onChange={(e) => setSearchUser(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-[13px] border border-[#262626] rounded-[10px] bg-[#141414] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                   />
                 </div>
               </div>
 
               <div className="md:col-span-7">
-                <span className="text-xs font-semibold text-slate-700 block mb-1">
-                  2. Seleccione Funcionario a Inspeccionar:
-                </span>
+                <label htmlFor="pys-select-user" className="text-[13px] font-medium text-white block mb-1.5">
+                  02. Seleccione Funcionario a Inspeccionar
+                </label>
                 <select
+                  id="pys-select-user"
                   value={selectedUserId}
                   onChange={(e) => handleSelectUsuario(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs font-medium border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  className="w-full px-3.5 py-2.5 text-[13px] font-medium border border-[#262626] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
                 >
                   <option value="">-- Seleccionar funcionario del catálogo ({filteredUsuarios.length}) --</option>
                   {filteredUsuarios.map((u) => (
@@ -224,130 +215,122 @@ export default function PazYSalvoPage() {
           </div>
         )}
 
-        {/* Estado de Carga */}
         {loading && (
-          <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="h-7 w-7 animate-spin text-slate-800" />
-            <p className="text-xs font-semibold text-slate-800">
+          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="h-7 w-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+            <p className="text-xs font-mono text-white">
               Auditando custodia legal y base de datos de activos...
             </p>
           </div>
         )}
 
         {errorMsg && (
-          <div className="p-4 m-4 rounded bg-red-50 border border-red-200 text-xs text-red-800 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
+          <div role="alert" className="p-4 m-5 rounded-[12px] bg-[#1C1C1C] border border-[#FB7185]/40 text-xs text-[#FB7185] flex items-center gap-2.5">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* Expediente del Funcionario Inspeccionado */}
         {consulta && !loading && (
           <div>
-            {/* Ficha Notarial del Funcionario */}
-            <div className="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/20">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-800 text-white font-mono font-bold flex items-center justify-center text-sm shrink-0">
+            <div className="p-5 sm:p-6 border-b border-[#1A1A1A] flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-[#1C1C1C] text-white font-mono font-semibold flex items-center justify-center text-sm shrink-0">
                   {consulta.usuario.nombreCompleto.substring(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-900">
+                  <h2 className="text-base font-semibold text-white">
                     {consulta.usuario.nombreCompleto}
                   </h2>
-                  <p className="text-xs text-slate-600">
-                    C.C. {consulta.usuario.numeroDocumento} &bull; {consulta.usuario.cargo || 'Funcionario'} &bull; {consulta.usuario.dependencia || 'Secretaría de Cultura'}
+                  <p className="text-xs text-[#999999] mt-0.5">
+                    C.C. {consulta.usuario.numeroDocumento} &bull; {consulta.usuario.cargo || 'Funcionario'} &bull;{' '}
+                    {consulta.usuario.dependencia || 'Secretaría de Cultura'}
                   </p>
                 </div>
               </div>
 
-              {/* Sello de Dictamen Fiscal */}
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {consulta.pazYSalvo ? (
-                  <div className="px-3 py-1.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <div className="px-3.5 py-2 rounded-full bg-[#1C1C1C] border border-[#22C55E]/40 text-[#4ADE80] text-xs font-mono font-medium flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>SOLVENTE &bull; 0 ACTIVOS A CARGO</span>
                   </div>
                 ) : (
-                  <div className="px-3 py-1.5 rounded bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
+                  <div className="px-3.5 py-2 rounded-full bg-[#1C1C1C] border border-[#F59E0B]/40 text-[#FBBF24] text-xs font-mono font-medium flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                     <span>RETENCIÓN &bull; {consulta.totalBienesPendientes} BIENES EN CUSTODIA</span>
                   </div>
                 )}
 
                 {consulta.pazYSalvo && hasRole('SUPER_ADMIN', 'ALMACENISTA') && (
                   <Button
+                    variant="primary"
+                    size="md"
                     onClick={handleGenerarPazYSalvo}
                     disabled={generando}
-                    className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs h-9 shadow-xs"
+                    isLoading={generando}
+                    icon={<FileCheck2 className="h-4 w-4" aria-hidden="true" />}
                   >
-                    {generando ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                        Firmando PDF...
-                      </>
-                    ) : (
-                      <>
-                        <FileCheck2 className="h-3.5 w-3.5 mr-1.5" />
-                        Expedir Certificado Oficial
-                      </>
-                    )}
+                    {generando ? 'Firmando PDF...' : 'Expedir Certificado Oficial'}
                   </Button>
                 )}
               </div>
             </div>
 
-            {/* Si no está a Paz y Salvo: Lista de Descargo Obligatorio */}
             {!consulta.pazYSalvo ? (
               <div>
-                <div className="px-5 py-3 bg-amber-50/70 border-b border-amber-200 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-amber-950">
-                    <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+                <div className="px-6 py-3.5 bg-[#1C1C1C] border-b border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-[#FBBF24]">
+                    <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
-                      <strong>Impedimento Fiscal:</strong> No es legalmente admisible expedir el Paz y Salvo mientras existan bienes públicos activos bajo su responsabilidad.
+                      <strong>Impedimento Fiscal:</strong> No es admisible expedir Paz y Salvo mientras existan bienes públicos activos bajo custodia.
                     </span>
                   </div>
                   <Link
                     href="/dashboard/movimientos"
-                    className="font-bold text-amber-900 hover:underline shrink-0 ml-4"
+                    className="font-medium text-[#0099FF] hover:underline underline-offset-4 shrink-0"
                   >
                     Iniciar Traslado Masivo &rarr;
                   </Link>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                <div tabIndex={0} role="region" aria-label="Bienes pendientes en custodia" className="overflow-x-auto">
+                  <table className="w-full text-left text-[13px] border-collapse">
+                    <caption className="visually-hidden">
+                      Bienes públicos pendientes por descargo del funcionario
+                    </caption>
+                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
-                        <th className="px-4 py-3">Placa Institucional</th>
-                        <th className="px-4 py-3">Descripción / Marca / Modelo</th>
-                        <th className="px-4 py-3">Categoría</th>
-                        <th className="px-4 py-3">Sede Actual</th>
-                        <th className="px-4 py-3">Estado Físico</th>
-                        <th className="px-4 py-3 text-right">Valor en Libros</th>
+                        <th scope="col" className="px-5 py-3.5">Placa Institucional</th>
+                        <th scope="col" className="px-5 py-3.5">Descripción / Marca / Modelo</th>
+                        <th scope="col" className="px-5 py-3.5">Categoría</th>
+                        <th scope="col" className="px-5 py-3.5">Sede Actual</th>
+                        <th scope="col" className="px-5 py-3.5">Estado Físico</th>
+                        <th scope="col" className="px-5 py-3.5 text-right">Valor en Libros</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#1A1A1A]">
                       {consulta.bienesPendientes.map((bien) => (
-                        <tr key={bien.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                            <Link href={`/dashboard/bienes/detalle?id=${bien.id}`} className="hover:underline">
+                        <tr key={bien.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                          <th scope="row" className="px-5 py-3 font-mono font-semibold text-xs">
+                            <Link href={`/dashboard/bienes/detalle?id=${bien.id}`} className="text-[#0099FF] hover:underline">
                               {bien.placaInventario}
                             </Link>
-                          </td>
-                          <td className="px-4 py-2.5 font-medium text-slate-900">
+                          </th>
+                          <td className="px-5 py-3 font-medium text-white">
                             {bien.nombre}
                             {(bien.marca || bien.modelo) && (
-                              <span className="block text-[10px] text-slate-500 font-normal">
+                              <span className="block text-[11px] text-[#999999] font-normal">
                                 {bien.marca} {bien.modelo}
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-600">{bien.categoria.nombre}</td>
-                          <td className="px-4 py-2.5 text-slate-600">{bien.sedeActual.nombre}</td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-5 py-3 text-[#999999]">{bien.categoria.nombre}</td>
+                          <td className="px-5 py-3 text-[#999999]">{bien.sedeActual.nombre}</td>
+                          <td className="px-5 py-3">
                             <EstadoBadge estado={bien.estadoFisico} />
                           </td>
-                          <td className="px-4 py-2.5 text-right font-mono text-slate-900">
+                          <td className="px-5 py-3 text-right font-mono text-white">
                             {formatMoney(bien.valorAdquisicion)}
                           </td>
                         </tr>
@@ -357,21 +340,20 @@ export default function PazYSalvoPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center bg-slate-50/30">
-                <CheckCircle2 className="h-10 w-10 text-emerald-600 mx-auto mb-2" />
-                <h3 className="text-sm font-bold text-slate-900">
+              <div className="p-10 text-center">
+                <CheckCircle2 className="h-10 w-10 text-[#22C55E] mx-auto mb-3" aria-hidden="true" />
+                <h3 className="text-base font-semibold text-white">
                   Custodia Verificada: Funcionario sin Pendientes Fiscales
                 </h3>
-                <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
-                  El servidor público no registra activos devolutivos ni de consumo asignados a su cargo. Puede proceder a la expedición del certificado notarial de desvinculación.
+                <p className="text-xs text-[#999999] mt-1.5 max-w-md mx-auto leading-relaxed">
+                  El servidor público no registra activos devolutivos ni de consumo asignados a su cargo. Puede proceder a la expedición del certificado oficial.
                 </p>
               </div>
             )}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Modal de Certificado Oficial Emitido con SHA-256 */}
       {certificadoGenerado && (
         <Modal
           isOpen={modalOpen}
@@ -379,74 +361,70 @@ export default function PazYSalvoPage() {
           title="Certificado Oficial de Paz y Salvo Expedido"
           description="Documento legal inmutable con código de verificación QR y firma criptográfica SHA-256."
         >
-          <div className="space-y-4">
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-900 flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+          <div className="space-y-4 text-xs">
+            <div className="p-3.5 bg-[#1C1C1C] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
+              <CheckCircle2 className="h-5 w-5 text-[#22C55E] shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold">Certificado Generado con Éxito</p>
-                <p className="text-[11px] text-emerald-800">
+                <p className="font-semibold text-white">Certificado Generado con Éxito</p>
+                <p className="text-[11px] text-[#999999] mt-0.5">
                   El documento oficial ha sido firmado digitalmente y archivado de forma inmutable.
                 </p>
               </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded p-4 space-y-2 text-xs">
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500 font-medium">Consecutivo Notarial:</span>
-                <span className="font-mono font-bold text-slate-900 text-sm">
+            <div className="bg-[#090909] border border-[#262626] rounded-[12px] p-4 space-y-2.5">
+              <div className="flex justify-between border-b border-[#1A1A1A] pb-2">
+                <span className="text-[#999999]">Consecutivo Notarial</span>
+                <span className="font-mono font-bold text-white text-sm">
                   {certificadoGenerado.numeroCertificado}
                 </span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500 font-medium">Funcionario Titular:</span>
-                <span className="font-semibold text-slate-800">
+              <div className="flex justify-between border-b border-[#1A1A1A] pb-2">
+                <span className="text-[#999999]">Funcionario Titular</span>
+                <span className="font-medium text-white text-right">
                   {certificadoGenerado.funcionario.nombreCompleto} (CC: {certificadoGenerado.funcionario.numeroDocumento})
                 </span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500 font-medium">Fecha y Hora de Emisión:</span>
-                <span className="text-slate-800">
+              <div className="flex justify-between border-b border-[#1A1A1A] pb-2">
+                <span className="text-[#999999]">Fecha de Emisión</span>
+                <span className="text-white font-mono">
                   {formatDate(certificadoGenerado.fechaEmision)}
                 </span>
               </div>
 
-              {/* Hash SHA-256 */}
               <div className="pt-1">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-slate-600 font-semibold flex items-center gap-1">
-                    <Hash className="h-3 w-3 text-slate-500" />
-                    Hash SHA-256 de Integridad:
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-white font-medium flex items-center gap-1">
+                    <Hash className="h-3.5 w-3.5 text-[#999999]" aria-hidden="true" />
+                    Hash SHA-256 de Integridad
                   </span>
                   <button
+                    type="button"
                     onClick={copiarHash}
-                    className="text-slate-600 hover:text-slate-900 flex items-center gap-1 font-medium text-[11px]"
+                    className="text-[#0099FF] hover:underline flex items-center gap-1 font-medium text-[11px]"
                   >
-                    <Copy className="h-3 w-3" />
-                    {copiadoHash ? 'Copiado!' : 'Copiar'}
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    {copiadoHash ? 'Copiado' : 'Copiar'}
                   </button>
                 </div>
-                <div className="font-mono bg-white border border-slate-300 p-2 rounded text-[11px] text-slate-800 break-all select-all">
+                <div className="font-mono bg-[#141414] border border-[#262626] p-2.5 rounded-[8px] text-[11px] text-white break-all select-all">
                   {certificadoGenerado.hashIntegridad}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setModalOpen(false)}
-              >
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
                 Cerrar
               </Button>
               <a
-                href={certificadoGenerado.pdfUrl}
+                href={resolveApiAssetUrl(certificadoGenerado.pdfUrl)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center font-medium rounded text-xs px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white transition-colors"
+                className="inline-flex items-center justify-center font-medium rounded-full text-xs px-4 py-2.5 bg-white hover:bg-white/90 text-black motion-safe-transform"
               >
-                <Download className="h-3.5 w-3.5 mr-1.5" />
-                Descargar Certificado Oficial en PDF
+                <Download className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+                Descargar Certificado PDF
               </a>
             </div>
           </div>

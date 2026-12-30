@@ -8,15 +8,9 @@ import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { formatDateTime } from '@/lib/utils';
 import {
-  ClockAlert,
   Plus,
   RotateCcw,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
   Loader2,
-  ShieldCheck,
-  Calendar,
 } from 'lucide-react';
 
 export default function PrestamosPage() {
@@ -25,7 +19,6 @@ export default function PrestamosPage() {
   const [bienesDisponibles, setBienesDisponibles] = useState<Bien[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Modal Nuevo Préstamo
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBienesIds, setSelectedBienesIds] = useState<string[]>([]);
   const [externoNombre, setExternoNombre] = useState('');
@@ -36,7 +29,6 @@ export default function PrestamosPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Modal Devolución
   const [devolucionItem, setDevolucionItem] = useState<PrestamoSemaforoItem | null>(null);
   const [estadoFisicoRetorno, setEstadoFisicoRetorno] = useState('BUENO');
   const [observacionRetorno, setObservacionRetorno] = useState('');
@@ -130,161 +122,152 @@ export default function PrestamosPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/80 rounded-lg p-4 sm:p-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 CONTROL DE CUSTODIA TEMPORAL
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-slate-700">
+              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-white">
                 SEMÁFORO 24 HORAS
               </span>
             </div>
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
-              Préstamos para Festivales y Semáforo Notarial
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+              Préstamos y Semáforo Notarial
             </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-[14px] text-[#999999] mt-1">
               Monitoreo estricto de instrumentos, equipos y obras prestadas a terceros para eventos culturales.
             </p>
           </div>
 
           <Button
-            size="sm"
+            variant="primary"
+            size="md"
             onClick={() => {
               setErrorMsg(null);
               setIsModalOpen(true);
             }}
-            className="w-full md:w-auto bg-[#0B1528] hover:bg-[#162744] text-white font-medium text-xs h-9 shrink-0"
+            icon={<Plus className="w-4 h-4" aria-hidden="true" />}
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
             Registrar Préstamo Temporal
           </Button>
         </div>
-      </div>
+      </section>
 
-      {/* Terminal de Semáforo Tricolor */}
-      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
-        <div className="border-b border-slate-200 bg-slate-50/70 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-3 text-xs">
-          <div className="p-4 flex items-center justify-between">
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-3 text-xs">
+          <div className="p-5 flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-mono uppercase font-bold text-emerald-800 block">
+              <span className="text-[11px] font-mono uppercase font-medium text-[#4ADE80] block">
                 01 &bull; Término Vigente (&gt; 24h)
               </span>
-              <span className="text-xl sm:text-2xl font-bold font-mono text-slate-900 mt-0.5 block">
+              <span className="text-2xl font-bold font-mono text-white mt-1 block">
                 {resumen.verde} activos
               </span>
-              <span className="text-[11px] text-slate-500">Dentro del plazo convenido</span>
+              <span className="text-xs text-[#999999]">Dentro del plazo convenido</span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#4ADE80] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               V
             </div>
           </div>
 
-          <div className="p-4 flex items-center justify-between">
+          <div className="p-5 flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-mono uppercase font-bold text-amber-800 block">
+              <span className="text-[11px] font-mono uppercase font-medium text-[#FBBF24] block">
                 02 &bull; Alerta Preventiva (&le; 24h)
               </span>
-              <span className="text-xl sm:text-2xl font-bold font-mono text-amber-950 mt-0.5 block">
+              <span className="text-2xl font-bold font-mono text-white mt-1 block">
                 {resumen.amarillo} activos
               </span>
-              <span className="text-[11px] text-amber-700">Vencimiento en curso hoy</span>
+              <span className="text-xs text-[#999999]">Vencimiento en curso hoy</span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#FBBF24] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               A
             </div>
           </div>
 
-          <div className="p-4 flex items-center justify-between">
+          <div className="p-5 flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-mono uppercase font-bold text-rose-800 block">
+              <span className="text-[11px] font-mono uppercase font-medium text-[#FB7185] block">
                 03 &bull; Plazo Vencido (En Mora)
               </span>
-              <span className="text-xl sm:text-2xl font-bold font-mono text-rose-950 mt-0.5 block">
+              <span className="text-2xl font-bold font-mono text-white mt-1 block">
                 {resumen.rojo} activos
               </span>
-              <span className="text-[11px] text-rose-700">Requiere reintegro o requerimiento</span>
+              <span className="text-xs text-[#999999]">Requiere reintegro inmediato</span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#1C1C1C] text-[#FB7185] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               R
             </div>
           </div>
         </div>
 
-        {/* Tabla Notarial de Préstamos */}
         {isLoading ? (
-          <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
-            <p className="text-xs font-semibold text-slate-800">Calculando términos y semáforo notarial...</p>
+          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+            <p className="text-xs font-mono text-white">Calculando términos y semáforo notarial...</p>
           </div>
         ) : prestamos.length === 0 ? (
-          <div className="p-16 text-center text-slate-400 text-xs">
+          <div className="p-16 text-center text-[#999999] text-sm">
             No hay préstamos temporales activos en este momento. Todos los bienes están en sede o almacén.
           </div>
         ) : (
           <>
-            {/* Vista Móvil */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-[#1A1A1A]">
               {prestamos.map((item) => {
                 const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
                 return (
                   <div key={item.movimientoId} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono font-bold text-slate-900 text-xs">
+                        <span className="font-mono font-semibold text-white text-xs">
                           {item.numeroActa}
                         </span>
-                        <p className="text-sm font-semibold text-slate-900 mt-0.5">
+                        <p className="text-sm font-medium text-white mt-0.5">
                           {item.solicitante || 'Funcionario'}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-xs text-[#999999]">
                           C.C. {item.documento} &bull; {item.eventoMotivo || 'Evento Cultural'}
                         </p>
                       </div>
-                      {item.semaforo === 'ROJO' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300 shrink-0">
-                          ROJO
-                        </span>
-                      )}
-                      {item.semaforo === 'AMARILLO' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
-                          &le;24H
-                        </span>
-                      )}
-                      {item.semaforo === 'VERDE' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
-                          VIGENTE
-                        </span>
-                      )}
+                      <Badge
+                        variant={
+                          item.semaforo === 'ROJO'
+                            ? 'danger'
+                            : item.semaforo === 'AMARILLO'
+                              ? 'warning'
+                              : 'success'
+                        }
+                      >
+                        {item.semaforo === 'ROJO' ? 'ROJO' : item.semaforo === 'AMARILLO' ? '<= 24H' : 'VIGENTE'}
+                      </Badge>
                     </div>
 
-                    <div className="text-xs text-slate-700 space-y-0.5 bg-slate-50 p-2 rounded border border-slate-100">
+                    <div className="text-xs text-white space-y-1 bg-[#090909] p-3 rounded-[10px] border border-[#262626]">
                       {item.bienes.map((b) => (
                         <div key={b.placa} className="truncate">
-                          <span className="font-mono font-bold text-slate-900 mr-1.5">{b.placa}</span>
-                          <span>{b.nombre}</span>
+                          <span className="font-mono font-semibold text-white mr-2">{b.placa}</span>
+                          <span className="text-[#999999]">{b.nombre}</span>
                         </div>
                       ))}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-xs text-[#999999]">
                         Límite: {limitDate ? formatDateTime(limitDate) : 'N/A'}
                       </span>
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="translucent"
                         onClick={() => {
                           setDevolucionItem(item);
                           setObservacionRetorno('');
                         }}
-                        className="text-xs h-8 px-3 border-slate-300"
+                        icon={<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />}
                       >
-                        <RotateCcw className="w-3.5 h-3.5 mr-1 text-slate-600" />
                         Recibir
                       </Button>
                     </div>
@@ -293,79 +276,75 @@ export default function PrestamosPage() {
               })}
             </div>
 
-            {/* Vista Escritorio */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div tabIndex={0} role="region" aria-label="Tabla de préstamos vigentes" className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">Préstamos temporales vigentes y su semáforo de retorno</caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Semáforo</th>
-                    <th className="px-4 py-3">Acta de Préstamo</th>
-                    <th className="px-4 py-3">Bienes Involucrados</th>
-                    <th className="px-4 py-3">Tercero / Funcionario Receptor</th>
-                    <th className="px-4 py-3">Evento / Destino Cultural</th>
-                    <th className="px-4 py-3">Fecha Límite Pactada</th>
-                    <th className="px-4 py-3 text-center">Acción Notarial</th>
+                    <th scope="col" className="px-5 py-3.5">Semáforo</th>
+                    <th scope="col" className="px-5 py-3.5">Acta de Préstamo</th>
+                    <th scope="col" className="px-5 py-3.5">Bienes Involucrados</th>
+                    <th scope="col" className="px-5 py-3.5">Tercero / Receptor</th>
+                    <th scope="col" className="px-5 py-3.5">Evento / Destino</th>
+                    <th scope="col" className="px-5 py-3.5">Fecha Límite Pactada</th>
+                    <th scope="col" className="px-5 py-3.5 text-center">Acción</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {prestamos.map((item) => {
                     const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
                     return (
-                      <tr key={item.movimientoId} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-4 py-3">
-                          {item.semaforo === 'ROJO' && (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
-                              ROJO (VENCIDO)
-                            </span>
-                          )}
-                          {item.semaforo === 'AMARILLO' && (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
-                              AMARILLO (&le;24H)
-                            </span>
-                          )}
-                          {item.semaforo === 'VERDE' && (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                              VERDE (VIGENTE)
-                            </span>
-                          )}
+                      <tr key={item.movimientoId} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <Badge
+                            variant={
+                              item.semaforo === 'ROJO'
+                                ? 'danger'
+                                : item.semaforo === 'AMARILLO'
+                                  ? 'warning'
+                                  : 'success'
+                            }
+                          >
+                            {item.semaforo === 'ROJO'
+                              ? 'ROJO (VENCIDO)'
+                              : item.semaforo === 'AMARILLO'
+                                ? 'AMARILLO (<=24H)'
+                                : 'VERDE (VIGENTE)'}
+                          </Badge>
                         </td>
-                        <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                        <th scope="row" className="px-5 py-3.5 font-mono font-semibold text-white text-xs">
                           {item.numeroActa}
-                        </td>
-                        <td className="px-4 py-3">
+                        </th>
+                        <td className="px-5 py-3.5">
                           <div className="space-y-0.5">
                             {item.bienes.map((b) => (
-                              <div key={b.placa} className="text-slate-800">
-                                <span className="font-mono font-bold text-slate-900 mr-1.5">{b.placa}</span>
-                                <span>{b.nombre}</span>
+                              <div key={b.placa} className="text-white text-xs">
+                                <span className="font-mono font-semibold mr-1.5">{b.placa}</span>
+                                <span className="text-[#999999]">{b.nombre}</span>
                               </div>
                             ))}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          <span className="font-semibold block">{item.solicitante || 'Funcionario'}</span>
-                          <span className="font-mono text-[10px] text-slate-500">C.C. {item.documento}</span>
+                        <td className="px-5 py-3.5 text-white">
+                          <span className="font-medium block">{item.solicitante || 'Funcionario'}</span>
+                          <span className="font-mono text-[11px] text-[#999999]">C.C. {item.documento}</span>
                         </td>
-                        <td className="px-4 py-3 text-slate-600 max-w-xs truncate">
+                        <td className="px-5 py-3.5 text-[#999999] max-w-xs truncate">
                           {item.eventoMotivo || 'Préstamo para evento'}
                         </td>
-                        <td className="px-4 py-3 font-mono text-slate-700">
+                        <td className="px-5 py-3.5 font-mono text-white text-xs">
                           {limitDate ? formatDateTime(limitDate) : 'N/A'}
                         </td>
-                        <td className="px-4 py-3 text-center">
+                        <td className="px-5 py-3.5 text-center">
                           <Button
                             size="sm"
-                            variant="outline"
+                            variant="translucent"
                             onClick={() => {
                               setDevolucionItem(item);
                               setObservacionRetorno('');
                             }}
-                            className="text-xs h-7 px-2.5 border-slate-300 hover:bg-slate-100"
+                            icon={<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />}
                           >
-                            <RotateCcw className="w-3.5 h-3.5 mr-1 text-slate-600" />
                             Recepción Física
                           </Button>
                         </td>
@@ -377,9 +356,8 @@ export default function PrestamosPage() {
             </div>
           </>
         )}
-      </div>
+      </section>
 
-      {/* Modal Nuevo Préstamo */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -388,21 +366,21 @@ export default function PrestamosPage() {
       >
         <form onSubmit={handleCrearPrestamo} className="space-y-4 text-xs">
           {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded">
+            <div role="alert" className="p-3 bg-[#1C1C1C] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
               {errorMsg}
             </div>
           )}
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              Seleccionar Activos Disponibles para Facilitar:
-            </label>
-            <div className="max-h-40 overflow-y-auto border border-slate-300 rounded p-2 bg-slate-50 space-y-1">
+            <span className="block font-medium text-white mb-1.5">
+              Seleccionar Activos Disponibles
+            </span>
+            <div className="max-h-40 overflow-y-auto border border-[#262626] rounded-[12px] p-2 bg-[#090909] space-y-1">
               {bienesDisponibles.length === 0 ? (
-                <p className="text-slate-400 italic">No hay bienes con estado DISPONIBLE.</p>
+                <p className="text-[#999999] p-2">No hay bienes con estado DISPONIBLE.</p>
               ) : (
                 bienesDisponibles.map((b) => (
-                  <label key={b.id} className="flex items-center gap-2 p-1 hover:bg-white rounded cursor-pointer">
+                  <label key={b.id} className="flex items-center gap-2 p-1.5 hover:bg-[#141414] rounded-[8px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={selectedBienesIds.includes(b.id)}
@@ -410,120 +388,120 @@ export default function PrestamosPage() {
                         if (e.target.checked) setSelectedBienesIds([...selectedBienesIds, b.id]);
                         else setSelectedBienesIds(selectedBienesIds.filter((id) => id !== b.id));
                       }}
-                      className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                      className="rounded border-[#262626] bg-[#141414] text-[#0099FF]"
                     />
-                    <span className="font-mono font-bold text-slate-900">{b.placaInventario}</span>
-                    <span className="text-slate-700 truncate">{b.nombre}</span>
+                    <span className="font-mono font-semibold text-white">{b.placaInventario}</span>
+                    <span className="text-[#999999] truncate">{b.nombre}</span>
                   </label>
                 ))
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Nombre del Responsable / Tercero *</label>
+              <label htmlFor="prest-nombre" className="block font-medium text-white mb-1.5">Nombre del Responsable / Tercero *</label>
               <input
+                id="prest-nombre"
                 type="text"
                 required
                 placeholder="Nombre completo"
                 value={externoNombre}
                 onChange={(e) => setExternoNombre(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Cédula / Documento Identidad *</label>
+              <label htmlFor="prest-doc" className="block font-medium text-white mb-1.5">Cédula / Documento *</label>
               <input
+                id="prest-doc"
                 type="text"
                 required
                 placeholder="N° de documento"
                 value={externoDocumento}
                 onChange={(e) => setExternoDocumento(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-mono focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white font-mono placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Teléfono de Contacto</label>
+              <label htmlFor="prest-tel" className="block font-medium text-white mb-1.5">Teléfono de Contacto</label>
               <input
+                id="prest-tel"
                 type="text"
                 placeholder="Ej: 3123456789"
                 value={externoTelefono}
                 onChange={(e) => setExternoTelefono(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Fecha y Hora Límite de Retorno *</label>
+              <label htmlFor="prest-fecha" className="block font-medium text-white mb-1.5">Fecha y Hora Límite *</label>
               <input
+                id="prest-fecha"
                 type="datetime-local"
                 required
                 value={fechaLimite}
                 onChange={(e) => setFechaLimite(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Motivo del Préstamo / Evento Cultural *</label>
+            <label htmlFor="prest-motivo" className="block font-medium text-white mb-1.5">Motivo del Préstamo / Evento Cultural *</label>
             <input
+              id="prest-motivo"
               type="text"
               required
               placeholder="Ej: Festival Departamental de Teatro Comuna 2"
               value={eventoMotivo}
               onChange={(e) => setEventoMotivo(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-            <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              size="sm"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
-            >
+            <Button type="submit" variant="primary" disabled={isSubmitting} size="sm">
               {isSubmitting ? 'Firmando Acta...' : 'Emitir Acta de Préstamo'}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Modal Devolución Física */}
       {devolucionItem && (
         <Modal
           isOpen={true}
           onClose={() => setDevolucionItem(null)}
-          title={`Inspección Física y Liquidación de Retorno`}
+          title="Inspección Física y Liquidación de Retorno"
           description={`Acta de Préstamo: ${devolucionItem.numeroActa} • Responsable: ${devolucionItem.solicitante}`}
         >
           <form onSubmit={handleEjecutarDevolucion} className="space-y-4 text-xs">
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded">
-              <span className="font-semibold text-slate-700 block mb-1">Bienes a Reintegrar al Almacén:</span>
-              <ul className="list-disc pl-4 space-y-0.5 text-slate-800">
+            <div className="p-3.5 bg-[#090909] border border-[#262626] rounded-[12px]">
+              <span className="font-medium text-white block mb-1.5">Bienes a Reintegrar al Almacén</span>
+              <ul className="list-disc pl-4 space-y-1 text-[#999999]">
                 {devolucionItem.bienes.map((b) => (
                   <li key={b.placa}>
-                    <strong className="font-mono">{b.placa}</strong> &bull; {b.nombre}
+                    <strong className="font-mono text-white">{b.placa}</strong> &bull; {b.nombre}
                   </li>
                 ))}
               </ul>
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Calificación del Estado Físico al Momento del Retorno:
+              <label htmlFor="ret-estado" className="block font-medium text-white mb-1.5">
+                Calificación del Estado Físico al Momento del Retorno
               </label>
               <select
+                id="ret-estado"
                 value={estadoFisicoRetorno}
                 onChange={(e) => setEstadoFisicoRetorno(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-semibold focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="EXCELENTE">EXCELENTE (Sin desgaste apreciable)</option>
                 <option value="BUENO">BUENO (Condición operativa normal)</option>
@@ -533,28 +511,24 @@ export default function PrestamosPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Observaciones Notariales de Inspección:
+              <label htmlFor="ret-obs" className="block font-medium text-white mb-1.5">
+                Observaciones Notariales de Inspección
               </label>
               <textarea
+                id="ret-obs"
                 rows={3}
                 placeholder="Detalle de la inspección física ocular de los instrumentos/equipos..."
                 value={observacionRetorno}
                 onChange={(e) => setObservacionRetorno(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-              <Button type="button" variant="outline" size="sm" onClick={() => setDevolucionItem(null)}>
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setDevolucionItem(null)}>
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={isReturning}
-                size="sm"
-                className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium"
-              >
+              <Button type="submit" variant="primary" disabled={isReturning} size="sm">
                 {isReturning ? 'Liquidando Reintegro...' : 'Aprobar Retorno Físico'}
               </Button>
             </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +21,10 @@ export function Modal({
   children,
   maxWidth = 'lg',
 }: ModalProps) {
+  const titleId = useId();
+  const descId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -28,6 +32,7 @@ export function Modal({
     if (isOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+      dialogRef.current?.focus();
     }
     return () => {
       document.body.style.overflow = 'unset';
@@ -47,28 +52,45 @@ export function Modal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#090909]/80 backdrop-blur-md"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descId : undefined}
+        tabIndex={-1}
         className={cn(
-          'w-full bg-white rounded-t-2xl sm:rounded-lg shadow-xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200 max-h-[92dvh] flex flex-col',
+          'w-full surface-1 rounded-t-[20px] sm:rounded-[20px] border border-[#262626] overflow-hidden max-h-[92dvh] flex flex-col focus:outline-none',
           maxWidths[maxWidth]
         )}
       >
-        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div className="px-5 py-4 border-b border-[#1A1A1A] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0 pr-3">
-            <h3 className="text-sm sm:text-base font-semibold text-slate-900 truncate">{title}</h3>
-            {description && <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{description}</p>}
+            <h2 id={titleId} className="text-base font-semibold text-white tracking-[-0.02em] truncate">
+              {title}
+            </h2>
+            {description && (
+              <p id={descId} className="text-xs text-[#999999] mt-0.5 line-clamp-2">
+                {description}
+              </p>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors shrink-0"
+            className="w-10 h-10 rounded-full bg-[#1C1C1C] text-white hover:bg-[#262626] flex items-center justify-center transition-colors shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="p-4 sm:p-5 overflow-y-auto">{children}</div>
+        <div className="p-5 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

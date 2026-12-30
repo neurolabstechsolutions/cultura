@@ -20,10 +20,12 @@ export default function HomePage() {
   }, [user, isLoading, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
+    <div className="min-h-screen flex items-center justify-center bg-[#090909] text-white">
       <div className="flex flex-col items-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-cultura-400" />
-        <p className="text-xs text-slate-400 font-medium tracking-wide">Cargando Sistema de Cultura...</p>
+        <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+        <p className="text-xs text-[#999999] font-mono tracking-tight">
+          Inicializando SICP · Secretaría de Cultura...
+        </p>
       </div>
     </div>
   );

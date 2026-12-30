@@ -6,13 +6,11 @@ import { Bien } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Badge, EstadoBadge } from '@/components/ui/Badge';
-import { formatMoney, formatDate } from '@/lib/utils';
+import { formatMoney } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import {
-  FileX,
   Plus,
   CheckCircle2,
-  XCircle,
-  AlertTriangle,
   Loader2,
   ShieldAlert,
   FileCheck2,
@@ -25,14 +23,12 @@ export default function BajasPage() {
   const [activeTab, setActiveTab] = useState<'pendientes' | 'historico'>('pendientes');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Modal Solicitud de Baja
   const [isSolicitudOpen, setIsSolicitudOpen] = useState(false);
   const [selectedBienId, setSelectedBienId] = useState('');
   const [motivo, setMotivo] = useState('');
   const [conceptoTexto, setConceptoTexto] = useState('');
   const [isSubmittingSol, setIsSubmittingSol] = useState(false);
 
-  // Modal Aprobación Comité
   const [aprobarBien, setAprobarBien] = useState<Bien | null>(null);
   const [numeroActaComite, setNumeroActaComite] = useState('ACTA-COMITE-BAJAS-2026-');
   const [disposicionFinal, setDisposicionFinal] = useState('Disposición ambiental de residuos RAEE con gestor certificado');
@@ -111,113 +107,120 @@ export default function BajasPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 DESINCORPORACIÓN PATRIMONIAL Y FISCAL
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-[#FB7185] bg-[#1C1C1C] px-2.5 py-0.5 rounded-full">
                 BLOQUEO OPERATIVO PERMANENTE
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Comité Notarial de Bajas de Inventario
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+              Comité Notarial de Bajas
             </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-[14px] text-[#999999] mt-1">
               Desincorporación formal de activos públicos por inservibilidad técnica, obsolescencia o pérdida justificada.
             </p>
           </div>
 
           <Button
-            size="sm"
+            variant="primary"
+            size="md"
             onClick={() => setIsSolicitudOpen(true)}
-            className="bg-rose-900 hover:bg-rose-950 text-white font-medium text-xs h-9 shrink-0 shadow-xs"
+            icon={<Plus className="w-4 h-4" aria-hidden="true" />}
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
             Radicar Solicitud de Baja
           </Button>
         </div>
-      </div>
+      </section>
 
-      {/* Terminal de Bajas (Sin Tarjetas Sueltas) */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
-        {/* Selector de Pestañas Integrado */}
-        <div className="border-b border-slate-200 bg-slate-50/70 px-5 flex gap-2 pt-2">
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        <div role="tablist" aria-label="Bandeja de bajas" className="border-b border-[#1A1A1A] bg-[#090909]/40 px-5 py-3 flex flex-wrap gap-2">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'pendientes'}
             onClick={() => setActiveTab('pendientes')}
-            className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
+            className={cn(
+              'px-4 py-2 text-xs font-medium rounded-full transition-colors flex items-center gap-2',
               activeTab === 'pendientes'
-                ? 'border-slate-900 text-slate-900 bg-white shadow-xs'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
+                ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                : 'bg-[#090909] text-[#999999] hover:text-white'
+            )}
           >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            En Trámite del Comité ({pendientes.length})
+            {activeTab === 'pendientes' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>En Trámite del Comité ({pendientes.length})</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'historico'}
             onClick={() => setActiveTab('historico')}
-            className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
+            className={cn(
+              'px-4 py-2 text-xs font-medium rounded-full transition-colors flex items-center gap-2',
               activeTab === 'historico'
-                ? 'border-slate-900 text-slate-900 bg-white shadow-xs'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
+                ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                : 'bg-[#090909] text-[#999999] hover:text-white'
+            )}
           >
-            <FileCheck2 className="h-3.5 w-3.5" />
-            Histórico Notarial Definitivo ({historico.length})
+            {activeTab === 'historico' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+            <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Histórico Definitivo ({historico.length})</span>
           </button>
         </div>
 
-        {/* Tabla de Bajas */}
         {isLoading ? (
-          <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
-            <p className="text-xs font-semibold text-slate-800">Cargando expediente de bajas...</p>
+          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+            <p className="text-xs font-mono text-white">Cargando expediente de bajas...</p>
           </div>
         ) : activeTab === 'pendientes' ? (
           pendientes.length === 0 ? (
-            <div className="p-16 text-center text-slate-400 text-xs">
+            <div className="p-16 text-center text-[#999999] text-sm">
               No hay solicitudes de baja pendientes en este momento.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div tabIndex={0} role="region" aria-label="Solicitudes de baja en trámite" className="overflow-x-auto">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">Solicitudes de baja pendientes de dictamen</caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Placa</th>
-                    <th className="px-4 py-3">Activo a Desincorporar</th>
-                    <th className="px-4 py-3">Sede</th>
-                    <th className="px-4 py-3">Estado Físico</th>
-                    <th className="px-4 py-3 text-right">Valor en Libros</th>
-                    <th className="px-4 py-3 text-center">Dictamen Comité</th>
+                    <th scope="col" className="px-5 py-3.5">Placa</th>
+                    <th scope="col" className="px-5 py-3.5">Activo a Desincorporar</th>
+                    <th scope="col" className="px-5 py-3.5">Sede</th>
+                    <th scope="col" className="px-5 py-3.5">Estado Físico</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Valor en Libros</th>
+                    <th scope="col" className="px-5 py-3.5 text-center">Dictamen Comité</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {pendientes.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-bold text-slate-900">{b.placaInventario}</td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">
+                    <tr key={b.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs">{b.placaInventario}</th>
+                      <td className="px-5 py-3 font-medium text-white">
                         {b.nombre}
-                        <span className="block text-[10px] text-slate-500">{b.categoria?.nombre}</span>
+                        <span className="block text-[11px] text-[#999999] font-normal">{b.categoria?.nombre}</span>
                       </td>
-                      <td className="px-4 py-2.5 text-slate-600">{b.sedeActual?.nombre}</td>
-                      <td className="px-4 py-2.5"><EstadoBadge estado={b.estadoFisico} /></td>
-                      <td className="px-4 py-2.5 text-right font-mono text-slate-900 font-medium">{formatMoney(b.valorAdquisicion)}</td>
-                      <td className="px-4 py-2.5 text-center">
+                      <td className="px-5 py-3 text-[#999999]">{b.sedeActual?.nombre}</td>
+                      <td className="px-5 py-3"><EstadoBadge estado={b.estadoFisico} /></td>
+                      <td className="px-5 py-3 text-right font-mono text-white font-medium">{formatMoney(b.valorAdquisicion)}</td>
+                      <td className="px-5 py-3 text-center">
                         <Button
+                          variant="primary"
                           size="sm"
                           onClick={() => {
                             setAprobarBien(b);
                             setNumeroActaComite(`ACTA-COMITE-BAJAS-2026-${String(historico.length + 1).padStart(4, '0')}`);
                           }}
-                          className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs h-7 px-2.5"
+                          icon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                           Dictaminar y Aprobar
                         </Button>
                       </td>
@@ -229,37 +232,34 @@ export default function BajasPage() {
           )
         ) : (
           historico.length === 0 ? (
-            <div className="p-16 text-center text-slate-400 text-xs">
+            <div className="p-16 text-center text-[#999999] text-sm">
               No hay registros históricos de bajas definitivas.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div tabIndex={0} role="region" aria-label="Histórico de bajas definitivas" className="overflow-x-auto">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">Bienes desincorporados históricamente</caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Placa Histórica</th>
-                    <th className="px-4 py-3">Activo Desincorporado</th>
-                    <th className="px-4 py-3">Categoría</th>
-                    <th className="px-4 py-3">Última Sede</th>
-                    <th className="px-4 py-3">Condición Notarial</th>
-                    <th className="px-4 py-3 text-right">Valor Desincorporado</th>
+                    <th scope="col" className="px-5 py-3.5">Placa Histórica</th>
+                    <th scope="col" className="px-5 py-3.5">Activo Desincorporado</th>
+                    <th scope="col" className="px-5 py-3.5">Categoría</th>
+                    <th scope="col" className="px-5 py-3.5">Última Sede</th>
+                    <th scope="col" className="px-5 py-3.5">Condición Notarial</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Valor Desincorporado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {historico.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-bold text-slate-500 line-through">{b.placaInventario}</td>
-                      <td className="px-4 py-2.5 font-medium text-slate-800">
-                        {b.nombre}
+                    <tr key={b.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-[#999999] line-through text-xs">{b.placaInventario}</th>
+                      <td className="px-5 py-3 font-medium text-white">{b.nombre}</td>
+                      <td className="px-5 py-3 text-[#999999]">{b.categoria?.nombre}</td>
+                      <td className="px-5 py-3 text-[#999999]">{b.sedeActual?.nombre}</td>
+                      <td className="px-5 py-3">
+                        <Badge variant="danger">DADO DE BAJA (HISTÓRICO)</Badge>
                       </td>
-                      <td className="px-4 py-2.5 text-slate-600">{b.categoria?.nombre}</td>
-                      <td className="px-4 py-2.5 text-slate-600">{b.sedeActual?.nombre}</td>
-                      <td className="px-4 py-2.5">
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
-                          DADO DE BAJA (HISTÓRICO)
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-right font-mono text-slate-500">{formatMoney(b.valorAdquisicion)}</td>
+                      <td className="px-5 py-3 text-right font-mono text-[#999999]">{formatMoney(b.valorAdquisicion)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -267,9 +267,8 @@ export default function BajasPage() {
             </div>
           )
         )}
-      </div>
+      </section>
 
-      {/* Modal Radicar Solicitud de Baja */}
       <Modal
         isOpen={isSolicitudOpen}
         onClose={() => setIsSolicitudOpen(false)}
@@ -278,14 +277,15 @@ export default function BajasPage() {
       >
         <form onSubmit={handleSolicitarBaja} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              Seleccione el Activo a Desincorporar:
+            <label htmlFor="baja-bien" className="block font-medium text-white mb-1.5">
+              Seleccione el Activo a Desincorporar
             </label>
             <select
+              id="baja-bien"
               required
               value={selectedBienId}
               onChange={(e) => setSelectedBienId(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
             >
               <option value="">-- Seleccionar bien del catálogo ({bienesInservibles.length}) --</option>
               {bienesInservibles.map((b) => (
@@ -297,103 +297,97 @@ export default function BajasPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Motivo Legal de la Solicitud *</label>
+            <label htmlFor="baja-motivo" className="block font-medium text-white mb-1.5">Motivo Legal de la Solicitud *</label>
             <input
+              id="baja-motivo"
               type="text"
               required
               placeholder="Ej: Inservibilidad técnica irreparable según peritaje electrónico"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Concepto Técnico Pericial</label>
+            <label htmlFor="baja-concepto" className="block font-medium text-white mb-1.5">Concepto Técnico Pericial</label>
             <textarea
+              id="baja-concepto"
               rows={3}
               placeholder="Dictamen técnico del almacén o técnico especialista..."
               value={conceptoTexto}
               onChange={(e) => setConceptoTexto(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-            <Button type="button" variant="outline" size="sm" onClick={() => setIsSolicitudOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setIsSolicitudOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmittingSol}
-              size="sm"
-              className="bg-rose-900 hover:bg-rose-950 text-white font-medium"
-            >
+            <Button type="submit" variant="primary" disabled={isSubmittingSol} size="sm">
               {isSubmittingSol ? 'Radicando...' : 'Radicar para Comité'}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Modal Aprobación Comité */}
       {aprobarBien && (
         <Modal
           isOpen={true}
           onClose={() => setAprobarBien(null)}
-          title={`Dictamen Notarial del Comité de Bajas`}
+          title="Dictamen Notarial del Comité de Bajas"
           description={`Activo: ${aprobarBien.placaInventario} • ${aprobarBien.nombre}`}
         >
           <form onSubmit={handleAprobarBaja} className="space-y-4 text-xs">
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded text-amber-950">
-              <span className="font-bold block">Efecto Notarial Irreversible:</span>
-              <p className="text-[11px] mt-0.5">
-                Al emitir el dictamen favorable, el activo pasará a estado permanente <strong>DADO_DE_BAJA</strong> y quedará bloqueado contra cualquier movimiento futuro.
+            <div className="p-3.5 bg-[#1C1C1C] border border-[#F59E0B]/40 rounded-[12px] text-[#FBBF24]">
+              <span className="font-semibold block">Efecto Notarial Irreversible</span>
+              <p className="text-[11px] text-[#999999] mt-0.5">
+                Al emitir el dictamen favorable, el activo pasará a estado permanente <strong className="text-white">DADO_DE_BAJA</strong> y quedará bloqueado contra cualquier movimiento futuro.
               </p>
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Consecutivo del Acta de Comité *</label>
+              <label htmlFor="baja-acta" className="block font-medium text-white mb-1.5">Consecutivo del Acta de Comité *</label>
               <input
+                id="baja-acta"
                 type="text"
                 required
                 value={numeroActaComite}
                 onChange={(e) => setNumeroActaComite(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white font-mono focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white font-mono focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Destino y Disposición Final *</label>
+              <label htmlFor="baja-disp" className="block font-medium text-white mb-1.5">Destino y Disposición Final *</label>
               <input
+                id="baja-disp"
                 type="text"
                 required
                 value={disposicionFinal}
                 onChange={(e) => setDisposicionFinal(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Miembros del Comité Notarial *</label>
+              <label htmlFor="baja-miembros" className="block font-medium text-white mb-1.5">Miembros del Comité Notarial *</label>
               <input
+                id="baja-miembros"
                 type="text"
                 required
                 value={miembrosComite}
                 onChange={(e) => setMiembrosComite(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-              <Button type="button" variant="outline" size="sm" onClick={() => setAprobarBien(null)}>
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setAprobarBien(null)}>
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={isSubmittingAprobar}
-                size="sm"
-                className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium"
-              >
+              <Button type="submit" variant="primary" disabled={isSubmittingAprobar} size="sm">
                 {isSubmittingAprobar ? 'Emitiendo Dictamen...' : 'Aprobar Baja Definitiva'}
               </Button>
             </div>

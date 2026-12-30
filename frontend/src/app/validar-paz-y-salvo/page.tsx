@@ -84,164 +84,177 @@ function ValidarPazYSalvoContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col justify-between p-4 sm:p-6 lg:p-8 font-sans">
-      <div className="max-w-xl mx-auto w-full space-y-6">
-        <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-[#090909] text-white flex flex-col justify-between font-sans">
+      <header className="h-14 border-b border-[#1A1A1A] bg-[#090909]">
+        <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Ir al acceso institucional</span>
           </Link>
+
+          <Link
+            href="/consultar"
+            className="text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4"
+          >
+            Consultar Placa &rarr;
+          </Link>
         </div>
+      </header>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-xs text-center">
-          <div className="flex justify-center mb-3">
-            <div className="h-12 w-12 rounded-full bg-slate-900 flex items-center justify-center text-amber-400">
-              <Landmark className="h-6 w-6" />
-            </div>
+      <main className="flex-1 max-w-xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+        <div className="surface-1 rounded-[20px] p-6 sm:p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-[#1C1C1C] mx-auto flex items-center justify-center text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)]">
+            <Landmark className="h-5 w-5" aria-hidden="true" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-widest text-slate-500 block">
-            República de Colombia &bull; Control Fiscal
-          </span>
-          <h1 className="text-xl font-extrabold text-slate-900 mt-1">
-            Secretaría de Cultura
-          </h1>
-          <p className="text-xs text-slate-600 mt-1">
-            Ventanilla Digital de Validación de Certificados Oficiales de Paz y Salvo
-          </p>
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#999999] block">
+              República de Colombia &bull; Control Fiscal
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.035em] mt-1">
+              Validación de Paz y Salvo
+            </h1>
+            <p className="text-[14px] text-[#999999] mt-1.5">
+              Ventanilla digital de verificación de certificados con hash SHA-256.
+            </p>
+          </div>
 
-          <form onSubmit={handleSearch} className="mt-5 flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+          <form onSubmit={handleSearch} className="pt-2 flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
+            <label htmlFor="codigo-pys" className="visually-hidden">
+              Código de certificado de Paz y Salvo
+            </label>
             <input
+              id="codigo-pys"
               type="text"
               value={codigoInput}
               onChange={(e) => setCodigoInput(e.target.value)}
               placeholder="Ej. CERT-PYS-2026-00001"
-              className="flex-1 px-3 py-2 text-xs font-mono border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="flex-1 px-4 py-2.5 text-[13px] font-mono border border-[#262626] rounded-full bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0099FF] focus-visible:border-[#0099FF]"
             />
             <button
               type="submit"
               disabled={loading || !codigoInput.trim()}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-[14px] font-medium rounded-full bg-white text-black hover:bg-white/90 disabled:opacity-45 motion-safe-transform"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4" aria-hidden="true" />
               <span>Verificar</span>
             </button>
           </form>
 
-          <div className="mt-4 pt-4 border-t border-slate-200 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Validación de Paz y Salvo
+          <div className="pt-3 border-t border-[#1A1A1A] flex justify-center">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-mono bg-[#1C1C1C] text-[#4ADE80]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Integridad Criptográfica SHA-256
             </span>
           </div>
         </div>
 
         {loading && (
-          <div className="bg-white rounded-lg border border-slate-200 p-10 text-center">
-            <Loader2 className="h-7 w-7 animate-spin text-slate-700 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-slate-800">
+          <div className="surface-1 rounded-[20px] p-10 text-center">
+            <Loader2 className="h-7 w-7 animate-spin text-[#0099FF] mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm font-medium text-white">
               Validando autenticidad del certificado...
             </p>
           </div>
         )}
 
         {errorMsg && !loading && (
-          <div className="bg-white rounded-lg border border-rose-200 p-6 shadow-xs text-center space-y-2">
-            <div className="h-11 w-11 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 mx-auto">
-              <AlertTriangle className="h-5 w-5" />
+          <div role="alert" className="surface-1 rounded-[20px] border border-[#FB7185]/40 p-6 text-center space-y-2">
+            <div className="h-11 w-11 rounded-full bg-[#1C1C1C] flex items-center justify-center text-[#FB7185] mx-auto">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-bold text-rose-900">
+            <h2 className="text-base font-semibold text-white">
               Certificado No Válido o No Expedido
             </h2>
-            <p className="text-xs text-rose-700 max-w-md mx-auto">
+            <p className="text-xs text-[#999999] max-w-md mx-auto">
               {errorMsg}
             </p>
           </div>
         )}
 
         {data && !loading && (
-          <Card className="border-emerald-200 shadow-sm overflow-hidden">
-            <div className="bg-emerald-800 text-white p-5 text-center">
-              <CheckCircle2 className="h-10 w-10 text-emerald-300 mx-auto mb-2" />
-              <h2 className="text-base font-bold tracking-tight">
+          <Card className="overflow-hidden border border-[#22C55E]/30">
+            <div className="bg-[#1C1C1C] border-b border-[#262626] p-6 text-center">
+              <CheckCircle2 className="h-9 w-9 text-[#22C55E] mx-auto mb-2.5" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold tracking-[-0.025em] text-white">
                 DOCUMENTO OFICIAL AUTÉNTICO Y VIGENTE
               </h2>
-              <p className="text-xs text-emerald-100 mt-0.5">
+              <p className="text-xs text-[#999999] mt-1">
                 El código de verificación coincide con los registros oficiales de la entidad.
               </p>
             </div>
 
-            <CardContent className="p-6 space-y-4 text-xs">
-              <div className="border-b border-slate-200 pb-3 flex justify-between items-center gap-2">
-                <span className="text-slate-500 font-medium">Consecutivo Oficial:</span>
-                <span className="font-mono font-bold text-sm text-slate-900">
+            <CardContent className="space-y-4 text-xs">
+              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+                <span className="text-[#999999]">Consecutivo Oficial</span>
+                <span className="font-mono font-bold text-sm text-white">
                   {data.numeroCertificado}
                 </span>
               </div>
 
-              <div className="border-b border-slate-200 pb-3 flex justify-between items-center gap-2">
-                <span className="text-slate-500 font-medium">Funcionario Beneficiario:</span>
-                <span className="font-semibold text-slate-800 text-right">
+              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+                <span className="text-[#999999]">Funcionario Beneficiario</span>
+                <span className="font-medium text-white text-right">
                   {data.funcionarioNombre}
-                  <span className="block text-slate-500 font-mono text-[11px]">
+                  <span className="block text-[#999999] font-mono text-[11px]">
                     C.C. {data.funcionarioDocumento}
                   </span>
                 </span>
               </div>
 
-              <div className="border-b border-slate-200 pb-3 flex justify-between items-center gap-2">
-                <span className="text-slate-500 font-medium">Fecha de Expedición:</span>
-                <span className="text-slate-800 font-mono">
+              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+                <span className="text-[#999999]">Fecha de Expedición</span>
+                <span className="text-white font-mono">
                   {formatDate(data.fechaEmision)}
                 </span>
               </div>
 
-              <div className="border-b border-slate-200 pb-3 flex justify-between items-center gap-2">
-                <span className="text-slate-500 font-medium">Entidad Emisora:</span>
-                <span className="text-slate-800 font-semibold text-right">
+              <div className="border-b border-[#1A1A1A] pb-3 flex justify-between items-center gap-2">
+                <span className="text-[#999999]">Entidad Emisora</span>
+                <span className="text-white font-medium text-right">
                   {data.entidadEmisora}
                 </span>
               </div>
 
-              <div className="pt-2">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-slate-600 font-semibold flex items-center gap-1">
-                    <Hash className="h-3.5 w-3.5 text-slate-500" />
-                    Código de Integridad:
+              <div className="pt-1">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-white font-medium flex items-center gap-1.5">
+                    <Hash className="h-3.5 w-3.5 text-[#999999]" aria-hidden="true" />
+                    Código de Integridad SHA-256
                   </span>
                   <button
                     type="button"
                     onClick={copiarHash}
-                    className="text-slate-600 hover:text-slate-900 flex items-center gap-1 font-medium text-[11px]"
+                    className="text-[#0099FF] hover:underline flex items-center gap-1 font-medium text-[11px]"
                   >
-                    <Copy className="h-3 w-3" />
+                    <Copy className="h-3 w-3" aria-hidden="true" />
                     {copiado ? 'Copiado' : 'Copiar'}
                   </button>
                 </div>
-                <div className="font-mono bg-slate-50 border border-slate-200 p-2.5 rounded text-[11px] text-slate-800 break-all select-all leading-relaxed">
+                <div className="font-mono bg-[#090909] border border-[#262626] p-3 rounded-[10px] text-[11px] text-white break-all select-all leading-relaxed">
                   {data.hashIntegridad}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 flex justify-center">
+              <div className="pt-3 flex justify-center">
                 <a
                   href={resolveApiAssetUrl(data.pdfUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full inline-flex items-center justify-center font-medium rounded-md text-sm px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white transition-colors"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center font-medium rounded-full text-[14px] px-5 py-2.5 bg-white hover:bg-white/90 text-black motion-safe-transform"
                 >
-                  <Download className="h-4 w-4 mr-2" />
+                  <Download className="h-4 w-4 mr-2" aria-hidden="true" />
                   Descargar Copia Oficial en PDF
                 </a>
               </div>
             </CardContent>
           </Card>
         )}
-      </div>
+      </main>
 
-      <footer className="text-center text-xs text-slate-500 mt-8">
+      <footer className="border-t border-[#1A1A1A] py-6 text-center text-xs text-[#999999]">
         Secretaría de Cultura &bull; República de Colombia &bull; Control Patrimonial
       </footer>
     </div>
@@ -252,8 +265,8 @@ export default function ValidarPazYSalvoPublicoPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-100 flex items-center justify-center">
-          <Loader2 className="h-7 w-7 animate-spin text-slate-700" />
+        <div className="min-h-screen bg-[#090909] flex items-center justify-center">
+          <Loader2 className="h-7 w-7 animate-spin text-[#0099FF]" aria-hidden="true" />
         </div>
       }
     >

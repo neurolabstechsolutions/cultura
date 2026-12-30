@@ -136,6 +136,17 @@ export async function handleMovimientosRoutes(
       return jsonError('Debe seleccionar bienes y una sede destino.', 400, request, env, 'VALIDATION_ERROR');
     }
 
+    const sedeDestRows = (await sql`
+      SELECT id FROM sedes
+      WHERE id = ${body.sedeDestinoId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string }>;
+    if (!sedeDestRows[0]) {
+      return jsonError('Sede destino no válida para esta entidad.', 400, request, env, 'VALIDATION_ERROR');
+    }
+
     const year = new Date().getUTCFullYear();
     const countRows = (await sql`
       SELECT COUNT(*)::int AS total FROM movimientos WHERE tipo_movimiento = 'TRASLADO'
@@ -157,7 +168,13 @@ export async function handleMovimientosRoutes(
 
     const ip = getClientIp(request);
     for (const bienId of bienesIds) {
-      const bRows = (await sql`SELECT id, estado_fisico, sede_actual_id, cuentadante_actual_id FROM bienes WHERE id = ${bienId}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<{ id: string; estado_fisico: EstadoFisico; sede_actual_id: string; cuentadante_actual_id: string | null }>;
+      const bRows = (await sql`
+        SELECT id, estado_fisico, sede_actual_id, cuentadante_actual_id FROM bienes
+        WHERE id = ${bienId}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as Array<{ id: string; estado_fisico: EstadoFisico; sede_actual_id: string; cuentadante_actual_id: string | null }>;
       const bien = bRows[0];
       if (!bien) continue;
 
@@ -168,6 +185,7 @@ export async function handleMovimientosRoutes(
             cuentadante_actual_id = ${body.usuarioRecibeId || null}::uuid,
             estado_operativo = ${nuevoEstado}
         WHERE id = ${bienId}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
       `;
       await sql`
         INSERT INTO movimiento_detalles (movimiento_id, bien_id, cantidad, estado_fisico_momento, observacion_individual)
@@ -231,11 +249,21 @@ export async function handleMovimientosRoutes(
     if (!mov) return jsonError('Error creando préstamo.', 500, request, env);
 
     for (const bienId of bienesIds) {
-      const bRows = (await sql`SELECT estado_fisico FROM bienes WHERE id = ${bienId}::uuid AND deleted_at IS NULL LIMIT 1`) as Array<{ estado_fisico: EstadoFisico }>;
+      const bRows = (await sql`
+        SELECT estado_fisico FROM bienes
+        WHERE id = ${bienId}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as Array<{ estado_fisico: EstadoFisico }>;
       const bien = bRows[0];
       if (!bien) continue;
 
-      await sql`UPDATE bienes SET estado_operativo = 'EN_PRESTAMO' WHERE id = ${bienId}::uuid`;
+      await sql`
+        UPDATE bienes SET estado_operativo = 'EN_PRESTAMO'
+        WHERE id = ${bienId}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      `;
       await sql`
         INSERT INTO movimiento_detalles (movimiento_id, bien_id, cantidad, estado_fisico_momento, observacion_individual)
         VALUES (${mov.id}::uuid, ${bienId}::uuid, 1, ${bien.estado_fisico}, ${body.eventoMotivo})
@@ -253,12 +281,24 @@ export async function handleMovimientosRoutes(
     if (auth.isMasterKey) return jsonError('Use un usuario autenticado.', 400, request, env);
 
     const movId = retornoMatch[1] ?? '';
+    const ownMov = (await sql`
+      SELECT id FROM movimientos
+      WHERE id = ${movId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string }>;
+    if (!ownMov[0]) return jsonError('Movimiento no encontrado.', 404, request, env);
+
     const body = await parseJsonBody<{
       items?: Array<{ bienId: string; estadoFisico?: EstadoFisico; observacionIndividual?: string }>;
       observaciones?: string;
     }>(request);
 
-    await sql`UPDATE movimientos SET fecha_devolucion_real = NOW() WHERE id = ${movId}::uuid`;
+    await sql`
+      UPDATE movimientos SET fecha_devolucion_real = NOW()
+      WHERE id = ${movId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `;
     const year = new Date().getUTCFullYear();
     const countRows = (await sql`SELECT COUNT(*)::int AS total FROM movimientos WHERE tipo_movimiento = 'DEVOLUCION_PRESTAMO'`) as Array<{ total: number }>;
     const numeroActa = `ACTA-DEV-${year}-${String((countRows[0]?.total ?? 0) + 1).padStart(4, '0')}`;
@@ -293,7 +333,19 @@ export async function handleMovimientosRoutes(
     const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN', 'ALMACENISTA', 'CUENTADANTE']);
     if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const id = firmarMatch[1] ?? '';
-    await sql`UPDATE movimientos SET firmado_digitalmente = TRUE WHERE id = ${id}::uuid`;
+    const ownMov = (await sql`
+      SELECT id FROM movimientos
+      WHERE id = ${id}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as Array<{ id: string }>;
+    if (!ownMov[0]) return jsonError('Movimiento no encontrado.', 404, request, env);
+
+    await sql`
+      UPDATE movimientos SET firmado_digitalmente = TRUE
+      WHERE id = ${id}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+    `;
     await writeAuditLog(sql, {
       empresaId: auth.empresaId,
       tablaAfectada: 'movimientos',
@@ -310,8 +362,8 @@ export async function handleMovimientosRoutes(
   // Descarga PDF oficial del acta con SHA-256
   const pdfMatch = pathname.match(/^\/api\/v1\/movimientos\/([0-9a-fA-F-]+)\/pdf$/);
   if (pdfMatch && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const id = pdfMatch[1] ?? '';
     const rows = (await sql`
       SELECT m.*, sd.nombre AS sede_destino_nombre, ue.nombre_completo AS entrega_nombre, ur.nombre_completo AS recibe_nombre
@@ -320,6 +372,7 @@ export async function handleMovimientosRoutes(
       LEFT JOIN usuarios ue ON ue.id = m.usuario_entrega_id
       LEFT JOIN usuarios ur ON ur.id = m.usuario_recibe_id
       WHERE m.id = ${id}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR m.empresa_id = ${auth.empresaId}::uuid)
       LIMIT 1
     `) as MovimientoRow[];
     const mov = rows[0];
@@ -403,10 +456,15 @@ export async function handleMovimientosRoutes(
   // Detalle de movimiento
   const movMatch = pathname.match(/^\/api\/v1\/movimientos\/([0-9a-fA-F-]+)$/);
   if (movMatch && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const id = movMatch[1] ?? '';
-    const rows = (await sql`SELECT * FROM movimientos WHERE id = ${id}::uuid LIMIT 1`) as MovimientoRow[];
+    const rows = (await sql`
+      SELECT * FROM movimientos
+      WHERE id = ${id}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
+    `) as MovimientoRow[];
     const mov = rows[0];
     if (!mov) return jsonError('Movimiento no encontrado.', 404, request, env);
 

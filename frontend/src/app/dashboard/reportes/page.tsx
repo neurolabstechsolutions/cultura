@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { formatMoney, formatDate } from '@/lib/utils';
+import { formatMoney, formatDate, cn } from '@/lib/utils';
 import {
   FileSpreadsheet,
   Download,
@@ -13,11 +13,7 @@ import {
   Clock,
   Search,
   Loader2,
-  ShieldCheck,
   Info,
-  Calendar,
-  Building2,
-  Layers,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -28,19 +24,16 @@ export default function ReportesPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [downloading, setDownloading] = useState<boolean>(false);
 
-  // Filtros
   const [sedes, setSedes] = useState<any[]>([]);
   const [categorias, setCategorias] = useState<any[]>([]);
   const [selectedSede, setSelectedSede] = useState<string>('');
   const [selectedCategoria, setSelectedCategoria] = useState<string>('');
   const [search, setSearch] = useState<string>('');
 
-  // Datos de los reportes
   const [inventarioData, setInventarioData] = useState<any>(null);
   const [depreciacionData, setDepreciacionData] = useState<any>(null);
   const [patrimonioData, setPatrimonioData] = useState<any>(null);
 
-  // Kardex
   const [kardexPlaca, setKardexPlaca] = useState<string>('');
   const [kardexData, setKardexData] = useState<any>(null);
   const [kardexLoading, setKardexLoading] = useState<boolean>(false);
@@ -174,113 +167,86 @@ export default function ReportesPage() {
     }
   };
 
+  const tabs: { id: TabReporte; label: string; icon: React.ElementType }[] = [
+    { id: 'inventario', label: '01 · Inventario Valorizado', icon: FileSpreadsheet },
+    { id: 'depreciacion', label: '02 · Depreciación Mensual', icon: TrendingDown },
+    { id: 'patrimonio', label: '03 · Censo Cultural', icon: Landmark },
+    { id: 'kardex', label: '04 · Kardex por Activo', icon: Clock },
+  ];
+
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial Notarial */}
-      <div className="bg-white border border-slate-200/90 rounded-md p-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 CONTABILIDAD PÚBLICA & CONTROL NOTARIAL
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-slate-700">
-                EXPORTADOR EXCEL (.XLSX) CERTIFICADO
+              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-white">
+                EXPORTADOR EXCEL (.XLSX)
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Informes Fiscales, Balances y Censo Patrimonial
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+              Balances e Informes Fiscales
             </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-[14px] text-[#999999] mt-1">
               Consolidados para órganos de control interno, Contraloría y archivo fiscal con cálculo de depreciación lineal.
             </p>
           </div>
 
           {activeTab !== 'kardex' && (
             <Button
+              variant="primary"
+              size="md"
               onClick={handleDescargarExcel}
               disabled={downloading}
-              className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs h-9 shrink-0 shadow-xs"
+              isLoading={downloading}
+              icon={<Download className="h-4 w-4" aria-hidden="true" />}
             >
-              {downloading ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                  Generando Libro Excel...
-                </>
-              ) : (
-                <>
-                  <Download className="h-3.5 w-3.5 mr-1.5" />
-                  Descargar Informe en Excel (.xlsx)
-                </>
-              )}
+              {downloading ? 'Generando Libro Excel...' : 'Descargar Excel (.xlsx)'}
             </Button>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Terminal de Informes: Selector de Libro y Filtros Integrados */}
-      <div className="bg-white border border-slate-200/90 rounded-md shadow-xs overflow-hidden">
-        {/* Barra Superior: Selector de Informes (Tabs Integrados) */}
-        <div className="border-b border-slate-200 bg-slate-50/70 px-5 flex flex-wrap gap-2 pt-2">
-          <button
-            onClick={() => setActiveTab('inventario')}
-            className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'inventario'
-                ? 'border-slate-900 text-slate-900 bg-white shadow-xs'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5" />
-            01 &bull; Inventario General Valorizado
-          </button>
-
-          <button
-            onClick={() => setActiveTab('depreciacion')}
-            className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'depreciacion'
-                ? 'border-slate-900 text-slate-900 bg-white shadow-xs'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <TrendingDown className="h-3.5 w-3.5" />
-            02 &bull; Depreciación Contable Mensual
-          </button>
-
-          <button
-            onClick={() => setActiveTab('patrimonio')}
-            className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'patrimonio'
-                ? 'border-slate-900 text-slate-900 bg-white shadow-xs'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Landmark className="h-3.5 w-3.5" />
-            03 &bull; Censo de Patrimonio Cultural
-          </button>
-
-          <button
-            onClick={() => setActiveTab('kardex')}
-            className={`px-4 py-2.5 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === 'kardex'
-                ? 'border-slate-900 text-slate-900 bg-white shadow-xs'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5" />
-            04 &bull; Kardex Notarial por Activo
-          </button>
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        <div role="tablist" aria-label="Tipos de reporte fiscal" className="border-b border-[#1A1A1A] bg-[#090909]/40 px-5 py-3 flex flex-wrap gap-2">
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const selected = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(t.id)}
+                className={cn(
+                  'px-4 py-2 text-xs font-medium rounded-full transition-colors flex items-center gap-2',
+                  selected
+                    ? 'bg-[#1C1C1C] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                    : 'bg-[#090909] text-[#999999] hover:text-white'
+                )}
+              >
+                {selected && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Barra de Filtros Integrada (Sin tarjetas adicionales) */}
         {activeTab !== 'kardex' && (
-          <div className="p-4 border-b border-slate-200 bg-slate-50/30 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="p-5 border-b border-[#1A1A1A] bg-[#090909]/30 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
-              <span className="font-semibold text-slate-700 block mb-1">Filtrar por Sede Territorial:</span>
+              <label htmlFor="rep-sede" className="font-medium text-white block mb-1.5">Filtrar por Sede Territorial</label>
               <select
+                id="rep-sede"
                 value={selectedSede}
                 onChange={(e) => setSelectedSede(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">Todas las Sedes y Casas de Cultura</option>
                 {sedes.map((s) => (
@@ -292,11 +258,12 @@ export default function ReportesPage() {
             </div>
 
             <div>
-              <span className="font-semibold text-slate-700 block mb-1">Filtrar por Categoría:</span>
+              <label htmlFor="rep-cat" className="font-medium text-white block mb-1.5">Filtrar por Categoría</label>
               <select
+                id="rep-cat"
                 value={selectedCategoria}
                 onChange={(e) => setSelectedCategoria(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#141414] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">Todas las Categorías Oficiales</option>
                 {categorias.map((c) => (
@@ -309,23 +276,24 @@ export default function ReportesPage() {
 
             {activeTab === 'inventario' && (
               <div>
-                <span className="font-semibold text-slate-700 block mb-1">Buscar por Placa o Descripción:</span>
+                <label htmlFor="rep-search" className="font-medium text-white block mb-1.5">Buscar por Placa o Descripción</label>
                 <div className="flex gap-2">
                   <input
+                    id="rep-search"
                     type="text"
                     placeholder="Ej: SEC-CULT, Computador, Yamaha..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && cargarInventario()}
-                    className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full px-3.5 py-2 border border-[#262626] rounded-[10px] bg-[#141414] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                   />
                   <Button
-                    variant="outline"
+                    variant="translucent"
                     size="sm"
                     onClick={cargarInventario}
-                    className="shrink-0 h-8 px-2.5 text-xs"
+                    aria-label="Buscar en reporte"
                   >
-                    <Search className="h-3.5 w-3.5" />
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -333,84 +301,81 @@ export default function ReportesPage() {
           </div>
         )}
 
-        {/* ESTADO DE CARGA */}
         {loading && (
-          <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="h-7 w-7 animate-spin text-slate-800" />
-            <p className="text-xs font-semibold text-slate-800">
+          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="h-7 w-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+            <p className="text-xs font-mono text-white">
               Consolidando balances y generando registros financieros...
             </p>
           </div>
         )}
 
-        {/* 1. VISTA: INVENTARIO GENERAL VALORIZADO */}
         {activeTab === 'inventario' && !loading && inventarioData && (
           <div>
-            {/* Cinta Unificada de Balance Contable */}
-            <div className="border-b border-slate-200 bg-slate-100/50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-4 p-4 text-xs">
+            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Total Activos</span>
-                <span className="text-lg font-black font-mono text-slate-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Total Activos</span>
+                <span className="text-xl font-bold font-mono text-white mt-1 block">
                   {inventarioData.meta?.totalRegistros ?? 0} unidades
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Costo Histórico Total</span>
-                <span className="text-lg font-black font-mono text-slate-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Costo Histórico Total</span>
+                <span className="text-xl font-bold font-mono text-white mt-1 block">
                   {formatMoney(inventarioData.meta?.resumenFinanciero?.totalValorAdquisicion ?? 0)}
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Depreciación Acumulada</span>
-                <span className="text-lg font-black font-mono text-amber-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Depreciación Acumulada</span>
+                <span className="text-xl font-bold font-mono text-[#FBBF24] mt-1 block">
                   {formatMoney(inventarioData.meta?.resumenFinanciero?.totalDepreciacionAcumulada ?? 0)}
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Saldo Neto en Libros</span>
-                <span className="text-lg font-black font-mono text-emerald-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Saldo Neto en Libros</span>
+                <span className="text-xl font-bold font-mono text-[#4ADE80] mt-1 block">
                   {formatMoney(inventarioData.meta?.resumenFinanciero?.totalValorNetoLibros ?? 0)}
                 </span>
               </div>
             </div>
 
-            {/* Hoja de Datos del Inventario */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div tabIndex={0} role="region" aria-label="Inventario general valorizado" className="overflow-x-auto">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">Inventario general valorizado</caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Placa Institucional</th>
-                    <th className="px-4 py-3">Nombre del Activo</th>
-                    <th className="px-4 py-3">Sede Territorial</th>
-                    <th className="px-4 py-3">Cuentadante Responsable</th>
-                    <th className="px-4 py-3 text-right">Valor Compra</th>
-                    <th className="px-4 py-3 text-right">Dep. Acumulada</th>
-                    <th className="px-4 py-3 text-right">Saldo en Libros</th>
+                    <th scope="col" className="px-5 py-3.5">Placa Institucional</th>
+                    <th scope="col" className="px-5 py-3.5">Nombre del Activo</th>
+                    <th scope="col" className="px-5 py-3.5">Sede Territorial</th>
+                    <th scope="col" className="px-5 py-3.5">Cuentadante</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Valor Compra</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Dep. Acumulada</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Saldo en Libros</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {inventarioData.data?.map((row: any) => (
-                    <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="hover:underline">
+                    <tr key={row.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-xs">
+                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="text-[#0099FF] hover:underline">
                           {row.placaInventario}
                         </Link>
-                      </td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">
+                      </th>
+                      <td className="px-5 py-3 font-medium text-white">
                         {row.nombre}
-                        <span className="block text-[10px] text-slate-500 font-normal">
+                        <span className="block text-[11px] text-[#999999] font-normal">
                           {row.categoria} &bull; {row.tipoBien}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-slate-600">{row.sede}</td>
-                      <td className="px-4 py-2.5 text-slate-600">{row.cuentadante}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-slate-900">
+                      <td className="px-5 py-3 text-[#999999]">{row.sede}</td>
+                      <td className="px-5 py-3 text-[#999999]">{row.cuentadante}</td>
+                      <td className="px-5 py-3 text-right font-mono text-white">
                         {formatMoney(row.valorAdquisicion)}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono text-amber-900">
+                      <td className="px-5 py-3 text-right font-mono text-[#FBBF24]">
                         {formatMoney(row.depreciacionAcumulada)}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-900">
+                      <td className="px-5 py-3 text-right font-mono font-semibold text-[#4ADE80]">
                         {formatMoney(row.valorEnLibros)}
                       </td>
                     </tr>
@@ -421,102 +386,93 @@ export default function ReportesPage() {
           </div>
         )}
 
-        {/* 2. VISTA: DEPRECIACIÓN CONTABLE MENSUAL */}
         {activeTab === 'depreciacion' && !loading && depreciacionData && (
           <div>
-            {/* Aviso Notarial de Exención */}
-            <div className="p-3 bg-amber-50/60 border-b border-amber-200 text-xs text-amber-950 flex items-center gap-2">
-              <Info className="h-4 w-4 text-amber-800 shrink-0" />
+            <div className="px-5 py-3.5 bg-[#1C1C1C] border-b border-[#262626] text-xs text-white flex items-center gap-2.5">
+              <Info className="h-4 w-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
               <span>
-                <strong>Norma Fiscal Aplicada:</strong> Los activos catalogados como <strong>CULTURAL</strong> (obras de arte, trajes folclóricos e instrumentos patrimoniales) están <strong>exentos de depreciación</strong> contable por mandato legal.
+                <strong>Norma Fiscal Aplicada:</strong> Los activos catalogados como <strong className="font-mono">CULTURAL</strong> están exentos de depreciación contable por mandato legal.
               </span>
             </div>
 
-            {/* Cinta de Balance de Depreciación */}
-            <div className="border-b border-slate-200 bg-slate-100/50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-4 p-4 text-xs">
+            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Activos Evaluados</span>
-                <span className="text-lg font-black font-mono text-slate-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Activos Evaluados</span>
+                <span className="text-xl font-bold font-mono text-white mt-1 block">
                   {depreciacionData.meta?.totalActivos ?? 0} registros
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Costo Histórico Total</span>
-                <span className="text-lg font-black font-mono text-slate-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Costo Histórico Total</span>
+                <span className="text-xl font-bold font-mono text-white mt-1 block">
                   {formatMoney(depreciacionData.meta?.resumenContable?.totalValorAdquisicion ?? 0)}
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Dep. Mensual Global</span>
-                <span className="text-lg font-black font-mono text-amber-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Dep. Mensual Global</span>
+                <span className="text-xl font-bold font-mono text-[#FBBF24] mt-1 block">
                   {formatMoney(depreciacionData.meta?.resumenContable?.totalDepreciacionMensual ?? 0)}
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-500 block">Saldo Neto Contable</span>
-                <span className="text-lg font-black font-mono text-emerald-900">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">Saldo Neto Contable</span>
+                <span className="text-xl font-bold font-mono text-[#4ADE80] mt-1 block">
                   {formatMoney(depreciacionData.meta?.resumenContable?.totalValorNetoLibros ?? 0)}
                 </span>
               </div>
             </div>
 
-            {/* Hoja de Datos de Depreciación */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div tabIndex={0} role="region" aria-label="Tabla de depreciación contable" className="overflow-x-auto">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">Cálculo de depreciación contable mensual</caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Placa</th>
-                    <th className="px-4 py-3">Activo Devolutivo</th>
-                    <th className="px-4 py-3 text-center">Vida Útil (Meses)</th>
-                    <th className="px-4 py-3 text-center">Meses Uso</th>
-                    <th className="px-4 py-3 text-right">Costo Adquisición</th>
-                    <th className="px-4 py-3 text-right">Dep. Mensual</th>
-                    <th className="px-4 py-3 text-right">Dep. Acumulada</th>
-                    <th className="px-4 py-3 text-right">Saldo Libros</th>
-                    <th className="px-4 py-3">Diagnóstico Notarial</th>
+                    <th scope="col" className="px-4 py-3.5">Placa</th>
+                    <th scope="col" className="px-4 py-3.5">Activo Devolutivo</th>
+                    <th scope="col" className="px-4 py-3.5 text-center">Vida Útil</th>
+                    <th scope="col" className="px-4 py-3.5 text-center">Meses Uso</th>
+                    <th scope="col" className="px-4 py-3.5 text-right">Costo Adq.</th>
+                    <th scope="col" className="px-4 py-3.5 text-right">Dep. Mensual</th>
+                    <th scope="col" className="px-4 py-3.5 text-right">Dep. Acum.</th>
+                    <th scope="col" className="px-4 py-3.5 text-right">Saldo Libros</th>
+                    <th scope="col" className="px-4 py-3.5">Diagnóstico</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {depreciacionData.data?.map((row: any) => (
-                    <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="hover:underline">
+                    <tr key={row.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-4 py-3 font-mono font-semibold text-xs">
+                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="text-[#0099FF] hover:underline">
                           {row.placaInventario}
                         </Link>
-                      </td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">
+                      </th>
+                      <td className="px-4 py-3 font-medium text-white">
                         {row.nombre}
-                        <span className="block text-[10px] text-slate-500 font-normal">
+                        <span className="block text-[11px] text-[#999999] font-normal">
                           {row.categoria} &bull; {row.sede}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-center font-mono">{row.vidaUtilMeses || '-'}</td>
-                      <td className="px-4 py-2.5 text-center font-mono">{row.mesesTranscurridos || '-'}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-slate-900">
+                      <td className="px-4 py-3 text-center font-mono text-white">{row.vidaUtilMeses || '-'}</td>
+                      <td className="px-4 py-3 text-center font-mono text-[#999999]">{row.mesesTranscurridos || '-'}</td>
+                      <td className="px-4 py-3 text-right font-mono text-white">
                         {formatMoney(row.valorAdquisicion)}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono text-slate-700">
+                      <td className="px-4 py-3 text-right font-mono text-[#999999]">
                         {formatMoney(row.depreciacionMensual)}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono text-amber-900">
+                      <td className="px-4 py-3 text-right font-mono text-[#FBBF24]">
                         {formatMoney(row.depreciacionAcumulada)}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-900">
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-[#4ADE80]">
                         {formatMoney(row.valorEnLibros)}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-3">
                         {row.tipoBien === 'CULTURAL' ? (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-900">
-                            Patrimonio (Exento)
-                          </span>
+                          <Badge variant="cultural">Patrimonio (Exento)</Badge>
                         ) : row.mesesRestantes === 0 ? (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
-                            Totalmente Depreciado
-                          </span>
+                          <Badge variant="neutral">Depreciado</Badge>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                            En Depreciación
-                          </span>
+                          <Badge variant="success">En Depreciación</Badge>
                         )}
                       </td>
                     </tr>
@@ -527,67 +483,65 @@ export default function ReportesPage() {
           </div>
         )}
 
-        {/* 3. VISTA: CENSO DE PATRIMONIO CULTURAL */}
         {activeTab === 'patrimonio' && !loading && patrimonioData && (
           <div>
-            {/* Cinta de Balance de Patrimonio */}
-            <div className="border-b border-slate-200 bg-amber-50/40 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 grid grid-cols-1 sm:grid-cols-2 p-4 text-xs">
+            <div className="border-b border-[#1A1A1A] bg-[#090909]/40 divide-y sm:divide-y-0 sm:divide-x divide-[#1A1A1A] grid grid-cols-1 sm:grid-cols-2 p-5 text-xs">
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-amber-900/70 block">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">
                   Piezas Culturales Catalogadas
                 </span>
-                <span className="text-xl font-black font-mono text-amber-950">
+                <span className="text-xl font-bold font-mono text-white mt-1 block">
                   {patrimonioData.meta?.totalPiezasPatrimoniales ?? 0} obras y piezas históricas
                 </span>
               </div>
               <div className="px-3 py-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-amber-900/70 block">
+                <span className="text-[11px] font-mono uppercase text-[#999999] block">
                   Avalúo Histórico Total Consolidado
                 </span>
-                <span className="text-xl font-black font-mono text-amber-950">
+                <span className="text-xl font-bold font-mono text-[#E9D5FF] mt-1 block">
                   {formatMoney(patrimonioData.meta?.avaluoTotalPatrimonio ?? 0)}
                 </span>
               </div>
             </div>
 
-            {/* Hoja de Datos de Patrimonio */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div tabIndex={0} role="region" aria-label="Censo de patrimonio cultural" className="overflow-x-auto">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">Censo de patrimonio cultural y artístico</caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">Placa Oficial</th>
-                    <th className="px-4 py-3">Obra / Pieza Patrimonial</th>
-                    <th className="px-4 py-3">Autor / Creador</th>
-                    <th className="px-4 py-3">Técnica y Dimensiones</th>
-                    <th className="px-4 py-3">Año Creación</th>
-                    <th className="px-4 py-3">Sede de Exhibición</th>
-                    <th className="px-4 py-3 text-right">Avalúo Histórico</th>
+                    <th scope="col" className="px-5 py-3.5">Placa Oficial</th>
+                    <th scope="col" className="px-5 py-3.5">Obra / Pieza Patrimonial</th>
+                    <th scope="col" className="px-5 py-3.5">Autor / Creador</th>
+                    <th scope="col" className="px-5 py-3.5">Técnica y Dimensiones</th>
+                    <th scope="col" className="px-5 py-3.5">Año</th>
+                    <th scope="col" className="px-5 py-3.5">Sede de Exhibición</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Avalúo Histórico</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {patrimonioData.data?.map((row: any) => (
-                    <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
-                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="hover:underline">
+                    <tr key={row.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-xs">
+                        <Link href={`/dashboard/bienes/detalle?id=${row.id}`} className="text-[#0099FF] hover:underline">
                           {row.placaInventario}
                         </Link>
-                      </td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">
+                      </th>
+                      <td className="px-5 py-3 font-medium text-white">
                         {row.nombreObra}
-                        <span className="block text-[10px] text-slate-500 font-normal">
+                        <span className="block text-[11px] text-[#999999] font-normal">
                           {row.tipoPatrimonio} &bull; Conservación: {row.estadoConservacion}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 font-medium text-slate-800">{row.autor}</td>
-                      <td className="px-4 py-2.5 text-slate-600">
+                      <td className="px-5 py-3 font-medium text-white">{row.autor}</td>
+                      <td className="px-5 py-3 text-[#999999]">
                         {row.tecnica}
                         {row.dimensiones !== 'N/A' && (
-                          <span className="block text-[10px] text-slate-400">Dim: {row.dimensiones}</span>
+                          <span className="block text-[11px] text-[#999999]">Dim: {row.dimensiones}</span>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-slate-700">{row.anioCreacion}</td>
-                      <td className="px-4 py-2.5 text-slate-600">{row.sedeUbicacion}</td>
-                      <td className="px-4 py-2.5 text-right font-mono font-bold text-amber-950">
+                      <td className="px-5 py-3 font-mono text-white">{row.anioCreacion}</td>
+                      <td className="px-5 py-3 text-[#999999]">{row.sedeUbicacion}</td>
+                      <td className="px-5 py-3 text-right font-mono font-semibold text-white">
                         {formatMoney(row.avaluoHistorico)}
                       </td>
                     </tr>
@@ -598,98 +552,85 @@ export default function ReportesPage() {
           </div>
         )}
 
-        {/* 4. VISTA: KARDEX HISTÓRICO */}
         {activeTab === 'kardex' && (
-          <div className="p-5 space-y-5">
+          <div className="p-6 space-y-5">
             <div className="max-w-xl">
-              <span className="text-xs font-semibold text-slate-700 block mb-1">
-                Consulta de Trazabilidad Notarial por Placa:
-              </span>
-              <form onSubmit={consultarKardex} className="flex gap-2">
+              <label htmlFor="kardex-placa" className="text-[13px] font-medium text-white block mb-1.5">
+                Consulta de Trazabilidad Notarial por Placa
+              </label>
+              <form onSubmit={consultarKardex} className="flex gap-2.5">
                 <input
+                  id="kardex-placa"
                   type="text"
                   placeholder="Ej: SEC-CULT-2026-00001"
                   value={kardexPlaca}
                   onChange={(e) => setKardexPlaca(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded bg-white font-mono uppercase focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  className="w-full px-4 py-2.5 text-xs border border-[#262626] rounded-full bg-[#090909] text-white font-mono uppercase placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
                 />
-                <Button
-                  type="submit"
-                  disabled={kardexLoading}
-                  className="shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs h-8 px-3"
-                >
-                  {kardexLoading ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                      Consultando...
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="h-3.5 w-3.5 mr-1.5" />
-                      Consultar Kardex
-                    </>
-                  )}
+                <Button type="submit" variant="primary" size="md" disabled={kardexLoading} isLoading={kardexLoading}>
+                  Consultar Kardex
                 </Button>
               </form>
             </div>
 
             {kardexError && (
-              <div className="p-3 rounded bg-red-50 border border-red-200 text-xs text-red-700">
+              <div role="alert" className="p-3.5 rounded-[12px] bg-[#1C1C1C] border border-[#FB7185]/40 text-xs text-[#FB7185]">
                 {kardexError}
               </div>
             )}
 
             {kardexData && (
               <div className="space-y-4 pt-2">
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="p-4 surface-2 rounded-[15px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div>
-                    <span className="font-mono font-bold text-slate-500 uppercase text-[10px]">
+                    <span className="font-mono font-semibold text-[#999999] uppercase text-[11px]">
                       KARDEX OFICIAL &bull; {kardexData.bien?.placaInventario}
                     </span>
-                    <h2 className="text-base font-bold text-slate-900 mt-0.5">
+                    <h2 className="text-base font-semibold text-white mt-0.5">
                       {kardexData.bien?.nombre}
                     </h2>
-                    <p className="text-slate-600">
+                    <p className="text-[#999999]">
                       Sede Actual: {kardexData.bien?.sedeActual?.nombre} &bull; Categoría: {kardexData.bien?.categoria?.nombre}
                     </p>
                   </div>
                   <div className="text-right font-mono">
-                    <span className="text-[10px] text-slate-500 uppercase block">Eventos Notariales</span>
-                    <span className="text-xl font-bold text-slate-900">{kardexData.totalMovimientos ?? 0}</span>
+                    <span className="text-[11px] text-[#999999] uppercase block">Eventos Notariales</span>
+                    <span className="text-xl font-bold text-white">{kardexData.totalMovimientos ?? 0}</span>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto border border-slate-200 rounded">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+                <div tabIndex={0} role="region" aria-label="Kardex por placa" className="overflow-x-auto border border-[#262626] rounded-[15px]">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <caption className="visually-hidden">Movimientos del bien consultado</caption>
+                    <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                       <tr>
-                        <th className="px-4 py-2.5">Fecha</th>
-                        <th className="px-4 py-2.5">Operación</th>
-                        <th className="px-4 py-2.5">Acta Oficial</th>
-                        <th className="px-4 py-2.5">Origen &rarr; Destino</th>
-                        <th className="px-4 py-2.5">Cuentadante</th>
-                        <th className="px-4 py-2.5">Motivo / Novedad</th>
+                        <th scope="col" className="px-4 py-3">Fecha</th>
+                        <th scope="col" className="px-4 py-3">Operación</th>
+                        <th scope="col" className="px-4 py-3">Acta Oficial</th>
+                        <th scope="col" className="px-4 py-3">Origen &rarr; Destino</th>
+                        <th scope="col" className="px-4 py-3">Cuentadante</th>
+                        <th scope="col" className="px-4 py-3">Motivo / Novedad</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#1A1A1A]">
                       {kardexData.movimientos?.map((m: any) => (
-                        <tr key={m.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-4 py-2 font-mono text-slate-600 text-[11px]">
+                        <tr key={m.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                          <td className="px-4 py-2.5 font-mono text-[#999999]">
                             {formatDate(m.createdAt)}
                           </td>
-                          <td className="px-4 py-2 font-bold text-slate-900 text-[11px]">
+                          <td className="px-4 py-2.5 font-semibold text-white">
                             {m.tipo}
                           </td>
-                          <td className="px-4 py-2 font-mono text-slate-800 text-[11px]">
+                          <td className="px-4 py-2.5 font-mono text-white">
                             {m.numeroActa}
                           </td>
-                          <td className="px-4 py-2 text-slate-700 text-[11px]">
+                          <td className="px-4 py-2.5 text-[#999999]">
                             {m.sedeOrigen?.nombre || 'Almacén'} &rarr; {m.sedeDestino?.nombre || 'Almacén'}
                           </td>
-                          <td className="px-4 py-2 text-slate-600 text-[11px]">
+                          <td className="px-4 py-2.5 text-white">
                             {m.cuentadanteReceptor?.nombreCompleto || m.cuentadanteEntrega?.nombreCompleto || 'Sin cuentadante'}
                           </td>
-                          <td className="px-4 py-2 text-slate-500 text-[11px] max-w-xs truncate">
+                          <td className="px-4 py-2.5 text-[#999999] max-w-xs truncate">
                             {m.motivo || 'Sin observaciones'}
                           </td>
                         </tr>
@@ -701,7 +642,7 @@ export default function ReportesPage() {
             )}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -101,6 +101,7 @@ export async function handleAdminCatalogRoutes(
     if (!created) return jsonError('Error creando sede.', 500, request, env);
 
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'sedes',
       registroId: created.id,
       accion: 'INSERT',
@@ -117,16 +118,28 @@ export async function handleAdminCatalogRoutes(
   if (sedeMatch) {
     const id = sedeMatch[1] ?? '';
     if (request.method === 'GET') {
-      const { errorResponse } = await authenticateRequest(request, env);
-      if (errorResponse) return errorResponse;
-      const rows = (await sql`SELECT * FROM sedes WHERE id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`) as SedeRow[];
+      const { auth, errorResponse } = await authenticateRequest(request, env);
+      if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
+      const rows = (await sql`
+        SELECT * FROM sedes
+        WHERE id = ${id}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as SedeRow[];
       const row = rows[0];
       return row ? jsonOk(mapSede(row), 200, request, env) : jsonError('Sede no encontrada.', 404, request, env);
     }
     if (request.method === 'PATCH') {
       const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN']);
       if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
-      const prevRows = (await sql`SELECT * FROM sedes WHERE id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`) as SedeRow[];
+      const prevRows = (await sql`
+        SELECT * FROM sedes
+        WHERE id = ${id}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as SedeRow[];
       const prev = prevRows[0];
       if (!prev) return jsonError('Sede no encontrada.', 404, request, env);
 
@@ -147,11 +160,13 @@ export async function handleAdminCatalogRoutes(
           responsable_nombre = ${body?.responsableNombre !== undefined ? body.responsableNombre : prev.responsable_nombre},
           is_active = ${body?.isActive !== undefined ? body.isActive : prev.is_active}
         WHERE id = ${id}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
         RETURNING *
       `) as SedeRow[];
       const updated = updatedRows[0] ?? prev;
 
       await writeAuditLog(sql, {
+        empresaId: auth.empresaId,
         tablaAfectada: 'sedes',
         registroId: id,
         accion: 'UPDATE',
@@ -165,12 +180,24 @@ export async function handleAdminCatalogRoutes(
     if (request.method === 'DELETE') {
       const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN']);
       if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
-      const prevRows = (await sql`SELECT * FROM sedes WHERE id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`) as SedeRow[];
+      const prevRows = (await sql`
+        SELECT * FROM sedes
+        WHERE id = ${id}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as SedeRow[];
       const prev = prevRows[0];
       if (!prev) return jsonError('Sede no encontrada.', 404, request, env);
 
-      await sql`UPDATE sedes SET deleted_at = NOW(), is_active = FALSE WHERE id = ${id}::uuid`;
+      await sql`
+        UPDATE sedes
+        SET deleted_at = NOW(), is_active = FALSE
+        WHERE id = ${id}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      `;
       await writeAuditLog(sql, {
+        empresaId: auth.empresaId,
         tablaAfectada: 'sedes',
         registroId: id,
         accion: 'SOFT_DELETE',
@@ -229,6 +256,7 @@ export async function handleAdminCatalogRoutes(
     if (!created) return jsonError('No se pudo crear la categoría.', 500, request, env);
 
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'categorias',
       registroId: created.id,
       accion: 'INSERT',
@@ -318,6 +346,13 @@ export async function handleAdminCatalogRoutes(
     }
 
     const cleanEmail = body.email.toLowerCase().trim();
+    const dupRows = (await sql`
+      SELECT id FROM usuarios WHERE LOWER(email) = ${cleanEmail} AND deleted_at IS NULL LIMIT 1
+    `) as Array<{ id: string }>;
+    if (dupRows[0]) {
+      return jsonError('Ya existe un usuario registrado con ese correo institucional.', 409, request, env, 'CONFLICT');
+    }
+
     const passwordHash = await hashPasswordPbkdf2(body.password);
     const inserted = (await sql`
       INSERT INTO usuarios (
@@ -341,6 +376,7 @@ export async function handleAdminCatalogRoutes(
     if (!created) return jsonError('No se pudo crear el usuario.', 500, request, env);
 
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'usuarios',
       registroId: created.id,
       accion: 'INSERT',
@@ -359,12 +395,24 @@ export async function handleAdminCatalogRoutes(
     if (request.method === 'DELETE') {
       const { auth, errorResponse } = await authenticateRequest(request, env, ['SUPER_ADMIN']);
       if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
-      const prevRows = (await sql`SELECT * FROM usuarios WHERE id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`) as UsuarioRow[];
+      const prevRows = (await sql`
+        SELECT * FROM usuarios
+        WHERE id = ${id}::uuid
+          AND deleted_at IS NULL
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+        LIMIT 1
+      `) as UsuarioRow[];
       const prev = prevRows[0];
       if (!prev) return jsonError('Usuario no encontrado.', 404, request, env);
 
-      await sql`UPDATE usuarios SET deleted_at = NOW(), is_active = FALSE WHERE id = ${id}::uuid`;
+      await sql`
+        UPDATE usuarios
+        SET deleted_at = NOW(), is_active = FALSE
+        WHERE id = ${id}::uuid
+          AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      `;
       await writeAuditLog(sql, {
+        empresaId: auth.empresaId,
         tablaAfectada: 'usuarios',
         registroId: id,
         accion: 'SOFT_DELETE',

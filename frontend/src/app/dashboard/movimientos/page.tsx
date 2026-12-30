@@ -6,15 +6,12 @@ import { Movimiento, Sede, Usuario, Bien } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
+import { TechnicalFlow } from '@/components/ui/TechnicalFlow';
 import { formatDateTime } from '@/lib/utils';
 import {
-  ArrowLeftRight,
   Plus,
-  FileDown,
-  ShieldCheck,
   CheckCircle2,
   Loader2,
-  Hash,
   Download,
   Copy,
 } from 'lucide-react';
@@ -26,7 +23,6 @@ export default function MovimientosPage() {
   const [bienesDisponibles, setBienesDisponibles] = useState<Bien[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Modal Traslado
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBienesIds, setSelectedBienesIds] = useState<string[]>([]);
   const [sedeDestinoId, setSedeDestinoId] = useState('');
@@ -36,7 +32,6 @@ export default function MovimientosPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Modal Éxito
   const [actaGenerada, setActaGenerada] = useState<{ id: string; numeroActa: string; hash: string } | null>(null);
   const [copiadoHash, setCopiadoHash] = useState(false);
 
@@ -129,158 +124,161 @@ export default function MovimientosPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Oficial */}
-      <div className="bg-white border border-slate-200/80 rounded-lg p-4 sm:p-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6">
+      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
                 TRAZABILIDAD Y REGISTRO NOTARIAL
               </span>
-              <span className="text-slate-300">&bull;</span>
-              <span className="text-[11px] font-mono font-semibold text-slate-700">
+              <span className="text-[#262626]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-white">
                 ACTAS SHA-256
               </span>
             </div>
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-1">
-              Traslados y Movimientos de Inventario
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+              Actas y Traslados de Inventario
             </h1>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-[14px] text-[#999999] mt-1">
               Reubicación física de activos entre sedes territoriales y traspaso legal de cuentadantes.
             </p>
           </div>
 
           <Button
-            size="sm"
+            variant="primary"
+            size="md"
             onClick={() => {
               setErrorMsg(null);
               setIsModalOpen(true);
             }}
-            className="w-full md:w-auto bg-[#0B1528] hover:bg-[#162744] text-white font-medium text-xs h-9 shrink-0"
+            icon={<Plus className="w-4 h-4" aria-hidden="true" />}
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
             Generar Traslado Notarial
           </Button>
         </div>
-      </div>
+      </section>
 
-      {/* Terminal de Actas de Movimiento (PC + Móvil) */}
-      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
-        <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-          <span className="font-bold text-slate-800">
+      <TechnicalFlow activeIndex={1} />
+
+      <section className="surface-1 rounded-[20px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#1A1A1A] bg-[#090909]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <span className="font-medium text-white">
             Registro Histórico de Actas Emitidas ({movimientos.length})
           </span>
-          <span className="text-[11px] font-mono text-slate-500">
+          <span className="font-mono text-[#999999]">
             Integridad verificada SHA-256
           </span>
         </div>
 
         {isLoading ? (
-          <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="w-7 h-7 animate-spin text-slate-800" />
-            <p className="text-xs font-semibold text-slate-800">Cargando libro de actas...</p>
+          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
+            <p className="text-xs font-mono text-white">Cargando libro de actas...</p>
           </div>
         ) : movimientos.length === 0 ? (
-          <div className="p-16 text-center text-slate-400 text-xs">
+          <div className="p-16 text-center text-[#999999] text-sm">
             No se registran movimientos ni actas en la base de datos institucional.
           </div>
         ) : (
           <>
-            {/* Vista Móvil */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-[#1A1A1A]">
               {movimientos.map((m) => (
-                <div key={m.id} className="p-4 space-y-2">
+                <div key={m.id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono font-bold text-slate-900 text-xs">
+                      <span className="font-mono font-semibold text-white text-xs">
                         {m.numeroActa}
                       </span>
-                      <p className="text-xs font-medium text-slate-800 mt-0.5">
+                      <p className="text-xs text-[#999999] mt-0.5">
                         {m.sedeOrigen?.nombre || 'Bodega Central'} &rarr;{' '}
-                        <span className="font-bold">{m.sedeDestino?.nombre || m.externoNombre || 'Externo'}</span>
+                        <span className="font-medium text-white">{m.sedeDestino?.nombre || m.externoNombre || 'Externo'}</span>
                       </p>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
-                      {m.tipoMovimiento}
-                    </span>
+                    <Badge variant="default">{m.tipoMovimiento}</Badge>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-[#999999]">
                     <span className="truncate">
                       Entrega: {m.usuarioEntrega?.nombreCompleto}
                     </span>
                     <span className="font-mono shrink-0">{formatDateTime(m.createdAt)}</span>
                   </div>
                   <div className="pt-1 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
+                    <span className="font-mono text-[11px] text-[#999999] bg-[#090909] px-2.5 py-1 rounded-[6px] border border-[#262626]">
                       SHA: {m.hashIntegridad?.substring(0, 10)}...
                     </span>
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleDescargarActa(m.id, m.numeroActa)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium"
+                      icon={<Download className="w-3.5 h-3.5" aria-hidden="true" />}
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Descargar PDF</span>
-                    </button>
+                      Descargar PDF
+                    </Button>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Vista Escritorio */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold font-mono text-[10px] uppercase">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Registro histórico de actas"
+              className="hidden md:block overflow-x-auto"
+            >
+              <table className="w-full text-left text-[13px] border-collapse">
+                <caption className="visually-hidden">
+                  Actas oficiales de traslado y movimiento patrimonial
+                </caption>
+                <thead className="bg-[#090909]/60 border-b border-[#262626] text-[#999999] font-medium font-mono text-[11px] uppercase">
                   <tr>
-                    <th className="px-4 py-3">N° Acta Notarial</th>
-                    <th className="px-4 py-3">Tipo Operación</th>
-                    <th className="px-4 py-3">Fecha y Hora</th>
-                    <th className="px-4 py-3">Origen &rarr; Destino</th>
-                    <th className="px-4 py-3">Entrega / Recibe</th>
-                    <th className="px-4 py-3">Firma Digital SHA-256</th>
-                    <th className="px-4 py-3 text-center">Documento Oficial</th>
+                    <th scope="col" className="px-5 py-3.5">N° Acta Notarial</th>
+                    <th scope="col" className="px-5 py-3.5">Tipo Operación</th>
+                    <th scope="col" className="px-5 py-3.5">Fecha y Hora</th>
+                    <th scope="col" className="px-5 py-3.5">Origen &rarr; Destino</th>
+                    <th scope="col" className="px-5 py-3.5">Entrega / Recibe</th>
+                    <th scope="col" className="px-5 py-3.5">Firma Digital SHA-256</th>
+                    <th scope="col" className="px-5 py-3.5 text-center">Documento PDF</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#1A1A1A]">
                   {movimientos.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-bold text-slate-900 whitespace-nowrap">
+                    <tr key={m.id} className="hover:bg-[#1C1C1C]/70 transition-colors">
+                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-white whitespace-nowrap text-xs">
                         {m.numeroActa}
+                      </th>
+                      <td className="px-5 py-3 whitespace-nowrap">
+                        <Badge variant="default">{m.tipoMovimiento}</Badge>
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
-                          {m.tipoMovimiento}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-slate-500 whitespace-nowrap text-[11px]">
+                      <td className="px-5 py-3 font-mono text-[#999999] whitespace-nowrap text-xs">
                         {formatDateTime(m.createdAt)}
                       </td>
-                      <td className="px-4 py-2.5 text-slate-800 whitespace-nowrap">
+                      <td className="px-5 py-3 text-[#999999] whitespace-nowrap">
                         {m.sedeOrigen?.nombre || 'Bodega Central'} &rarr;{' '}
-                        <span className="font-bold text-slate-900">
+                        <span className="font-medium text-white">
                           {m.sedeDestino?.nombre || m.externoNombre || 'Externo'}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">
-                        <span className="block font-medium text-slate-800">{m.usuarioEntrega?.nombreCompleto}</span>
-                        <span className="block text-[10px] text-slate-400">
+                      <td className="px-5 py-3 whitespace-nowrap">
+                        <span className="block font-medium text-white">{m.usuarioEntrega?.nombreCompleto}</span>
+                        <span className="block text-[11px] text-[#999999]">
                           Recibe: {m.usuarioRecibe?.nombreCompleto || m.externoNombre || 'N/A'}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap" title={m.hashIntegridad}>
-                        <span className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                      <td className="px-5 py-3 font-mono text-[11px] text-[#999999] whitespace-nowrap" title={m.hashIntegridad}>
+                        <span className="bg-[#090909] px-2 py-1 rounded-[6px] border border-[#262626]">
                           {m.hashIntegridad?.substring(0, 12)}...
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-center">
-                        <button
+                      <td className="px-5 py-3 text-center">
+                        <Button
+                          variant="translucent"
+                          size="sm"
                           onClick={() => handleDescargarActa(m.id, m.numeroActa)}
-                          className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-900 px-2 py-1 rounded hover:bg-slate-100 text-xs transition-colors"
+                          icon={<Download className="w-3.5 h-3.5" aria-hidden="true" />}
                         >
-                          <Download className="w-3.5 h-3.5 text-slate-600" />
-                          <span>PDF</span>
-                        </button>
+                          PDF
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -289,7 +287,7 @@ export default function MovimientosPage() {
             </div>
           </>
         )}
-      </div>
+      </section>
 
       {/* Modal Nuevo Traslado */}
       <Modal
@@ -300,52 +298,55 @@ export default function MovimientosPage() {
       >
         <form onSubmit={handleCrearTraslado} className="space-y-4 text-xs">
           {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded">
+            <div role="alert" className="p-3 bg-[#1C1C1C] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
               {errorMsg}
             </div>
           )}
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="font-semibold text-slate-700">
-                Seleccione los Activos a Trasladar:
-              </label>
-              <span className="font-mono text-[11px] text-slate-500">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="font-medium text-white">
+                Seleccione los Activos a Trasladar
+              </span>
+              <span className="font-mono text-[11px] text-[#0099FF]">
                 {selectedBienesIds.length} seleccionados
               </span>
             </div>
-            <div className="max-h-48 overflow-y-auto border border-slate-300 rounded p-2 bg-slate-50 space-y-1">
+            <div className="max-h-48 overflow-y-auto border border-[#262626] rounded-[12px] p-2 bg-[#090909] space-y-1">
               {bienesDisponibles.length === 0 ? (
-                <p className="text-slate-400 italic">No hay bienes disponibles para trasladar.</p>
+                <p className="text-[#999999] p-2">No hay bienes disponibles para trasladar.</p>
               ) : (
                 bienesDisponibles.map((b) => (
                   <label
                     key={b.id}
-                    className="flex items-center gap-2 p-1.5 hover:bg-white rounded cursor-pointer transition-colors"
+                    className="flex items-center gap-2.5 p-2 hover:bg-[#141414] rounded-[8px] cursor-pointer transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={selectedBienesIds.includes(b.id)}
                       onChange={() => handleToggleBien(b.id)}
-                      className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                      className="rounded border-[#262626] bg-[#141414] text-[#0099FF] focus:ring-[#0099FF]"
                     />
-                    <span className="font-mono font-bold text-slate-900 text-xs">{b.placaInventario}</span>
-                    <span className="text-slate-800 truncate">{b.nombre}</span>
-                    <span className="text-slate-400 text-[10px] ml-auto shrink-0">{b.sedeActual?.nombre}</span>
+                    <span className="font-mono font-semibold text-white text-xs">{b.placaInventario}</span>
+                    <span className="text-white truncate">{b.nombre}</span>
+                    <span className="text-[#999999] text-[11px] ml-auto shrink-0">{b.sedeActual?.nombre}</span>
                   </label>
                 ))
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Sede Territorial de Destino *</label>
+              <label htmlFor="traslado-sede" className="block font-medium text-white mb-1.5">
+                Sede Territorial de Destino *
+              </label>
               <select
+                id="traslado-sede"
                 required
                 value={sedeDestinoId}
                 onChange={(e) => setSedeDestinoId(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">-- Seleccionar Sede --</option>
                 {sedes.map((s) => (
@@ -357,11 +358,14 @@ export default function MovimientosPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Funcionario Receptor (Opcional)</label>
+              <label htmlFor="traslado-recibe" className="block font-medium text-white mb-1.5">
+                Funcionario Receptor (Opcional)
+              </label>
               <select
+                id="traslado-recibe"
                 value={usuarioRecibeId}
                 onChange={(e) => setUsuarioRecibeId(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
               >
                 <option value="">-- Dejar en custodia de la Sede --</option>
                 {usuarios.map((u) => (
@@ -374,38 +378,39 @@ export default function MovimientosPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Motivo Institucional del Traslado *</label>
+            <label htmlFor="traslado-motivo" className="block font-medium text-white mb-1.5">
+              Motivo Institucional del Traslado *
+            </label>
             <input
+              id="traslado-motivo"
               type="text"
               required
               placeholder="Ej: Dotación para taller de cuerdas en Casa de la Cultura Norte"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Observaciones Notariales de Entrega</label>
+            <label htmlFor="traslado-obs" className="block font-medium text-white mb-1.5">
+              Observaciones Notariales de Entrega
+            </label>
             <textarea
+              id="traslado-obs"
               rows={2}
               placeholder="Estado de los empaques, transporte o condición física..."
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 border border-[#262626] rounded-[10px] bg-[#090909] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
-            <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#1A1A1A]">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              size="sm"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
-            >
+            <Button type="submit" variant="primary" disabled={isSubmitting} size="sm">
               {isSubmitting ? 'Firmando Acta...' : 'Emitir Acta de Traslado'}
             </Button>
           </div>
@@ -421,43 +426,44 @@ export default function MovimientosPage() {
           description="Documento oficial firmado electrónicamente y almacenado en el repositorio inmutable."
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="p-3.5 bg-[#1C1C1C] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0" aria-hidden="true" />
               <div>
-                <p className="font-bold text-emerald-900">Acta Oficial Generada Exitosamente</p>
-                <p className="text-[11px] text-emerald-800">
-                  Consecutivo Notarial: <strong className="font-mono">{actaGenerada.numeroActa}</strong>
+                <p className="font-semibold text-white">Acta Oficial Generada Exitosamente</p>
+                <p className="text-[11px] text-[#999999] mt-0.5">
+                  Consecutivo Notarial: <strong className="font-mono text-white">{actaGenerada.numeroActa}</strong>
                 </p>
               </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded p-3 space-y-1">
+            <div className="bg-[#090909] border border-[#262626] rounded-[12px] p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-700">Firma Criptográfica SHA-256:</span>
+                <span className="font-medium text-white">Firma Criptográfica SHA-256</span>
                 <button
+                  type="button"
                   onClick={() => copiarHash(actaGenerada.hash)}
-                  className="text-slate-600 hover:text-slate-900 font-medium text-[11px] flex items-center gap-1"
+                  className="text-[#0099FF] hover:underline font-medium text-[11px] flex items-center gap-1"
                 >
-                  <Copy className="w-3 h-3" />
-                  {copiadoHash ? 'Copiado!' : 'Copiar'}
+                  <Copy className="w-3 h-3" aria-hidden="true" />
+                  {copiadoHash ? 'Copiado' : 'Copiar'}
                 </button>
               </div>
-              <p className="font-mono text-[10px] text-slate-800 bg-white p-2 rounded border border-slate-200 break-all select-all">
+              <p className="font-mono text-[11px] text-white bg-[#141414] p-2.5 rounded-[8px] border border-[#262626] break-all select-all">
                 {actaGenerada.hash}
               </p>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={() => setActaGenerada(null)}>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <Button variant="secondary" size="sm" onClick={() => setActaGenerada(null)}>
                 Cerrar
               </Button>
               <Button
+                variant="primary"
                 size="sm"
                 onClick={() => handleDescargarActa(actaGenerada.id, actaGenerada.numeroActa)}
-                className="bg-slate-900 hover:bg-slate-800 text-white font-medium"
+                icon={<Download className="w-3.5 h-3.5" aria-hidden="true" />}
               >
-                <Download className="w-3.5 h-3.5 mr-1.5" />
-                Descargar Acta Oficial en PDF
+                Descargar Acta Oficial PDF
               </Button>
             </div>
           </div>

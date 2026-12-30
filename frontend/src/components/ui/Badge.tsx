@@ -6,21 +6,21 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Badge({ className, variant = 'default', children, ...props }: BadgeProps) {
-  const variants = {
-    default: 'bg-slate-100 text-slate-800 border-slate-200',
-    success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    warning: 'bg-amber-50 text-amber-800 border-amber-200',
-    danger: 'bg-rose-50 text-rose-800 border-rose-200',
-    info: 'bg-cultura-50 text-cultura-800 border-cultura-200',
-    cultural: 'bg-patrimonio-50 text-patrimonio-700 border-patrimonio-100',
-    neutral: 'bg-slate-50 text-slate-600 border-slate-200',
-    outline: 'bg-transparent text-slate-700 border-slate-300',
+  const variants: Record<NonNullable<BadgeProps['variant']>, string> = {
+    default: 'bg-[#1C1C1C] text-white border-[#262626]',
+    neutral: 'bg-[#141414] text-[#999999] border-[#262626]',
+    outline: 'bg-[#141414] text-white border-[#262626]',
+    success: 'bg-[#141414] text-[#4ADE80] border-[#22C55E]/35',
+    warning: 'bg-[#141414] text-[#FBBF24] border-[#F59E0B]/35',
+    danger: 'bg-[#141414] text-[#FB7185] border-[#FB7185]/35',
+    info: 'bg-[#141414] text-[#0099FF] border-[#0099FF]/35',
+    cultural: 'bg-[#1C1C1C] text-[#E9D5FF] border-[#D44DF0]/40',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border tracking-wide select-none',
+        'inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-mono font-medium border tracking-[-0.01em] select-none whitespace-nowrap',
         variants[variant],
         className
       )}

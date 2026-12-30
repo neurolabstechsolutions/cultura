@@ -41,10 +41,37 @@ export async function handleAuthRoutes(
           SELECT * FROM usuarios
           WHERE (LOWER(email) = ${identifier} OR LOWER(COALESCE(username, '')) = ${identifier})
             AND deleted_at IS NULL
-          LIMIT 1
         `) as UsuarioRow[]);
 
-    const user = rows[0];
+    let user: UsuarioRow | undefined;
+    let passwordAlreadyVerified = false;
+    if (rows.length === 1) {
+      user = rows[0];
+    } else if (rows.length > 1) {
+      const matched: UsuarioRow[] = [];
+      for (const candidate of rows) {
+        if (!candidate.is_active) continue;
+        if (candidate.locked_until && new Date(candidate.locked_until).getTime() > Date.now()) continue;
+        if (await verifyPasswordPbkdf2(password, candidate.password_hash)) {
+          matched.push(candidate);
+        }
+      }
+      if (matched.length === 0) {
+        return jsonError('Credenciales incorrectas o cuenta inactiva.', 401, request, env, 'UNAUTHORIZED');
+      }
+      if (matched.length > 1) {
+        return jsonError(
+          'Existen múltiples entidades con ese usuario. Ingrese su correo institucional completo.',
+          409,
+          request,
+          env,
+          'AMBIGUOUS_USER',
+        );
+      }
+      user = matched[0];
+      passwordAlreadyVerified = true;
+    }
+
     if (!user || !user.is_active) {
       return jsonError('Credenciales incorrectas o cuenta inactiva.', 401, request, env, 'UNAUTHORIZED');
     }
@@ -62,7 +89,7 @@ export async function handleAuthRoutes(
       );
     }
 
-    const valid = await verifyPasswordPbkdf2(password, user.password_hash);
+    const valid = passwordAlreadyVerified || (await verifyPasswordPbkdf2(password, user.password_hash));
     if (!valid) {
       const attempts = Number(user.failed_login_attempts ?? 0) + 1;
       const lockedUntil = attempts >= 5 ? new Date(Date.now() + 30 * 60 * 1000).toISOString() : null;

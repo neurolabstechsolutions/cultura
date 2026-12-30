@@ -89,14 +89,16 @@ export async function handlePazYSalvoRoutes(
   // Consulta preventiva de custodia
   const consultarMatch = pathname.match(/^\/api\/v1\/paz-y-salvo\/consultar\/([0-9a-fA-F-]+)$/);
   if (consultarMatch && request.method === 'GET') {
-    const { errorResponse } = await authenticateRequest(request, env);
-    if (errorResponse) return errorResponse;
+    const { auth, errorResponse } = await authenticateRequest(request, env);
+    if (errorResponse || !auth) return errorResponse ?? jsonError('No autorizado.', 401, request, env);
     const userId = consultarMatch[1] ?? '';
 
     const uRows = (await sql`
       SELECT id, nombre_completo, numero_documento, cargo, dependencia, email, is_active
       FROM usuarios
-      WHERE id = ${userId}::uuid AND deleted_at IS NULL
+      WHERE id = ${userId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
       LIMIT 1
     `) as Array<Record<string, unknown>>;
     const usuario = uRows[0];
@@ -108,6 +110,7 @@ export async function handlePazYSalvoRoutes(
       JOIN sedes s ON s.id = b.sede_actual_id
       JOIN categorias c ON c.id = b.categoria_id
       WHERE b.cuentadante_actual_id = ${userId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR b.empresa_id = ${auth.empresaId}::uuid)
         AND b.estado_operativo <> 'DADO_DE_BAJA'
         AND b.deleted_at IS NULL
       ORDER BY b.nombre ASC
@@ -157,7 +160,11 @@ export async function handlePazYSalvoRoutes(
 
     const uRows = (await sql`
       SELECT id, nombre_completo, numero_documento, cargo, dependencia
-      FROM usuarios WHERE id = ${userId}::uuid AND deleted_at IS NULL LIMIT 1
+      FROM usuarios
+      WHERE id = ${userId}::uuid
+        AND deleted_at IS NULL
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
+      LIMIT 1
     `) as Array<Record<string, unknown>>;
     const usuario = uRows[0];
     if (!usuario) return jsonError('Usuario no encontrado.', 404, request, env);
@@ -166,6 +173,7 @@ export async function handlePazYSalvoRoutes(
       SELECT COUNT(*)::int AS total
       FROM bienes
       WHERE cuentadante_actual_id = ${userId}::uuid
+        AND (${auth.empresaId}::uuid IS NULL OR empresa_id = ${auth.empresaId}::uuid)
         AND estado_operativo <> 'DADO_DE_BAJA'
         AND deleted_at IS NULL
     `) as Array<{ total: number }>;
@@ -187,6 +195,7 @@ export async function handlePazYSalvoRoutes(
     const hashIntegridad = await sha256Hex(`${numeroCertificado}|${fechaEmision}|${userId}|${auth.userId}|PAZ_Y_SALVO`);
 
     await writeAuditLog(sql, {
+      empresaId: auth.empresaId,
       tablaAfectada: 'paz_y_salvo',
       registroId: userId,
       accion: 'INSERT',
