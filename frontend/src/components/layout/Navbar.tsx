@@ -29,7 +29,7 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
       : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 h-14 bg-[#000000]/95 backdrop-blur-md border-b border-white/[0.12] shrink-0 z-20">
+    <header className="sticky top-0 h-14 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shrink-0 z-20">
       <div className="h-full px-4 sm:px-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {onOpenMobileMenu && (
@@ -37,23 +37,22 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
               type="button"
               onClick={onOpenMobileMenu}
               aria-label="Abrir menú lateral"
-              className="w-10 h-10 rounded-full bg-[#141414] border border-white/[0.12] text-white hover:bg-[#1F1F1F] flex items-center justify-center lg:hidden shrink-0"
+              className="w-9 h-9 rounded-md bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC] flex items-center justify-center lg:hidden shrink-0"
             >
               <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="hidden sm:inline-flex items-center font-mono text-[11px] font-medium text-[#999999] bg-[#141414] px-2.5 py-1 rounded-[6px] border border-white/[0.12] shrink-0">
+            <span className="hidden sm:inline-flex items-center font-mono text-[11px] font-semibold text-[#334155] bg-[#F1F5F9] px-2.5 py-1 rounded border border-[#E2E8F0] shrink-0">
               {empresa?.nit ? `NIT ${empresa.nit}` : 'SICP · COLOMBIA'}
             </span>
-            <span className="text-[14px] font-semibold text-white tracking-[-0.02em] truncate">
+            <span className="font-display text-[14px] font-bold text-[#0F172A] tracking-[-0.02em] truncate">
               {empresa?.razonSocial || 'Secretaría de Cultura'}
             </span>
           </div>
         </div>
 
-        {/* Pestañas rápidas en top-nav 56px: activa elevada a surface-2 (#1F1F1F) */}
-        <nav aria-label="Navegación rápida superior" className="hidden xl:flex items-center gap-1">
+        <nav aria-label="Navegación rápida superior" className="hidden xl:flex items-center gap-1 p-1 rounded-md bg-[#F1F5F9] border border-[#E2E8F0]">
           {quickTabs.map((tab) => {
             const active = isTabActive(tab.href);
             return (
@@ -62,13 +61,13 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors inline-flex items-center gap-1.5',
+                  'relative px-3 py-1 rounded text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5',
                   active
-                    ? 'bg-[#1F1F1F] text-white border border-white/[0.12]'
-                    : 'bg-[#000000] text-[#999999] hover:text-white'
+                    ? 'bg-white text-[#0F172A] shadow-sm'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 )}
               >
-                {active && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+                {active && <span className="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" aria-hidden="true" />}
                 <span>{tab.label}</span>
               </Link>
             );
@@ -78,25 +77,25 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           {user?.rol && (
             <div
-              className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1F1F1F] border border-white/[0.12] text-white text-[12px] font-mono font-medium"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-mono font-semibold"
               title="Rol RBAC activo en sesión"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" aria-hidden="true" />
               <span>{user.rol}</span>
             </div>
           )}
 
           <Link
             href="/validar-paz-y-salvo"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4 min-h-[36px] px-1"
+            className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1D4ED8] hover:underline underline-offset-4 min-h-[34px] px-1"
             aria-label="Validación QR de Paz y Salvo"
           >
             <QrCode className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Validación QR</span>
           </Link>
 
-          <div className="hidden sm:flex items-center gap-1.5 text-[12px] font-mono text-[#999999] pl-2 border-l border-white/[0.12]">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+          <div className="hidden sm:flex items-center gap-1.5 text-[11.5px] font-mono font-medium text-[#047857] pl-3 border-l border-[#E2E8F0]">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#059669]" aria-hidden="true" />
             <span>En línea</span>
           </div>
         </div>

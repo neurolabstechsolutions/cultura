@@ -82,28 +82,28 @@ export default function BienesListPage() {
 
   return (
     <div className="space-y-6">
-      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+      <section className="surface-1 rounded-[10px] p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#64748B] tracking-[0.04em]">
                 REGISTRO PATRIMONIAL Y FISCAL
               </span>
-              <span className="text-white/25" aria-hidden="true">&bull;</span>
-              <span className="text-[11px] font-mono font-medium text-white">
+              <span className="text-[#CBD5E1]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-[#0F172A]">
                 PLACAS CONSECUTIVAS SEC-CULT
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.025em] mt-1">
               Inventario de Bienes
             </h1>
-            <p className="text-[14px] text-[#999999] mt-1">
+            <p className="text-[14px] text-[#64748B] mt-1">
               Registro público de activos devolutivos, consumibles y patrimonio cultural.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <span className="font-mono text-xs font-medium text-white bg-[#1F1F1F] px-3.5 py-2 rounded-full shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]">
+            <span className="font-mono text-xs font-medium text-[#0F172A] bg-[#F1F5F9] px-3.5 py-2 rounded-full shadow-sm">
               {total} Activos
             </span>
             <Link href="/dashboard/bienes/nuevo">
@@ -115,14 +115,14 @@ export default function BienesListPage() {
         </div>
       </section>
 
-      <section className="surface-1 rounded-[20px] overflow-hidden">
+      <section className="surface-1 rounded-[10px] overflow-hidden">
         {/* Filtros integrados */}
-        <div className="p-4 sm:p-5 border-b border-white/[0.12] bg-[#000000]/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
+        <div className="p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#F8FAFC] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
           <div className="sm:col-span-2 lg:col-span-5 relative">
             <label htmlFor="bienes-search" className="visually-hidden">
               Buscar activo por placa, serial, nombre o marca
             </label>
-            <Search className="w-4 h-4 text-[#999999] absolute left-3.5 top-2.5" aria-hidden="true" />
+            <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-2.5" aria-hidden="true" />
             <input
               id="bienes-search"
               type="text"
@@ -132,7 +132,7 @@ export default function BienesListPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-3.5 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF] focus-visible:ring-1 focus-visible:ring-[#0099FF]"
+              className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8] focus-visible:ring-1 focus-visible:ring-[#2563EB]"
             />
           </div>
 
@@ -145,7 +145,7 @@ export default function BienesListPage() {
                 setSelectedSede(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] text-[#0F172A] font-medium focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             >
               <option value="">Todas las Sedes</option>
               {sedes.map((s) => (
@@ -165,7 +165,7 @@ export default function BienesListPage() {
                 setSelectedCategoria(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] text-[#0F172A] font-medium focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             >
               <option value="">Todas las Categorías</option>
               {categorias.map((c) => (
@@ -185,7 +185,7 @@ export default function BienesListPage() {
                 setSelectedEstadoOp(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white font-medium focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3 py-2.5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] text-[#0F172A] font-medium focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             >
               <option value="">Todos los Estados</option>
               <option value="DISPONIBLE">DISPONIBLE</option>
@@ -198,30 +198,30 @@ export default function BienesListPage() {
         </div>
 
         {isLoading ? (
-          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
-            <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
-            <p className="text-xs font-mono text-white">Cargando inventario público...</p>
+          <div className="p-16 text-center text-[#64748B] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="w-7 h-7 animate-spin text-[#1D4ED8]" aria-hidden="true" />
+            <p className="text-xs font-mono text-[#0F172A]">Cargando inventario público...</p>
           </div>
         ) : bienes.length === 0 ? (
-          <div className="p-16 text-center text-[#999999] text-sm">
+          <div className="p-16 text-center text-[#64748B] text-sm">
             No se encontraron bienes con los criterios de búsqueda seleccionados.
           </div>
         ) : (
           <>
             {/* Vista móvil */}
-            <div className="md:hidden divide-y divide-white/[0.12]">
+            <div className="md:hidden divide-y divide-[#E2E8F0]">
               {bienes.map((b) => (
                 <div key={b.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="font-mono font-semibold text-white text-xs">
+                      <span className="font-mono font-semibold text-[#0F172A] text-xs">
                         {b.placaInventario}
                       </span>
-                      <p className="text-sm font-medium text-white mt-0.5 leading-snug">
+                      <p className="text-sm font-medium text-[#0F172A] mt-0.5 leading-snug">
                         {b.nombre}
                       </p>
                       {(b.marca || b.modelo || b.serialFabricante) && (
-                        <p className="text-xs text-[#999999] mt-0.5">
+                        <p className="text-xs text-[#64748B] mt-0.5">
                           {[b.marca, b.modelo, b.serialFabricante ? `SN: ${b.serialFabricante}` : '']
                             .filter(Boolean)
                             .join(' • ')}
@@ -231,11 +231,11 @@ export default function BienesListPage() {
                     <EstadoBadge estado={b.estadoOperativo} />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#999999]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
                     <span className="truncate">
                       {b.categoria?.nombre} &bull; {b.sedeActual?.nombre}
                     </span>
-                    <span className="font-mono font-semibold text-white">
+                    <span className="font-mono font-semibold text-[#0F172A]">
                       {formatMoney(b.valorAdquisicion)}
                     </span>
                   </div>
@@ -244,14 +244,14 @@ export default function BienesListPage() {
                     <button
                       type="button"
                       onClick={() => handleDescargarEtiqueta(b.id, b.placaInventario)}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#1F1F1F] text-xs font-medium text-white hover:bg-[#2A2A2A]"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#F1F5F9] text-xs font-medium text-[#0F172A] hover:bg-[#E2E8F0]"
                     >
                       <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Etiqueta QR</span>
                     </button>
                     <Link
                       href={`/dashboard/bienes/detalle?id=${b.id}`}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white text-black text-xs font-medium hover:bg-white/90"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] shadow-sm"
                     >
                       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Ver Ficha</span>
@@ -272,7 +272,7 @@ export default function BienesListPage() {
                 <caption className="visually-hidden">
                   Catálogo maestro de inventario de bienes de la Secretaría de Cultura
                 </caption>
-                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Placa Institucional</th>
                     <th scope="col" className="px-5 py-3.5">Nombre del Activo</th>
@@ -283,33 +283,33 @@ export default function BienesListPage() {
                     <th scope="col" className="px-5 py-3.5 text-center">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.12]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {bienes.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
-                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs whitespace-nowrap">
+                    <tr key={b.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <th scope="row" className="px-5 py-3 font-mono font-semibold text-[#0F172A] text-xs whitespace-nowrap">
                         {b.placaInventario}
                       </th>
-                      <td className="px-5 py-3 font-medium text-white">
+                      <td className="px-5 py-3 font-medium text-[#0F172A]">
                         {b.nombre}
                         {(b.marca || b.modelo || b.serialFabricante) && (
-                          <span className="block text-[11px] text-[#999999] font-normal">
+                          <span className="block text-[11px] text-[#64748B] font-normal">
                             {[b.marca, b.modelo, b.serialFabricante ? `SN: ${b.serialFabricante}` : '']
                               .filter(Boolean)
                               .join(' • ')}
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-3 text-white">
+                      <td className="px-5 py-3 text-[#0F172A]">
                         <span className="font-medium">{b.categoria?.nombre}</span>
-                        <span className="block text-[11px] font-mono text-[#999999]">{b.categoria?.tipoBien}</span>
+                        <span className="block text-[11px] font-mono text-[#64748B]">{b.categoria?.tipoBien}</span>
                       </td>
-                      <td className="px-5 py-3 text-[#999999]">
+                      <td className="px-5 py-3 text-[#64748B]">
                         {b.sedeActual?.nombre}
                       </td>
                       <td className="px-5 py-3">
                         <EstadoBadge estado={b.estadoOperativo} />
                       </td>
-                      <td className="px-5 py-3 text-right font-mono text-white font-medium whitespace-nowrap">
+                      <td className="px-5 py-3 text-right font-mono text-[#0F172A] font-medium whitespace-nowrap">
                         {formatMoney(b.valorAdquisicion)}
                       </td>
                       <td className="px-5 py-3 text-center">
@@ -318,14 +318,14 @@ export default function BienesListPage() {
                             type="button"
                             onClick={() => handleDescargarEtiqueta(b.id, b.placaInventario)}
                             aria-label={`Descargar etiqueta QR de ${b.placaInventario}`}
-                            className="w-8 h-8 rounded-full bg-[#1F1F1F] text-white hover:bg-[#2A2A2A] flex items-center justify-center transition-colors"
+                            className="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0] flex items-center justify-center transition-colors"
                           >
                             <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                           <Link
                             href={`/dashboard/bienes/detalle?id=${b.id}`}
                             aria-label={`Ver ficha técnica de ${b.placaInventario}`}
-                            className="w-8 h-8 rounded-full bg-[#1F1F1F] text-[#0099FF] hover:bg-[#2A2A2A] flex items-center justify-center transition-colors"
+                            className="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#1D4ED8] hover:bg-[#E2E8F0] flex items-center justify-center transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                           </Link>
@@ -340,8 +340,8 @@ export default function BienesListPage() {
         )}
 
         {/* Paginador */}
-        <div className="px-5 py-4 border-t border-white/[0.12] bg-[#000000]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <span className="text-[#999999] font-mono">
+        <div className="px-5 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <span className="text-[#64748B] font-mono">
             Mostrando {bienes.length} de {total} activos &bull; Página {page} de {totalPages}
           </span>
 

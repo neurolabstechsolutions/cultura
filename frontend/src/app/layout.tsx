@@ -14,16 +14,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="dark">
+    <html lang="es">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700&family=Syne:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#000000] font-sans antialiased text-white selection:bg-[#0099FF]/30 selection:text-white">
+      <body className="min-h-screen bg-[#F8FAFC] font-sans antialiased text-[#0F172A] selection:bg-[#1D4ED8]/15 selection:text-[#0F172A]">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

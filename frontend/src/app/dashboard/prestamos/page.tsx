@@ -123,22 +123,22 @@ export default function PrestamosPage() {
 
   return (
     <div className="space-y-6">
-      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+      <section className="surface-1 rounded-[10px] p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#64748B] tracking-[0.04em]">
                 CONTROL DE CUSTODIA TEMPORAL
               </span>
-              <span className="text-white/25" aria-hidden="true">&bull;</span>
-              <span className="text-[11px] font-mono font-medium text-white">
+              <span className="text-[#CBD5E1]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-[#0F172A]">
                 SEMÁFORO 24 HORAS
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.025em] mt-1">
               Préstamos y Semáforo Notarial
             </h1>
-            <p className="text-[14px] text-[#999999] mt-1">
+            <p className="text-[14px] text-[#64748B] mt-1">
               Monitoreo estricto de instrumentos, equipos y obras prestadas a terceros para eventos culturales.
             </p>
           </div>
@@ -157,79 +157,79 @@ export default function PrestamosPage() {
         </div>
       </section>
 
-      <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div className="border-b border-white/[0.12] bg-[#000000]/40 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] grid grid-cols-1 sm:grid-cols-3 text-xs">
+      <section className="surface-1 rounded-[10px] overflow-hidden">
+        <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 text-xs">
           <div className="p-5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] font-mono uppercase font-medium text-[#4ADE80] block">
+              <span className="text-[11px] font-mono uppercase font-medium text-[#047857] block">
                 01 &bull; Término Vigente (&gt; 24h)
               </span>
-              <span className="text-2xl font-bold font-mono text-white mt-1 block">
+              <span className="text-2xl font-bold font-mono text-[#0F172A] mt-1 block">
                 {resumen.verde} activos
               </span>
-              <span className="text-xs text-[#999999]">Dentro del plazo convenido</span>
+              <span className="text-xs text-[#64748B]">Dentro del plazo convenido</span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-[#1F1F1F] text-[#4ADE80] flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#F1F5F9] text-[#047857] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               V
             </div>
           </div>
 
           <div className="p-5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] font-mono uppercase font-medium text-[#FBBF24] block">
+              <span className="text-[11px] font-mono uppercase font-medium text-[#B45309] block">
                 02 &bull; Alerta Preventiva (&le; 24h)
               </span>
-              <span className="text-2xl font-bold font-mono text-white mt-1 block">
+              <span className="text-2xl font-bold font-mono text-[#0F172A] mt-1 block">
                 {resumen.amarillo} activos
               </span>
-              <span className="text-xs text-[#999999]">Vencimiento en curso hoy</span>
+              <span className="text-xs text-[#64748B]">Vencimiento en curso hoy</span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-[#1F1F1F] text-[#FBBF24] flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#F1F5F9] text-[#B45309] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               A
             </div>
           </div>
 
           <div className="p-5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] font-mono uppercase font-medium text-[#FB7185] block">
+              <span className="text-[11px] font-mono uppercase font-medium text-[#DC2626] block">
                 03 &bull; Plazo Vencido (En Mora)
               </span>
-              <span className="text-2xl font-bold font-mono text-white mt-1 block">
+              <span className="text-2xl font-bold font-mono text-[#0F172A] mt-1 block">
                 {resumen.rojo} activos
               </span>
-              <span className="text-xs text-[#999999]">Requiere reintegro inmediato</span>
+              <span className="text-xs text-[#64748B]">Requiere reintegro inmediato</span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-[#1F1F1F] text-[#FB7185] flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#F1F5F9] text-[#DC2626] flex items-center justify-center font-mono font-bold text-xs shrink-0">
               R
             </div>
           </div>
         </div>
 
         {isLoading ? (
-          <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
-            <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
-            <p className="text-xs font-mono text-white">Calculando términos y semáforo notarial...</p>
+          <div className="p-16 text-center text-[#64748B] flex flex-col items-center justify-center gap-2.5">
+            <Loader2 className="w-7 h-7 animate-spin text-[#1D4ED8]" aria-hidden="true" />
+            <p className="text-xs font-mono text-[#0F172A]">Calculando términos y semáforo notarial...</p>
           </div>
         ) : prestamos.length === 0 ? (
-          <div className="p-16 text-center text-[#999999] text-sm">
+          <div className="p-16 text-center text-[#64748B] text-sm">
             No hay préstamos temporales activos en este momento. Todos los bienes están en sede o almacén.
           </div>
         ) : (
           <>
-            <div className="md:hidden divide-y divide-white/[0.12]">
+            <div className="md:hidden divide-y divide-[#E2E8F0]">
               {prestamos.map((item) => {
                 const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
                 return (
                   <div key={item.movimientoId} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono font-semibold text-white text-xs">
+                        <span className="font-mono font-semibold text-[#0F172A] text-xs">
                           {item.numeroActa}
                         </span>
-                        <p className="text-sm font-medium text-white mt-0.5">
+                        <p className="text-sm font-medium text-[#0F172A] mt-0.5">
                           {item.solicitante || 'Funcionario'}
                         </p>
-                        <p className="text-xs text-[#999999]">
+                        <p className="text-xs text-[#64748B]">
                           C.C. {item.documento} &bull; {item.eventoMotivo || 'Evento Cultural'}
                         </p>
                       </div>
@@ -246,17 +246,17 @@ export default function PrestamosPage() {
                       </Badge>
                     </div>
 
-                    <div className="text-xs text-white space-y-1 bg-[#000000] p-3 rounded-[10px] border border-white/[0.12]">
+                    <div className="text-xs text-[#0F172A] space-y-1 bg-white p-3 rounded-[10px] border border-[#E2E8F0]">
                       {item.bienes.map((b) => (
                         <div key={b.placa} className="truncate">
-                          <span className="font-mono font-semibold text-white mr-2">{b.placa}</span>
-                          <span className="text-[#999999]">{b.nombre}</span>
+                          <span className="font-mono font-semibold text-[#0F172A] mr-2">{b.placa}</span>
+                          <span className="text-[#64748B]">{b.nombre}</span>
                         </div>
                       ))}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="font-mono text-xs text-[#999999]">
+                      <span className="font-mono text-xs text-[#64748B]">
                         Límite: {limitDate ? formatDateTime(limitDate) : 'N/A'}
                       </span>
                       <Button
@@ -279,7 +279,7 @@ export default function PrestamosPage() {
             <div tabIndex={0} role="region" aria-label="Tabla de préstamos vigentes" className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-[13px] border-collapse">
                 <caption className="visually-hidden">Préstamos temporales vigentes y su semáforo de retorno</caption>
-                <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Semáforo</th>
                     <th scope="col" className="px-5 py-3.5">Acta de Préstamo</th>
@@ -290,11 +290,11 @@ export default function PrestamosPage() {
                     <th scope="col" className="px-5 py-3.5 text-center">Acción</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.12]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {prestamos.map((item) => {
                     const limitDate = item.fechaLimite || (item as { fechaLimiteDevolucion?: string }).fechaLimiteDevolucion || '';
                     return (
-                      <tr key={item.movimientoId} className="hover:bg-[#1F1F1F]/70 transition-colors">
+                      <tr key={item.movimientoId} className="hover:bg-[#F8FAFC] transition-colors">
                         <td className="px-5 py-3.5">
                           <Badge
                             variant={
@@ -312,27 +312,27 @@ export default function PrestamosPage() {
                                 : 'VERDE (VIGENTE)'}
                           </Badge>
                         </td>
-                        <th scope="row" className="px-5 py-3.5 font-mono font-semibold text-white text-xs">
+                        <th scope="row" className="px-5 py-3.5 font-mono font-semibold text-[#0F172A] text-xs">
                           {item.numeroActa}
                         </th>
                         <td className="px-5 py-3.5">
                           <div className="space-y-0.5">
                             {item.bienes.map((b) => (
-                              <div key={b.placa} className="text-white text-xs">
+                              <div key={b.placa} className="text-[#0F172A] text-xs">
                                 <span className="font-mono font-semibold mr-1.5">{b.placa}</span>
-                                <span className="text-[#999999]">{b.nombre}</span>
+                                <span className="text-[#64748B]">{b.nombre}</span>
                               </div>
                             ))}
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 text-white">
+                        <td className="px-5 py-3.5 text-[#0F172A]">
                           <span className="font-medium block">{item.solicitante || 'Funcionario'}</span>
-                          <span className="font-mono text-[11px] text-[#999999]">C.C. {item.documento}</span>
+                          <span className="font-mono text-[11px] text-[#64748B]">C.C. {item.documento}</span>
                         </td>
-                        <td className="px-5 py-3.5 text-[#999999] max-w-xs truncate">
+                        <td className="px-5 py-3.5 text-[#64748B] max-w-xs truncate">
                           {item.eventoMotivo || 'Préstamo para evento'}
                         </td>
-                        <td className="px-5 py-3.5 font-mono text-white text-xs">
+                        <td className="px-5 py-3.5 font-mono text-[#0F172A] text-xs">
                           {limitDate ? formatDateTime(limitDate) : 'N/A'}
                         </td>
                         <td className="px-5 py-3.5 text-center">
@@ -366,21 +366,21 @@ export default function PrestamosPage() {
       >
         <form onSubmit={handleCrearPrestamo} className="space-y-4 text-xs">
           {errorMsg && (
-            <div role="alert" className="p-3 bg-[#1F1F1F] border border-[#FB7185]/40 text-[#FB7185] rounded-[10px]">
+            <div role="alert" className="p-3 bg-[#F1F5F9] border border-[#FECACA] text-[#DC2626] rounded-[10px]">
               {errorMsg}
             </div>
           )}
 
           <div>
-            <span className="block font-medium text-white mb-1.5">
+            <span className="block font-medium text-[#0F172A] mb-1.5">
               Seleccionar Activos Disponibles
             </span>
-            <div className="max-h-40 overflow-y-auto border border-white/[0.12] rounded-[12px] p-2 bg-[#000000] space-y-1">
+            <div className="max-h-40 overflow-y-auto border border-[#E2E8F0] rounded-lg p-2 bg-white space-y-1">
               {bienesDisponibles.length === 0 ? (
-                <p className="text-[#999999] p-2">No hay bienes con estado DISPONIBLE.</p>
+                <p className="text-[#64748B] p-2">No hay bienes con estado DISPONIBLE.</p>
               ) : (
                 bienesDisponibles.map((b) => (
-                  <label key={b.id} className="flex items-center gap-2 p-1.5 hover:bg-[#141414] rounded-[8px] cursor-pointer">
+                  <label key={b.id} className="flex items-center gap-2 p-1.5 hover:bg-white rounded-[8px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={selectedBienesIds.includes(b.id)}
@@ -388,10 +388,10 @@ export default function PrestamosPage() {
                         if (e.target.checked) setSelectedBienesIds([...selectedBienesIds, b.id]);
                         else setSelectedBienesIds(selectedBienesIds.filter((id) => id !== b.id));
                       }}
-                      className="rounded border-white/[0.12] bg-[#141414] text-[#0099FF]"
+                      className="rounded border-[#E2E8F0] bg-white text-[#1D4ED8]"
                     />
-                    <span className="font-mono font-semibold text-white">{b.placaInventario}</span>
-                    <span className="text-[#999999] truncate">{b.nombre}</span>
+                    <span className="font-mono font-semibold text-[#0F172A]">{b.placaInventario}</span>
+                    <span className="text-[#64748B] truncate">{b.nombre}</span>
                   </label>
                 ))
               )}
@@ -400,7 +400,7 @@ export default function PrestamosPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="prest-nombre" className="block font-medium text-white mb-1.5">Nombre del Responsable / Tercero *</label>
+              <label htmlFor="prest-nombre" className="block font-medium text-[#0F172A] mb-1.5">Nombre del Responsable / Tercero *</label>
               <input
                 id="prest-nombre"
                 type="text"
@@ -408,11 +408,11 @@ export default function PrestamosPage() {
                 placeholder="Nombre completo"
                 value={externoNombre}
                 onChange={(e) => setExternoNombre(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
             <div>
-              <label htmlFor="prest-doc" className="block font-medium text-white mb-1.5">Cédula / Documento *</label>
+              <label htmlFor="prest-doc" className="block font-medium text-[#0F172A] mb-1.5">Cédula / Documento *</label>
               <input
                 id="prest-doc"
                 type="text"
@@ -420,38 +420,38 @@ export default function PrestamosPage() {
                 placeholder="N° de documento"
                 value={externoDocumento}
                 onChange={(e) => setExternoDocumento(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white font-mono placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] font-mono placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="prest-tel" className="block font-medium text-white mb-1.5">Teléfono de Contacto</label>
+              <label htmlFor="prest-tel" className="block font-medium text-[#0F172A] mb-1.5">Teléfono de Contacto</label>
               <input
                 id="prest-tel"
                 type="text"
                 placeholder="Ej: 3123456789"
                 value={externoTelefono}
                 onChange={(e) => setExternoTelefono(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
             <div>
-              <label htmlFor="prest-fecha" className="block font-medium text-white mb-1.5">Fecha y Hora Límite *</label>
+              <label htmlFor="prest-fecha" className="block font-medium text-[#0F172A] mb-1.5">Fecha y Hora Límite *</label>
               <input
                 id="prest-fecha"
                 type="datetime-local"
                 required
                 value={fechaLimite}
                 onChange={(e) => setFechaLimite(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="prest-motivo" className="block font-medium text-white mb-1.5">Motivo del Préstamo / Evento Cultural *</label>
+            <label htmlFor="prest-motivo" className="block font-medium text-[#0F172A] mb-1.5">Motivo del Préstamo / Evento Cultural *</label>
             <input
               id="prest-motivo"
               type="text"
@@ -459,11 +459,11 @@ export default function PrestamosPage() {
               placeholder="Ej: Festival Departamental de Teatro Comuna 2"
               value={eventoMotivo}
               onChange={(e) => setEventoMotivo(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             />
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
               Cancelar
             </Button>
@@ -482,26 +482,26 @@ export default function PrestamosPage() {
           description={`Acta de Préstamo: ${devolucionItem.numeroActa} • Responsable: ${devolucionItem.solicitante}`}
         >
           <form onSubmit={handleEjecutarDevolucion} className="space-y-4 text-xs">
-            <div className="p-3.5 bg-[#000000] border border-white/[0.12] rounded-[12px]">
-              <span className="font-medium text-white block mb-1.5">Bienes a Reintegrar al Almacén</span>
-              <ul className="list-disc pl-4 space-y-1 text-[#999999]">
+            <div className="p-3.5 bg-white border border-[#E2E8F0] rounded-lg">
+              <span className="font-medium text-[#0F172A] block mb-1.5">Bienes a Reintegrar al Almacén</span>
+              <ul className="list-disc pl-4 space-y-1 text-[#64748B]">
                 {devolucionItem.bienes.map((b) => (
                   <li key={b.placa}>
-                    <strong className="font-mono text-white">{b.placa}</strong> &bull; {b.nombre}
+                    <strong className="font-mono text-[#0F172A]">{b.placa}</strong> &bull; {b.nombre}
                   </li>
                 ))}
               </ul>
             </div>
 
             <div>
-              <label htmlFor="ret-estado" className="block font-medium text-white mb-1.5">
+              <label htmlFor="ret-estado" className="block font-medium text-[#0F172A] mb-1.5">
                 Calificación del Estado Físico al Momento del Retorno
               </label>
               <select
                 id="ret-estado"
                 value={estadoFisicoRetorno}
                 onChange={(e) => setEstadoFisicoRetorno(e.target.value)}
-                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               >
                 <option value="EXCELENTE">EXCELENTE (Sin desgaste apreciable)</option>
                 <option value="BUENO">BUENO (Condición operativa normal)</option>
@@ -511,7 +511,7 @@ export default function PrestamosPage() {
             </div>
 
             <div>
-              <label htmlFor="ret-obs" className="block font-medium text-white mb-1.5">
+              <label htmlFor="ret-obs" className="block font-medium text-[#0F172A] mb-1.5">
                 Observaciones Notariales de Inspección
               </label>
               <textarea
@@ -520,11 +520,11 @@ export default function PrestamosPage() {
                 placeholder="Detalle de la inspección física ocular de los instrumentos/equipos..."
                 value={observacionRetorno}
                 onChange={(e) => setObservacionRetorno(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
               <Button type="button" variant="secondary" size="sm" onClick={() => setDevolucionItem(null)}>
                 Cancelar
               </Button>

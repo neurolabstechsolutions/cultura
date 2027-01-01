@@ -254,22 +254,22 @@ export default function AdministracionPage() {
 
   return (
     <div className="space-y-6">
-      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+      <section className="surface-1 rounded-[10px] p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#64748B] tracking-[0.04em]">
                 GOBERNANZA Y CONTROL DE ACCESO
               </span>
-              <span className="text-white/25" aria-hidden="true">&bull;</span>
-              <span className="text-[11px] font-mono font-medium text-white">
+              <span className="text-[#CBD5E1]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-[#0F172A]">
                 CONTROL RBAC
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.025em] mt-1">
               Sedes, Categorías y Cuentadantes
             </h1>
-            <p className="text-[14px] text-[#999999] mt-1">
+            <p className="text-[14px] text-[#64748B] mt-1">
               Administración de sedes territoriales, clasificación normativa de bienes y funcionarios del sistema.
             </p>
           </div>
@@ -293,9 +293,9 @@ export default function AdministracionPage() {
         </div>
       </section>
 
-      <section className="surface-1 rounded-[20px] overflow-hidden">
-        {/* Tabs Framer: canvas -> surface-2 (#1F1F1F) con indicador de selección #0099FF */}
-        <div className="p-4 sm:p-5 border-b border-white/[0.12] bg-[#000000]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+      <section className="surface-1 rounded-[10px] overflow-hidden">
+        {/* Tabs Institucionales */}
+        <div className="p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
           <div role="tablist" aria-label="Catálogos administrativos" className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
             <button
               type="button"
@@ -306,13 +306,13 @@ export default function AdministracionPage() {
                 setSearch('');
               }}
               className={cn(
-                'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
+                'px-3.5 py-2 font-semibold rounded-md transition-colors flex items-center gap-2 shrink-0 cursor-pointer',
                 tab === 'sedes'
-                  ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                  : 'bg-[#000000] text-[#999999] hover:text-white'
+                  ? 'bg-[#1D4ED8] text-white shadow-sm'
+                  : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
               )}
             >
-              {tab === 'sedes' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+              {tab === 'sedes' && <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />}
               <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sedes ({sedes.length})</span>
             </button>
@@ -326,13 +326,13 @@ export default function AdministracionPage() {
                 setSearch('');
               }}
               className={cn(
-                'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
+                'px-3.5 py-2 font-semibold rounded-md transition-colors flex items-center gap-2 shrink-0 cursor-pointer',
                 tab === 'categorias'
-                  ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                  : 'bg-[#000000] text-[#999999] hover:text-white'
+                  ? 'bg-[#1D4ED8] text-white shadow-sm'
+                  : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
               )}
             >
-              {tab === 'categorias' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+              {tab === 'categorias' && <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />}
               <Tags className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Categorías ({categorias.length})</span>
             </button>
@@ -346,13 +346,13 @@ export default function AdministracionPage() {
                 setSearch('');
               }}
               className={cn(
-                'px-4 py-2 font-medium rounded-full transition-colors flex items-center gap-2 shrink-0',
+                'px-3.5 py-2 font-semibold rounded-md transition-colors flex items-center gap-2 shrink-0 cursor-pointer',
                 tab === 'usuarios'
-                  ? 'bg-[#1F1F1F] text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
-                  : 'bg-[#000000] text-[#999999] hover:text-white'
+                  ? 'bg-[#1D4ED8] text-white shadow-sm'
+                  : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
               )}
             >
-              {tab === 'usuarios' && <span className="w-1.5 h-1.5 rounded-full bg-[#0099FF]" aria-hidden="true" />}
+              {tab === 'usuarios' && <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />}
               <Users className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Cuentadantes ({usuarios.length})</span>
             </button>
@@ -360,7 +360,7 @@ export default function AdministracionPage() {
 
           <div className="relative w-full lg:w-72">
             <label htmlFor="admin-search" className="visually-hidden">Buscar en catálogo</label>
-            <Search className="w-4 h-4 text-[#999999] absolute left-3.5 top-2.5" aria-hidden="true" />
+            <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-2.5" aria-hidden="true" />
             <input
               id="admin-search"
               type="text"
@@ -373,7 +373,7 @@ export default function AdministracionPage() {
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2 bg-[#141414] border border-white/[0.12] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full pl-10 pr-3.5 py-2 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             />
           </div>
         </div>
@@ -382,30 +382,30 @@ export default function AdministracionPage() {
         {tab === 'sedes' && (
           <div>
             {loading ? (
-              <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
-                <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
-                <p className="text-xs font-mono text-white">Cargando catálogo territorial...</p>
+              <div className="p-16 text-center text-[#64748B] flex flex-col items-center justify-center gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#1D4ED8]" aria-hidden="true" />
+                <p className="text-xs font-mono text-[#0F172A]">Cargando catálogo territorial...</p>
               </div>
             ) : filteredSedes.length === 0 ? (
-              <div className="p-12 text-center text-[#999999] text-sm">
+              <div className="p-12 text-center text-[#64748B] text-sm">
                 No se encontraron sedes con los criterios ingresados.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-white/[0.12]">
+                <div className="md:hidden divide-y divide-[#E2E8F0]">
                   {filteredSedes.map((s) => (
                     <div key={s.id} className="p-4 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="font-mono font-semibold text-white text-xs">{s.codigo}</span>
-                          <p className="text-sm font-medium text-white">{s.nombre}</p>
+                          <span className="font-mono font-semibold text-[#0F172A] text-xs">{s.codigo}</span>
+                          <p className="text-sm font-medium text-[#0F172A]">{s.nombre}</p>
                         </div>
                         <Badge variant={s.isActive ? 'success' : 'neutral'}>
                           {s.isActive ? 'Activa' : 'Inactiva'}
                         </Badge>
                       </div>
-                      <p className="text-xs text-[#999999]">{s.direccion || 'Sin dirección registrada'}</p>
-                      <p className="text-xs text-[#999999]">
+                      <p className="text-xs text-[#64748B]">{s.direccion || 'Sin dirección registrada'}</p>
+                      <p className="text-xs text-[#64748B]">
                         Responsable: {s.responsableNombre || 'Sin asignar'} &bull; Bienes: {s._count?.bienes ?? 0}
                       </p>
                     </div>
@@ -414,7 +414,7 @@ export default function AdministracionPage() {
                 <div tabIndex={0} role="region" aria-label="Tabla de sedes territoriales" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <caption className="visually-hidden">Sedes territoriales registradas</caption>
-                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Código Sede</th>
                         <th scope="col" className="px-5 py-3.5">Nombre Oficial</th>
@@ -425,15 +425,15 @@ export default function AdministracionPage() {
                         <th scope="col" className="px-5 py-3.5 text-center">Estado</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.12]">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {filteredSedes.map((s) => (
-                        <tr key={s.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
-                          <th scope="row" className="px-5 py-3 font-mono font-semibold text-white text-xs">{s.codigo}</th>
-                          <td className="px-5 py-3 font-medium text-white">{s.nombre}</td>
-                          <td className="px-5 py-3 text-[#999999]">{s.direccion || 'No registrada'}</td>
-                          <td className="px-5 py-3 font-mono text-[#999999]">{s.telefono || 'N/A'}</td>
-                          <td className="px-5 py-3 text-white">{s.responsableNombre || 'Sin asignar'}</td>
-                          <td className="px-5 py-3 text-center font-mono font-semibold text-white">
+                        <tr key={s.id} className="hover:bg-[#F8FAFC] transition-colors">
+                          <th scope="row" className="px-5 py-3 font-mono font-semibold text-[#0F172A] text-xs">{s.codigo}</th>
+                          <td className="px-5 py-3 font-medium text-[#0F172A]">{s.nombre}</td>
+                          <td className="px-5 py-3 text-[#64748B]">{s.direccion || 'No registrada'}</td>
+                          <td className="px-5 py-3 font-mono text-[#64748B]">{s.telefono || 'N/A'}</td>
+                          <td className="px-5 py-3 text-[#0F172A]">{s.responsableNombre || 'Sin asignar'}</td>
+                          <td className="px-5 py-3 text-center font-mono font-semibold text-[#0F172A]">
                             {s._count?.bienes ?? '-'}
                           </td>
                           <td className="px-5 py-3 text-center">
@@ -455,25 +455,25 @@ export default function AdministracionPage() {
         {tab === 'categorias' && (
           <div>
             {loading ? (
-              <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
-                <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
-                <p className="text-xs font-mono text-white">Cargando catálogo de categorías...</p>
+              <div className="p-16 text-center text-[#64748B] flex flex-col items-center justify-center gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#1D4ED8]" aria-hidden="true" />
+                <p className="text-xs font-mono text-[#0F172A]">Cargando catálogo de categorías...</p>
               </div>
             ) : filteredCategorias.length === 0 ? (
-              <div className="p-12 text-center text-[#999999] text-sm">
+              <div className="p-12 text-center text-[#64748B] text-sm">
                 No hay categorías registradas aún.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-white/[0.12]">
+                <div className="md:hidden divide-y divide-[#E2E8F0]">
                   {filteredCategorias.map((c) => (
                     <div key={c.id} className="p-4 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-medium text-white">{c.nombre}</p>
+                        <p className="text-sm font-medium text-[#0F172A]">{c.nombre}</p>
                         <Badge variant={c.tipoBien === 'CULTURAL' ? 'cultural' : 'default'}>{c.tipoBien}</Badge>
                       </div>
-                      <p className="text-xs text-[#999999]">{c.descripcion || 'Sin descripción'}</p>
-                      <p className="text-xs font-mono text-[#999999]">
+                      <p className="text-xs text-[#64748B]">{c.descripcion || 'Sin descripción'}</p>
+                      <p className="text-xs font-mono text-[#64748B]">
                         Código: {c.codigoContable || 'N/A'} &bull; Vida útil: {c.vidaUtilMeses} meses
                       </p>
                     </div>
@@ -482,7 +482,7 @@ export default function AdministracionPage() {
                 <div tabIndex={0} role="region" aria-label="Tabla de categorías normativas" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <caption className="visually-hidden">Categorías normativas de bienes</caption>
-                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Nombre de Categoría</th>
                         <th scope="col" className="px-5 py-3.5">Tipo Normativo</th>
@@ -491,16 +491,16 @@ export default function AdministracionPage() {
                         <th scope="col" className="px-5 py-3.5">Descripción</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.12]">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {filteredCategorias.map((c) => (
-                        <tr key={c.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
-                          <th scope="row" className="px-5 py-3 font-medium text-white">{c.nombre}</th>
+                        <tr key={c.id} className="hover:bg-[#F8FAFC] transition-colors">
+                          <th scope="row" className="px-5 py-3 font-medium text-[#0F172A]">{c.nombre}</th>
                           <td className="px-5 py-3">
                             <Badge variant={c.tipoBien === 'CULTURAL' ? 'cultural' : 'default'}>{c.tipoBien}</Badge>
                           </td>
-                          <td className="px-5 py-3 font-mono text-[#999999]">{c.codigoContable || 'N/A'}</td>
-                          <td className="px-5 py-3 text-center font-mono text-white">{c.vidaUtilMeses}</td>
-                          <td className="px-5 py-3 text-[#999999]">{c.descripcion || 'Sin descripción'}</td>
+                          <td className="px-5 py-3 font-mono text-[#64748B]">{c.codigoContable || 'N/A'}</td>
+                          <td className="px-5 py-3 text-center font-mono text-[#0F172A]">{c.vidaUtilMeses}</td>
+                          <td className="px-5 py-3 text-[#64748B]">{c.descripcion || 'Sin descripción'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -515,27 +515,27 @@ export default function AdministracionPage() {
         {tab === 'usuarios' && (
           <div>
             {loading ? (
-              <div className="p-16 text-center text-[#999999] flex flex-col items-center justify-center gap-2.5">
-                <Loader2 className="w-7 h-7 animate-spin text-[#0099FF]" aria-hidden="true" />
-                <p className="text-xs font-mono text-white">Cargando catálogo de funcionarios...</p>
+              <div className="p-16 text-center text-[#64748B] flex flex-col items-center justify-center gap-2.5">
+                <Loader2 className="w-7 h-7 animate-spin text-[#1D4ED8]" aria-hidden="true" />
+                <p className="text-xs font-mono text-[#0F172A]">Cargando catálogo de funcionarios...</p>
               </div>
             ) : filteredUsuarios.length === 0 ? (
-              <div className="p-12 text-center text-[#999999] text-sm">
+              <div className="p-12 text-center text-[#64748B] text-sm">
                 No se encontraron usuarios con los criterios ingresados.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-white/[0.12]">
+                <div className="md:hidden divide-y divide-[#E2E8F0]">
                   {filteredUsuarios.map((u) => (
                     <div key={u.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-white truncate">{u.nombreCompleto}</p>
-                          <p className="text-xs font-mono text-[#999999] truncate">{u.email}</p>
+                          <p className="text-sm font-medium text-[#0F172A] truncate">{u.nombreCompleto}</p>
+                          <p className="text-xs font-mono text-[#64748B] truncate">{u.email}</p>
                         </div>
                         {getRolBadge(u.rol)}
                       </div>
-                      <div className="flex items-center justify-between text-xs text-[#999999]">
+                      <div className="flex items-center justify-between text-xs text-[#64748B]">
                         <span className="font-mono">CC {u.numeroDocumento}</span>
                         <span>{u.isActive ? 'Habilitado' : 'Deshabilitado'}</span>
                       </div>
@@ -545,7 +545,7 @@ export default function AdministracionPage() {
                 <div tabIndex={0} role="region" aria-label="Tabla de cuentadantes y usuarios" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <caption className="visually-hidden">Funcionarios y cuentadantes con acceso RBAC</caption>
-                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-5 py-3.5">Funcionario / Cuentadante</th>
                         <th scope="col" className="px-5 py-3.5">Documento (CC)</th>
@@ -555,24 +555,24 @@ export default function AdministracionPage() {
                         <th scope="col" className="px-5 py-3.5 text-center">Condición</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.12]">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {filteredUsuarios.map((u) => (
-                        <tr key={u.id} className="hover:bg-[#1F1F1F]/70 transition-colors">
-                          <th scope="row" className="px-5 py-3 font-medium text-white">
+                        <tr key={u.id} className="hover:bg-[#F8FAFC] transition-colors">
+                          <th scope="row" className="px-5 py-3 font-medium text-[#0F172A]">
                             {u.nombreCompleto}
                             {u.telefono && (
-                              <span className="block text-[11px] text-[#999999] font-mono font-normal">
+                              <span className="block text-[11px] text-[#64748B] font-mono font-normal">
                                 Tel: {u.telefono}
                               </span>
                             )}
                           </th>
-                          <td className="px-5 py-3 font-mono text-white font-semibold text-xs">{u.numeroDocumento}</td>
-                          <td className="px-5 py-3 font-mono text-[#999999] text-xs">{u.email}</td>
+                          <td className="px-5 py-3 font-mono text-[#0F172A] font-semibold text-xs">{u.numeroDocumento}</td>
+                          <td className="px-5 py-3 font-mono text-[#64748B] text-xs">{u.email}</td>
                           <td className="px-5 py-3">{getRolBadge(u.rol)}</td>
-                          <td className="px-5 py-3 text-white">
+                          <td className="px-5 py-3 text-[#0F172A]">
                             {u.cargo || 'Funcionario'}
                             {u.dependencia && (
-                              <span className="block text-[11px] text-[#999999]">{u.dependencia}</span>
+                              <span className="block text-[11px] text-[#64748B]">{u.dependencia}</span>
                             )}
                           </td>
                           <td className="px-5 py-3 text-center">
@@ -600,7 +600,7 @@ export default function AdministracionPage() {
       >
         <form onSubmit={handleCrearSede} className="space-y-4 text-xs">
           <div>
-            <label htmlFor="sede-codigo" className="block font-medium text-white mb-1.5">
+            <label htmlFor="sede-codigo" className="block font-medium text-[#0F172A] mb-1.5">
               Código Único de la Sede *
             </label>
             <input
@@ -610,12 +610,12 @@ export default function AdministracionPage() {
               placeholder="Ej: SEDE-NORTE, CC-COMUNA-3"
               value={formSede.codigo}
               onChange={(e) => setFormSede({ ...formSede, codigo: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono uppercase bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] font-mono uppercase bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             />
           </div>
 
           <div>
-            <label htmlFor="sede-nombre" className="block font-medium text-white mb-1.5">
+            <label htmlFor="sede-nombre" className="block font-medium text-[#0F172A] mb-1.5">
               Nombre Oficial de la Sede *
             </label>
             <input
@@ -625,12 +625,12 @@ export default function AdministracionPage() {
               placeholder="Ej: Casa de la Cultura San Fernando"
               value={formSede.nombre}
               onChange={(e) => setFormSede({ ...formSede, nombre: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             />
           </div>
 
           <div>
-            <label htmlFor="sede-dir" className="block font-medium text-white mb-1.5">
+            <label htmlFor="sede-dir" className="block font-medium text-[#0F172A] mb-1.5">
               Dirección Física
             </label>
             <input
@@ -639,36 +639,36 @@ export default function AdministracionPage() {
               placeholder="Ej: Carrera 24 # 35-10"
               value={formSede.direccion}
               onChange={(e) => setFormSede({ ...formSede, direccion: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="sede-tel" className="block font-medium text-white mb-1.5">Teléfono</label>
+              <label htmlFor="sede-tel" className="block font-medium text-[#0F172A] mb-1.5">Teléfono</label>
               <input
                 id="sede-tel"
                 type="text"
                 placeholder="Ej: 6067341200"
                 value={formSede.telefono}
                 onChange={(e) => setFormSede({ ...formSede, telefono: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
             <div>
-              <label htmlFor="sede-resp" className="block font-medium text-white mb-1.5">Director / Responsable</label>
+              <label htmlFor="sede-resp" className="block font-medium text-[#0F172A] mb-1.5">Director / Responsable</label>
               <input
                 id="sede-resp"
                 type="text"
                 placeholder="Nombre del director"
                 value={formSede.responsableNombre}
                 onChange={(e) => setFormSede({ ...formSede, responsableNombre: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setModalSedeOpen(false)}>
               Cancelar
             </Button>
@@ -688,7 +688,7 @@ export default function AdministracionPage() {
       >
         <form onSubmit={handleCrearCategoria} className="space-y-4 text-xs">
           <div>
-            <label htmlFor="cat-nombre" className="block font-medium text-white mb-1.5">
+            <label htmlFor="cat-nombre" className="block font-medium text-[#0F172A] mb-1.5">
               Nombre de la Categoría *
             </label>
             <input
@@ -698,20 +698,20 @@ export default function AdministracionPage() {
               placeholder="Ej: Instrumentos de Cuerda, Obras Pictóricas"
               value={formCat.nombre}
               onChange={(e) => setFormCat({ ...formCat, nombre: e.target.value })}
-              className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+              className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="cat-tipo" className="block font-medium text-white mb-1.5">
+              <label htmlFor="cat-tipo" className="block font-medium text-[#0F172A] mb-1.5">
                 Clasificación Normativa *
               </label>
               <select
                 id="cat-tipo"
                 value={formCat.tipoBien}
                 onChange={(e) => setFormCat({ ...formCat, tipoBien: e.target.value as TipoBien })}
-                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               >
                 <option value="DEVOLUTIVO">DEVOLUTIVO (Activo fijo)</option>
                 <option value="CONSUMO">CONSUMO (Insumo fungible)</option>
@@ -720,7 +720,7 @@ export default function AdministracionPage() {
             </div>
 
             <div>
-              <label htmlFor="cat-vida" className="block font-medium text-white mb-1.5">
+              <label htmlFor="cat-vida" className="block font-medium text-[#0F172A] mb-1.5">
                 Vida Útil (Meses)
               </label>
               <input
@@ -730,14 +730,14 @@ export default function AdministracionPage() {
                 disabled={formCat.tipoBien !== 'DEVOLUTIVO'}
                 value={formCat.tipoBien === 'DEVOLUTIVO' ? formCat.vidaUtilMeses : 0}
                 onChange={(e) => setFormCat({ ...formCat, vidaUtilMeses: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono bg-[#000000] text-white disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] font-mono bg-white text-[#0F172A] disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="cat-codigo" className="block font-medium text-white mb-1.5">
+              <label htmlFor="cat-codigo" className="block font-medium text-[#0F172A] mb-1.5">
                 Código Contable
               </label>
               <input
@@ -746,12 +746,12 @@ export default function AdministracionPage() {
                 placeholder="Ej: 167001"
                 value={formCat.codigoContable}
                 onChange={(e) => setFormCat({ ...formCat, codigoContable: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] font-mono bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
 
             <div>
-              <label htmlFor="cat-desc" className="block font-medium text-white mb-1.5">
+              <label htmlFor="cat-desc" className="block font-medium text-[#0F172A] mb-1.5">
                 Descripción
               </label>
               <input
@@ -760,12 +760,12 @@ export default function AdministracionPage() {
                 placeholder="Descripción breve"
                 value={formCat.descripcion}
                 onChange={(e) => setFormCat({ ...formCat, descripcion: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setModalCatOpen(false)}>
               Cancelar
             </Button>
@@ -786,7 +786,7 @@ export default function AdministracionPage() {
         <form onSubmit={handleCrearUsuario} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="user-nombre" className="block font-medium text-white mb-1.5">
+              <label htmlFor="user-nombre" className="block font-medium text-[#0F172A] mb-1.5">
                 Nombres y Apellidos Completos *
               </label>
               <input
@@ -796,12 +796,12 @@ export default function AdministracionPage() {
                 placeholder="Ej: María José Gómez"
                 value={formUser.nombreCompleto}
                 onChange={(e) => setFormUser({ ...formUser, nombreCompleto: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
 
             <div>
-              <label htmlFor="user-doc" className="block font-medium text-white mb-1.5">
+              <label htmlFor="user-doc" className="block font-medium text-[#0F172A] mb-1.5">
                 Cédula / N° Documento *
               </label>
               <input
@@ -811,14 +811,14 @@ export default function AdministracionPage() {
                 placeholder="Ej: 1098765432"
                 value={formUser.numeroDocumento}
                 onChange={(e) => setFormUser({ ...formUser, numeroDocumento: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] font-mono bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] font-mono bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="user-email" className="block font-medium text-white mb-1.5">
+              <label htmlFor="user-email" className="block font-medium text-[#0F172A] mb-1.5">
                 Correo Electrónico Oficial *
               </label>
               <input
@@ -828,12 +828,12 @@ export default function AdministracionPage() {
                 placeholder="usuario@cultura.gov.co"
                 value={formUser.email}
                 onChange={(e) => setFormUser({ ...formUser, email: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
 
             <div>
-              <label htmlFor="user-pass" className="block font-medium text-white mb-1.5">
+              <label htmlFor="user-pass" className="block font-medium text-[#0F172A] mb-1.5">
                 Contraseña Temporal *
               </label>
               <input
@@ -844,21 +844,21 @@ export default function AdministracionPage() {
                 placeholder="Mínimo 6 caracteres"
                 value={formUser.password}
                 onChange={(e) => setFormUser({ ...formUser, password: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="user-rol" className="block font-medium text-white mb-1.5">
+              <label htmlFor="user-rol" className="block font-medium text-[#0F172A] mb-1.5">
                 Rol en el Sistema (RBAC) *
               </label>
               <select
                 id="user-rol"
                 value={formUser.rol}
                 onChange={(e) => setFormUser({ ...formUser, rol: e.target.value as Rol })}
-                className="w-full px-3 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               >
                 <option value="CUENTADANTE">CUENTADANTE (Custodio de Activos)</option>
                 <option value="ALMACENISTA">ALMACENISTA (Operador General)</option>
@@ -868,7 +868,7 @@ export default function AdministracionPage() {
             </div>
 
             <div>
-              <label htmlFor="user-tel" className="block font-medium text-white mb-1.5">
+              <label htmlFor="user-tel" className="block font-medium text-[#0F172A] mb-1.5">
                 Teléfono de Contacto
               </label>
               <input
@@ -877,38 +877,38 @@ export default function AdministracionPage() {
                 placeholder="Ej: 3105551234"
                 value={formUser.telefono}
                 onChange={(e) => setFormUser({ ...formUser, telefono: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="user-cargo" className="block font-medium text-white mb-1.5">Cargo Oficial</label>
+              <label htmlFor="user-cargo" className="block font-medium text-[#0F172A] mb-1.5">Cargo Oficial</label>
               <input
                 id="user-cargo"
                 type="text"
                 placeholder="Ej: Docente de Música, Curador"
                 value={formUser.cargo}
                 onChange={(e) => setFormUser({ ...formUser, cargo: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
 
             <div>
-              <label htmlFor="user-dep" className="block font-medium text-white mb-1.5">Dependencia o Área</label>
+              <label htmlFor="user-dep" className="block font-medium text-[#0F172A] mb-1.5">Dependencia o Área</label>
               <input
                 id="user-dep"
                 type="text"
                 placeholder="Ej: Escuela de Artes, Patrimonio"
                 value={formUser.dependencia}
                 onChange={(e) => setFormUser({ ...formUser, dependencia: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-white/[0.12] rounded-[10px] bg-[#000000] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                className="w-full px-3.5 py-2.5 border border-[#E2E8F0] rounded-[10px] bg-white text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.12]">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
             <Button type="button" variant="secondary" size="sm" onClick={() => setModalUserOpen(false)}>
               Cancelar
             </Button>

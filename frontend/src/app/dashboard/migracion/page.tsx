@@ -126,22 +126,22 @@ export default function MigracionPage() {
 
   return (
     <div className="space-y-6">
-      <section className="surface-1 rounded-[20px] p-5 sm:p-6">
+      <section className="surface-1 rounded-[10px] p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] uppercase font-medium text-[#999999] tracking-[0.04em]">
+              <span className="font-mono text-[11px] uppercase font-medium text-[#64748B] tracking-[0.04em]">
                 INGESTA MASIVA DE DATOS
               </span>
-              <span className="text-white/25" aria-hidden="true">&bull;</span>
-              <span className="text-[11px] font-mono font-medium text-white">
+              <span className="text-[#CBD5E1]" aria-hidden="true">&bull;</span>
+              <span className="text-[11px] font-mono font-medium text-[#0F172A]">
                 VALIDACIÓN EN MEMORIA DRY-RUN
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em] mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.025em] mt-1">
               Migración y Carga por Lotes
             </h1>
-            <p className="text-[14px] text-[#999999] mt-1">
+            <p className="text-[14px] text-[#64748B] mt-1">
               Incorporación de inventarios legados mediante hojas normalizadas y asignación consecutiva de placas.
             </p>
           </div>
@@ -168,14 +168,14 @@ export default function MigracionPage() {
         ]}
       />
 
-      <section className="surface-1 rounded-[20px] overflow-hidden">
-        <div className="p-6 sm:p-8 border-b border-white/[0.12]">
-          <div className="max-w-2xl mx-auto border border-dashed border-white/[0.12] rounded-[20px] p-8 text-center hover:border-[#0099FF]/50 transition-colors bg-[#000000]">
-            <UploadCloud className="h-8 w-8 text-[#999999] mx-auto mb-3" aria-hidden="true" />
-            <p className="text-sm font-medium text-white">
+      <section className="surface-1 rounded-[10px] overflow-hidden">
+        <div className="p-6 sm:p-8 border-b border-[#E2E8F0]">
+          <div className="max-w-2xl mx-auto border border-dashed border-[#E2E8F0] rounded-[10px] p-8 text-center hover:border-[#93C5FD] transition-colors bg-white">
+            <UploadCloud className="h-8 w-8 text-[#64748B] mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm font-medium text-[#0F172A]">
               Seleccione el archivo oficial diligenciado (.xlsx o .csv)
             </p>
-            <p className="text-xs text-[#999999] mt-1 mb-4">
+            <p className="text-xs text-[#64748B] mt-1 mb-4">
               Verifique haber consultado las hojas de catálogo de sedes y categorías
             </p>
 
@@ -188,16 +188,16 @@ export default function MigracionPage() {
             />
             <label
               htmlFor="file-upload-input"
-              className="cursor-pointer inline-flex items-center px-5 py-2.5 min-h-[40px] text-xs font-medium rounded-full text-black bg-white hover:bg-white/90 motion-safe-transform"
+              className="cursor-pointer inline-flex items-center px-5 py-2.5 min-h-[40px] text-xs font-medium rounded-full text-white bg-[#1D4ED8] hover:bg-[#1E40AF] shadow-sm motion-safe-transform"
             >
               Examinar Archivo
             </label>
 
             {selectedFile && (
-              <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-white bg-[#1F1F1F] px-3.5 py-1.5 rounded-full">
-                <FileCheck className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" />
+              <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-[#0F172A] bg-[#F1F5F9] px-3.5 py-1.5 rounded-full">
+                <FileCheck className="h-3.5 w-3.5 text-[#059669]" aria-hidden="true" />
                 <span>{selectedFile.name}</span>
-                <span className="text-[#999999] font-mono">
+                <span className="text-[#64748B] font-mono">
                   ({(selectedFile.size / 1024).toFixed(1)} KB)
                 </span>
               </div>
@@ -222,24 +222,24 @@ export default function MigracionPage() {
 
         {diagnostico && (
           <div>
-            <div className="border-b border-white/[0.12] bg-[#000000]/40 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
+            <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] grid grid-cols-1 sm:grid-cols-4 p-5 text-xs">
               <div className="px-3 py-1">
-                <span className="text-[11px] font-mono uppercase text-[#999999] block">Total Filas Leídas</span>
-                <span className="text-xl font-bold font-mono text-white mt-1 block">
+                <span className="text-[11px] font-mono uppercase text-[#64748B] block">Total Filas Leídas</span>
+                <span className="text-xl font-bold font-mono text-[#0F172A] mt-1 block">
                   {diagnostico.totalFilas} filas
                 </span>
               </div>
 
               <div className="px-3 py-1">
-                <span className="text-[11px] font-mono uppercase text-[#999999] block">Filas Válidas</span>
-                <span className="text-xl font-bold font-mono text-[#4ADE80] mt-1 block">
+                <span className="text-[11px] font-mono uppercase text-[#64748B] block">Filas Válidas</span>
+                <span className="text-xl font-bold font-mono text-[#047857] mt-1 block">
                   {diagnostico.validasCount} sin errores
                 </span>
               </div>
 
               <div className="px-3 py-1">
-                <span className="text-[11px] font-mono uppercase text-[#999999] block">Inconsistencias</span>
-                <span className="text-xl font-bold font-mono text-[#FB7185] mt-1 block">
+                <span className="text-[11px] font-mono uppercase text-[#64748B] block">Inconsistencias</span>
+                <span className="text-xl font-bold font-mono text-[#DC2626] mt-1 block">
                   {diagnostico.erroresCount} rechazadas
                 </span>
               </div>
@@ -263,15 +263,15 @@ export default function MigracionPage() {
             </div>
 
             {diagnostico.erroresCount > 0 && (
-              <div className="border-b border-white/[0.12]">
-                <div className="px-5 py-3 bg-[#1F1F1F] text-[#FB7185] font-medium text-xs flex items-center gap-2 border-b border-white/[0.12]">
+              <div className="border-b border-[#E2E8F0]">
+                <div className="px-5 py-3 bg-[#F1F5F9] text-[#DC2626] font-medium text-xs flex items-center gap-2 border-b border-[#E2E8F0]">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Detalle de Inconsistencias Detectadas (Fila por Fila)</span>
                 </div>
                 <div tabIndex={0} role="region" aria-label="Inconsistencias detectadas" className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <caption className="visually-hidden">Filas rechazadas en validación</caption>
-                    <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                    <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                       <tr>
                         <th scope="col" className="px-4 py-3">Línea Excel</th>
                         <th scope="col" className="px-4 py-3">Activo en Hoja</th>
@@ -279,19 +279,19 @@ export default function MigracionPage() {
                         <th scope="col" className="px-4 py-3">Causas del Rechazo</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.12]">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {diagnostico.errores.map((err) => (
-                        <tr key={err.fila} className="hover:bg-[#1F1F1F]/70">
-                          <th scope="row" className="px-4 py-2.5 font-mono font-semibold text-[#FB7185]">
+                        <tr key={err.fila} className="hover:bg-[#F8FAFC]">
+                          <th scope="row" className="px-4 py-2.5 font-mono font-semibold text-[#DC2626]">
                             Fila {err.fila}
                           </th>
-                          <td className="px-4 py-2.5 font-medium text-white">
+                          <td className="px-4 py-2.5 font-medium text-[#0F172A]">
                             {err.nombre || '(Sin nombre)'}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[#999999]">
+                          <td className="px-4 py-2.5 font-mono text-[#64748B]">
                             {err.serial || 'S/N'}
                           </td>
-                          <td className="px-4 py-2.5 text-[#FB7185]">
+                          <td className="px-4 py-2.5 text-[#DC2626]">
                             <ul className="list-disc pl-4 space-y-0.5">
                               {err.errores.map((e, idx) => (
                                 <li key={idx}>{e}</li>
@@ -307,13 +307,13 @@ export default function MigracionPage() {
             )}
 
             <div>
-              <div className="px-5 py-3 bg-[#000000]/60 border-b border-white/[0.12] text-white font-medium text-xs">
+              <div className="px-5 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#0F172A] font-medium text-xs">
                 Muestra de Filas Analizadas (Primeros 50 Registros)
               </div>
               <div tabIndex={0} role="region" aria-label="Muestra de filas analizadas" className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <caption className="visually-hidden">Resumen de filas analizadas en simulación</caption>
-                  <thead className="bg-[#000000]/60 border-b border-white/[0.12] text-[#999999] font-medium font-mono text-[11px] uppercase">
+                  <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium font-mono text-[11px] uppercase">
                     <tr>
                       <th scope="col" className="px-4 py-3 text-center">Fila</th>
                       <th scope="col" className="px-4 py-3">Nombre del Activo</th>
@@ -324,22 +324,22 @@ export default function MigracionPage() {
                       <th scope="col" className="px-4 py-3 text-center">Diagnóstico</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.12]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {diagnostico.resumenFilas.map((row) => (
-                      <tr key={row.fila} className="hover:bg-[#1F1F1F]/70">
-                        <td className="px-4 py-2.5 text-center font-mono text-[#999999]">{row.fila}</td>
-                        <td className="px-4 py-2.5 text-white font-medium">
+                      <tr key={row.fila} className="hover:bg-[#F8FAFC]">
+                        <td className="px-4 py-2.5 text-center font-mono text-[#64748B]">{row.fila}</td>
+                        <td className="px-4 py-2.5 text-[#0F172A] font-medium">
                           {row.nombre}
                           {row.serial && (
-                            <span className="block text-[10px] text-[#999999] font-mono">
+                            <span className="block text-[10px] text-[#64748B] font-mono">
                               SN: {row.serial}
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-2.5 text-[#999999]">{row.sedeCodigo}</td>
-                        <td className="px-4 py-2.5 text-[#999999]">{row.categoriaNombre}</td>
-                        <td className="px-4 py-2.5 font-medium text-white">{row.estadoFisico}</td>
-                        <td className="px-4 py-2.5 text-right font-mono text-white">
+                        <td className="px-4 py-2.5 text-[#64748B]">{row.sedeCodigo}</td>
+                        <td className="px-4 py-2.5 text-[#64748B]">{row.categoriaNombre}</td>
+                        <td className="px-4 py-2.5 font-medium text-[#0F172A]">{row.estadoFisico}</td>
+                        <td className="px-4 py-2.5 text-right font-mono text-[#0F172A]">
                           {formatMoney(row.valorCompra || 0)}
                         </td>
                         <td className="px-4 py-2.5 text-center">
@@ -365,39 +365,39 @@ export default function MigracionPage() {
           description="Los activos han sido incorporados formalmente al inventario oficial con sus respectivas placas consecutivas."
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 bg-[#1F1F1F] border border-[#22C55E]/35 rounded-[12px] flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 text-[#22C55E] shrink-0" aria-hidden="true" />
+            <div className="p-3.5 bg-[#F1F5F9] border border-[#A7F3D0] rounded-lg flex items-center gap-3">
+              <CheckCircle2 className="h-5 w-5 text-[#059669] shrink-0" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-white">Base de Datos Actualizada</p>
-                <p className="text-[11px] text-[#999999] mt-0.5">{resultadoImportacion.message}</p>
+                <p className="font-semibold text-[#0F172A]">Base de Datos Actualizada</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">{resultadoImportacion.message}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#000000] p-3.5 rounded-[12px] border border-white/[0.12]">
-                <span className="text-[#999999] block">Total Activos Creados</span>
-                <span className="text-lg font-bold font-mono text-white mt-0.5 block">
+              <div className="bg-white p-3.5 rounded-lg border border-[#E2E8F0]">
+                <span className="text-[#64748B] block">Total Activos Creados</span>
+                <span className="text-lg font-bold font-mono text-[#0F172A] mt-0.5 block">
                   {resultadoImportacion.totalImportados} unidades
                 </span>
               </div>
-              <div className="bg-[#000000] p-3.5 rounded-[12px] border border-white/[0.12]">
-                <span className="text-[#999999] block">Monto Total Ingestado</span>
-                <span className="text-lg font-bold font-mono text-[#4ADE80] mt-0.5 block">
+              <div className="bg-white p-3.5 rounded-lg border border-[#E2E8F0]">
+                <span className="text-[#64748B] block">Monto Total Ingestado</span>
+                <span className="text-lg font-bold font-mono text-[#047857] mt-0.5 block">
                   {formatMoney(resultadoImportacion.montoTotalCargado)}
                 </span>
               </div>
             </div>
 
-            <div className="bg-[#000000] p-3.5 rounded-[12px] border border-white/[0.12]">
-              <span className="text-[#999999] block mb-2 font-medium">
+            <div className="bg-white p-3.5 rounded-lg border border-[#E2E8F0]">
+              <span className="text-[#64748B] block mb-2 font-medium">
                 Rango Consecutivo de Placas Asignadas
               </span>
-              <div className="flex items-center gap-2 font-mono text-white font-bold">
-                <span className="bg-[#141414] px-3 py-1.5 border border-white/[0.12] rounded-[8px]">
+              <div className="flex items-center gap-2 font-mono text-[#0F172A] font-bold">
+                <span className="bg-white px-3 py-1.5 border border-[#E2E8F0] rounded-[8px]">
                   {resultadoImportacion.rangoPlacasAsignadas.primeraPlaca}
                 </span>
-                <span className="text-[#999999]">&rarr;</span>
-                <span className="bg-[#141414] px-3 py-1.5 border border-white/[0.12] rounded-[8px]">
+                <span className="text-[#64748B]">&rarr;</span>
+                <span className="bg-white px-3 py-1.5 border border-[#E2E8F0] rounded-[8px]">
                   {resultadoImportacion.rangoPlacasAsignadas.ultimaPlaca}
                 </span>
               </div>
@@ -409,7 +409,7 @@ export default function MigracionPage() {
               </Button>
               <Link
                 href="/dashboard/bienes"
-                className="inline-flex items-center justify-center font-medium rounded-full text-xs px-4 py-2.5 bg-white hover:bg-white/90 text-black motion-safe-transform"
+                className="inline-flex items-center justify-center font-medium rounded-full text-xs px-4 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-sm motion-safe-transform"
               >
                 Ver Catálogo de Bienes &rarr;
               </Link>

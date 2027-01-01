@@ -44,7 +44,7 @@ export function TechnicalFlow({
     <ol
       aria-label="Flujo técnico operativo"
       className={cn(
-        'grid grid-cols-1 md:grid-cols-3 border border-white/[0.12] rounded-[14px] bg-[#141414] divide-y md:divide-y-0 md:divide-x divide-white/[0.12] overflow-hidden',
+        'grid grid-cols-1 md:grid-cols-3 border border-[#E2E8F0] rounded-[10px] bg-white divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0] overflow-hidden shadow-saas-sm',
         className
       )}
     >
@@ -54,35 +54,37 @@ export function TechnicalFlow({
           <div
             className={cn(
               'h-full px-4 py-3.5 flex items-center justify-between gap-3 transition-colors',
-              isCurrent ? 'bg-[#1F1F1F]' : 'hover:bg-[#1F1F1F]/60'
+              isCurrent ? 'bg-[#EFF6FF]' : 'hover:bg-[#F8FAFC]'
             )}
           >
             <div className="flex items-start gap-3 min-w-0">
               <span
                 className={cn(
-                  'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-[4px] shrink-0 tabular-nums',
-                  isCurrent ? 'bg-white text-black' : 'bg-black text-[#999999] border border-white/[0.12]'
+                  'font-mono text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 tabular-nums',
+                  isCurrent
+                    ? 'bg-[#1D4ED8] text-white'
+                    : 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]'
                 )}
               >
                 {step.code}
               </span>
               <div className="min-w-0">
-                <span className="flex items-center gap-2 text-[13px] font-medium text-white tracking-[-0.01em] truncate">
+                <span className="flex items-center gap-2 text-[13px] font-semibold text-[#0F172A] tracking-[-0.01em] truncate">
                   {isCurrent && (
                     <span
-                      className="inline-block w-1.5 h-1.5 rounded-full bg-[#0099FF] shrink-0"
+                      className="inline-block w-1.5 h-1.5 rounded-full bg-[#1D4ED8] shrink-0"
                       aria-hidden="true"
                     />
                   )}
                   <span className="truncate">{step.title}</span>
                 </span>
-                <span className="block text-[12px] text-[#999999] mt-0.5 truncate">
+                <span className="block text-[12px] text-[#64748B] mt-0.5 truncate">
                   {step.subtitle}
                 </span>
               </div>
             </div>
             {index < steps.length - 1 && (
-              <ArrowRight className="w-3.5 h-3.5 text-[#999999] shrink-0 hidden md:block" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#94A3B8] shrink-0 hidden md:block" aria-hidden="true" />
             )}
           </div>
         );

@@ -85,8 +85,8 @@ function BienDetailContent() {
 
   if (isLoading) {
     return (
-      <div className="p-12 text-center text-[#999999] flex flex-col items-center gap-2.5">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0099FF]" aria-hidden="true" />
+      <div className="p-12 text-center text-[#64748B] flex flex-col items-center gap-2.5">
+        <Loader2 className="w-6 h-6 animate-spin text-[#1D4ED8]" aria-hidden="true" />
         <p className="text-xs font-mono">Cargando hoja de vida del activo...</p>
       </div>
     );
@@ -94,8 +94,8 @@ function BienDetailContent() {
 
   if (!bien) {
     return (
-      <div className="surface-1 rounded-[20px] p-8 text-center space-y-4">
-        <p className="text-sm font-medium text-white">No se encontró el activo solicitado.</p>
+      <div className="surface-1 rounded-[10px] p-8 text-center space-y-4">
+        <p className="text-sm font-medium text-[#0F172A]">No se encontró el activo solicitado.</p>
         <Link href="/dashboard/bienes">
           <Button variant="translucent" size="sm">Volver al Catálogo</Button>
         </Link>
@@ -108,23 +108,23 @@ function BienDetailContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-white/[0.12]">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
           <Link
             href="/dashboard/bienes"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4 mb-2"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1D4ED8] hover:underline underline-offset-4 mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Volver al Catálogo</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2 mt-1">
-            <span className="font-mono text-xs px-2.5 py-1 rounded-[6px] bg-[#1F1F1F] text-white font-semibold border border-white/[0.12]">
+            <span className="font-mono text-xs px-2.5 py-1 rounded-[6px] bg-[#F1F5F9] text-[#0F172A] font-semibold border border-[#E2E8F0]">
               {bien.placaInventario}
             </span>
             <EstadoBadge estado={bien.estadoOperativo} />
             <EstadoBadge estado={bien.estadoFisico} />
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.035em] mt-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.025em] mt-2">
             {bien.nombre}
           </h1>
         </div>
@@ -160,51 +160,51 @@ function BienDetailContent() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                  <p className="text-[#999999]">Marca</p>
-                  <p className="text-white font-medium mt-1">{bien.marca || 'N/A'}</p>
+                  <p className="text-[#64748B]">Marca</p>
+                  <p className="text-[#0F172A] font-medium mt-1">{bien.marca || 'N/A'}</p>
                 </div>
                 <div>
-                  <p className="text-[#999999]">Modelo</p>
-                  <p className="text-white font-medium mt-1">{bien.modelo || 'N/A'}</p>
+                  <p className="text-[#64748B]">Modelo</p>
+                  <p className="text-[#0F172A] font-medium mt-1">{bien.modelo || 'N/A'}</p>
                 </div>
                 <div>
-                  <p className="text-[#999999]">Serial Fabricante</p>
-                  <p className="font-mono text-white font-medium mt-1">
+                  <p className="text-[#64748B]">Serial Fabricante</p>
+                  <p className="font-mono text-[#0F172A] font-medium mt-1">
                     {bien.serialFabricante || 'S/N (Sin serial)'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#999999]">Categoría Oficial</p>
-                  <p className="text-white font-medium mt-1">{bien.categoria?.nombre}</p>
+                  <p className="text-[#64748B]">Categoría Oficial</p>
+                  <p className="text-[#0F172A] font-medium mt-1">{bien.categoria?.nombre}</p>
                 </div>
                 <div>
-                  <p className="text-[#999999]">Naturaleza</p>
-                  <p className="font-mono text-white font-medium mt-1">{bien.categoria?.tipoBien}</p>
+                  <p className="text-[#64748B]">Naturaleza</p>
+                  <p className="font-mono text-[#0F172A] font-medium mt-1">{bien.categoria?.tipoBien}</p>
                 </div>
                 <div>
-                  <p className="text-[#999999]">Sede Actual</p>
-                  <p className="text-white font-medium mt-1">{bien.sedeActual?.nombre}</p>
+                  <p className="text-[#64748B]">Sede Actual</p>
+                  <p className="text-[#0F172A] font-medium mt-1">{bien.sedeActual?.nombre}</p>
                 </div>
                 <div className="col-span-2">
-                  <p className="text-[#999999]">Funcionario Cuentadante</p>
-                  <p className="text-white font-medium mt-1">
+                  <p className="text-[#64748B]">Funcionario Cuentadante</p>
+                  <p className="text-[#0F172A] font-medium mt-1">
                     {bien.cuentadanteActual ? (
                       `${bien.cuentadanteActual.nombreCompleto}`
                     ) : (
-                      <span className="text-[#999999]">Bodega Central / Almacén General</span>
+                      <span className="text-[#64748B]">Bodega Central / Almacén General</span>
                     )}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#999999]">Fecha de Ingreso</p>
-                  <p className="text-white font-medium mt-1 font-mono">{formatDate(bien.fechaAdquisicion)}</p>
+                  <p className="text-[#64748B]">Fecha de Ingreso</p>
+                  <p className="text-[#0F172A] font-medium mt-1 font-mono">{formatDate(bien.fechaAdquisicion)}</p>
                 </div>
               </div>
 
               {bien.descripcion && (
-                <div className="pt-4 border-t border-white/[0.12] text-xs">
-                  <p className="text-[#999999] mb-1.5">Descripción / Observaciones</p>
-                  <p className="text-white whitespace-pre-line bg-[#000000] p-3.5 rounded-[12px] border border-white/[0.12]">
+                <div className="pt-4 border-t border-[#E2E8F0] text-xs">
+                  <p className="text-[#64748B] mb-1.5">Descripción / Observaciones</p>
+                  <p className="text-[#0F172A] whitespace-pre-line bg-white p-3.5 rounded-lg border border-[#E2E8F0]">
                     {bien.descripcion}
                   </p>
                 </div>
@@ -213,38 +213,38 @@ function BienDetailContent() {
           </Card>
 
           {isCultural && (
-            <Card featured className="border border-[#D44DF0]/35">
+            <Card featured className="border border-[#DDD6FE]">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <Landmark className="w-4 h-4 text-[#D44DF0]" aria-hidden="true" />
+                  <Landmark className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />
                   <CardTitle>Ficha Catalográfica de Patrimonio Cultural</CardTitle>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <div>
-                    <p className="text-[#999999]">Autor / Creador</p>
-                    <p className="text-white font-medium mt-1">{ficha.autor || 'Anónimo'}</p>
+                    <p className="text-[#64748B]">Autor / Creador</p>
+                    <p className="text-[#0F172A] font-medium mt-1">{ficha.autor || 'Anónimo'}</p>
                   </div>
                   <div>
-                    <p className="text-[#999999]">Técnica / Material</p>
-                    <p className="text-white font-medium mt-1">{ficha.tecnica || 'No especificada'}</p>
+                    <p className="text-[#64748B]">Técnica / Material</p>
+                    <p className="text-[#0F172A] font-medium mt-1">{ficha.tecnica || 'No especificada'}</p>
                   </div>
                   <div>
-                    <p className="text-[#999999]">Dimensiones</p>
-                    <p className="text-white font-medium mt-1">{ficha.dimensiones || 'N/A'}</p>
+                    <p className="text-[#64748B]">Dimensiones</p>
+                    <p className="text-[#0F172A] font-medium mt-1">{ficha.dimensiones || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-[#999999]">Año de Creación</p>
-                    <p className="text-white font-medium mt-1 font-mono">{ficha.anioCreacion || 'No registrado'}</p>
+                    <p className="text-[#64748B]">Año de Creación</p>
+                    <p className="text-[#0F172A] font-medium mt-1 font-mono">{ficha.anioCreacion || 'No registrado'}</p>
                   </div>
                   <div>
-                    <p className="text-[#999999]">Estado Conservación</p>
-                    <p className="text-white font-medium mt-1">{ficha.estadoConservacion || 'BUENO'}</p>
+                    <p className="text-[#64748B]">Estado Conservación</p>
+                    <p className="text-[#0F172A] font-medium mt-1">{ficha.estadoConservacion || 'BUENO'}</p>
                   </div>
                   <div>
-                    <p className="text-[#999999]">Avalúo Patrimonial</p>
-                    <p className="text-white font-bold mt-1 font-mono">
+                    <p className="text-[#64748B]">Avalúo Patrimonial</p>
+                    <p className="text-[#0F172A] font-bold mt-1 font-mono">
                       {formatMoney(ficha.avaluoHistorico || bien.valorAdquisicion)}
                     </p>
                   </div>
@@ -257,7 +257,7 @@ function BienDetailContent() {
             <CardHeader>
               <div>
                 <div className="flex items-center gap-2">
-                  <History className="w-4 h-4 text-[#0099FF]" aria-hidden="true" />
+                  <History className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
                   <CardTitle>Trazabilidad Histórica y Kardex de Actas</CardTitle>
                 </div>
                 <CardDescription>Registro cronológico inmutable de traslados, préstamos y cambios de custodia</CardDescription>
@@ -265,7 +265,7 @@ function BienDetailContent() {
             </CardHeader>
             <CardContent className="p-0">
               {kardex.length === 0 ? (
-                <div className="p-8 text-center text-[#999999] text-xs">
+                <div className="p-8 text-center text-[#64748B] text-xs">
                   Este activo no registra movimientos posteriores a su ingreso.
                 </div>
               ) : (
@@ -274,7 +274,7 @@ function BienDetailContent() {
                     <caption className="visually-hidden">
                       Historial cronológico de movimientos y actas del bien
                     </caption>
-                    <thead className="bg-[#000000]/60 text-[#999999] font-mono text-[11px] uppercase border-b border-white/[0.12]">
+                    <thead className="bg-[#F8FAFC] text-[#64748B] font-mono text-[11px] uppercase border-b border-[#E2E8F0]">
                       <tr>
                         <th scope="col" className="px-4 py-3">Fecha</th>
                         <th scope="col" className="px-4 py-3">N° Acta Oficial</th>
@@ -283,22 +283,22 @@ function BienDetailContent() {
                         <th scope="col" className="px-4 py-3">Código de Integridad</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.12]">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {kardex.map((k) => (
-                        <tr key={String(k.movimientoId)} className="hover:bg-[#1F1F1F]/60 transition-colors">
-                          <td className="px-4 py-3 whitespace-nowrap text-[#999999] font-mono">
+                        <tr key={String(k.movimientoId)} className="hover:bg-[#F8FAFC] transition-colors">
+                          <td className="px-4 py-3 whitespace-nowrap text-[#64748B] font-mono">
                             {formatDateTime(String(k.fecha))}
                           </td>
-                          <th scope="row" className="px-4 py-3 font-mono font-semibold text-white whitespace-nowrap">
+                          <th scope="row" className="px-4 py-3 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
                             {String(k.numeroActa)}
                           </th>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <Badge variant="default">{String(k.tipoMovimiento)}</Badge>
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap text-white">
+                          <td className="px-4 py-3 whitespace-nowrap text-[#0F172A]">
                             {String(k.sedeDestino || 'Almacén')}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[11px] text-[#999999] whitespace-nowrap" title={String(k.hashIntegridad)}>
+                          <td className="px-4 py-3 font-mono text-[11px] text-[#64748B] whitespace-nowrap" title={String(k.hashIntegridad)}>
                             {String(k.hashIntegridad || '').substring(0, 16)}...
                           </td>
                         </tr>
@@ -317,27 +317,27 @@ function BienDetailContent() {
               <CardTitle>Balance Contable y Fiscal</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-2 border-b border-white/[0.12]">
-                <span className="text-[#999999]">Valor de Adquisición</span>
-                <span className="font-mono font-bold text-white">
+              <div className="flex justify-between items-center py-2 border-b border-[#E2E8F0]">
+                <span className="text-[#64748B]">Valor de Adquisición</span>
+                <span className="font-mono font-bold text-[#0F172A]">
                   {formatMoney(bien.valorAdquisicion)}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-white/[0.12]">
-                <span className="text-[#999999]">Valor Residual</span>
-                <span className="font-mono text-white">
+              <div className="flex justify-between items-center py-2 border-b border-[#E2E8F0]">
+                <span className="text-[#64748B]">Valor Residual</span>
+                <span className="font-mono text-[#0F172A]">
                   {formatMoney(bien.valorResidual)}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-white/[0.12]">
-                <span className="text-[#999999]">Vida Útil Catálogo</span>
-                <span className="text-white font-medium font-mono">
+              <div className="flex justify-between items-center py-2 border-b border-[#E2E8F0]">
+                <span className="text-[#64748B]">Vida Útil Catálogo</span>
+                <span className="text-[#0F172A] font-medium font-mono">
                   {bien.categoria?.vidaUtilMeses || 0} Meses
                 </span>
               </div>
               <div className="flex justify-between items-center py-2">
-                <span className="text-[#999999]">Factura / Contrato</span>
-                <span className="text-white font-mono truncate max-w-[150px]">
+                <span className="text-[#64748B]">Factura / Contrato</span>
+                <span className="text-[#0F172A] font-mono truncate max-w-[150px]">
                   {bien.numeroFacturaContrato || 'N/A'}
                 </span>
               </div>
@@ -357,7 +357,7 @@ function BienDetailContent() {
                   {bien.archivos.map((arch) => {
                     const imgUrl = resolveApiAssetUrl(arch.urlStorage);
                     return (
-                      <div key={arch.id} className="relative rounded-[12px] border border-white/[0.12] overflow-hidden bg-[#000000] aspect-square">
+                      <div key={arch.id} className="relative rounded-lg border border-[#E2E8F0] overflow-hidden bg-white aspect-square">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={imgUrl}
@@ -369,14 +369,14 @@ function BienDetailContent() {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-[#999999] text-center py-6 bg-[#000000] rounded-[12px] border border-dashed border-white/[0.12]">
+                <p className="text-xs text-[#64748B] text-center py-6 bg-white rounded-lg border border-dashed border-[#E2E8F0]">
                   No hay fotografías adjuntas a la hoja de vida.
                 </p>
               )}
 
               <div>
                 <label className="w-full cursor-pointer block">
-                  <span className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white text-xs font-medium rounded-full transition-colors">
+                  <span className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-medium rounded-full transition-colors">
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isUploading ? 'Guardando fotografía...' : 'Adjuntar Fotografía'}</span>
                   </span>
@@ -401,8 +401,8 @@ export default function BienDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-[#999999] flex flex-col items-center gap-2">
-          <Loader2 className="w-6 h-6 animate-spin text-[#0099FF]" aria-hidden="true" />
+        <div className="p-12 text-center text-[#64748B] flex flex-col items-center gap-2">
+          <Loader2 className="w-6 h-6 animate-spin text-[#1D4ED8]" aria-hidden="true" />
           <p className="text-xs font-mono">Cargando hoja de vida del activo...</p>
         </div>
       }

@@ -12,29 +12,29 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, icon, children, disabled, ...props }, ref) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium rounded-full tracking-[-0.01em] motion-safe-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000] disabled:opacity-45 disabled:pointer-events-none select-none whitespace-nowrap';
+      'inline-flex items-center justify-center font-semibold rounded-md tracking-[-0.01em] motion-safe-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap cursor-pointer';
 
-    // Reglas Framer: CTAs en pill; primario blanco (#FFFFFF/#000000), secundario carbón (#141414/#FFFFFF),
-    // translúcido (#1F1F1F/#FFFFFF). Nunca ghost con borde ni botones azules.
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
-      primary: 'bg-white text-black hover:bg-white/90',
+      primary:
+        'bg-[#1D4ED8] text-white border border-[#1D4ED8] hover:bg-[#1E40AF] hover:border-[#1E40AF] shadow-sm',
       secondary:
-        'bg-[#141414] text-white hover:bg-[#1F1F1F] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]',
+        'bg-white text-[#0F172A] border border-[#CBD5E1] hover:bg-[#F8FAFC] hover:border-[#94A3B8] shadow-sm',
       translucent:
-        'bg-[#1F1F1F] text-white hover:bg-[#2A2A2A] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]',
+        'bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0] hover:bg-[#E2E8F0]',
       outline:
-        'bg-[#141414] text-white hover:bg-[#1F1F1F] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]',
-      ghost: 'bg-[#141414] text-[#999999] hover:bg-[#1F1F1F] hover:text-white',
+        'bg-white text-[#334155] border border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0F172A]',
+      ghost:
+        'bg-transparent text-[#475569] border border-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A]',
       cultural:
-        'bg-[#1F1F1F] text-white hover:bg-[#2A2A2A] shadow-[inset_0_0.5px_0_rgba(212,77,240,0.35)]',
+        'bg-[#6D28D9] text-white border border-[#6D28D9] hover:bg-[#5B21B6] shadow-sm',
       danger:
-        'bg-[#1F1F1F] text-[#FB7185] hover:bg-[#2A2A2A] shadow-[inset_0_0.5px_0_rgba(251,113,133,0.3)]',
+        'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] hover:bg-[#FEE2E2]',
     };
 
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-      sm: 'text-[13px] px-3.5 py-2 min-h-[36px] gap-1.5',
-      md: 'text-[14px] px-4 py-2.5 min-h-[44px] gap-2',
-      lg: 'text-[15px] px-6 py-3 min-h-[48px] gap-2.5',
+      sm: 'text-[12.5px] px-3 py-1.5 min-h-[32px] gap-1.5',
+      md: 'text-[13px] px-3.5 py-2 min-h-[38px] gap-2',
+      lg: 'text-[14px] px-5 py-2.5 min-h-[44px] gap-2',
     };
 
     return (

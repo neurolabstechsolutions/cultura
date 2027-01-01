@@ -129,19 +129,19 @@ export default function NuevoBienPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.12]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E2E8F0]">
         <div>
           <Link
             href="/dashboard/bienes"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0099FF] hover:underline underline-offset-4 mb-2"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1D4ED8] hover:underline underline-offset-4 mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Volver al Catálogo</span>
           </Link>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.04em]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.025em]">
             Registro y Alta de Activo
           </h1>
-          <p className="text-[13px] text-[#999999] mt-1">
+          <p className="text-[13px] text-[#64748B] mt-1">
             Incorporación al inventario público con consecutivo automático SEC-CULT y marcación QR.
           </p>
         </div>
@@ -150,8 +150,8 @@ export default function NuevoBienPage() {
       <TechnicalFlow activeIndex={0} />
 
       {error && (
-        <div role="alert" className="p-4 bg-[#1F1F1F] border border-[#FB7185]/40 rounded-[12px] text-xs text-white">
-          <strong className="text-[#FB7185]">Aviso:</strong> {error}
+        <div role="alert" className="p-4 bg-[#F1F5F9] border border-[#FECACA] rounded-lg text-xs text-[#0F172A]">
+          <strong className="text-[#DC2626]">Aviso:</strong> {error}
         </div>
       )}
 
@@ -167,8 +167,8 @@ export default function NuevoBienPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="categoriaId" className="block text-[13px] font-medium text-white mb-1.5">
-                  Categoría del Bien <span className="text-[#FB7185]" aria-hidden="true">*</span>
+                <label htmlFor="categoriaId" className="block text-[13px] font-medium text-[#0F172A] mb-1.5">
+                  Categoría del Bien <span className="text-[#DC2626]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="categoriaId"
@@ -177,7 +177,7 @@ export default function NuevoBienPage() {
                   onChange={handleChange}
                   required
                   disabled={isLoadingCatalogs}
-                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
                 >
                   {categorias.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -188,8 +188,8 @@ export default function NuevoBienPage() {
               </div>
 
               <div>
-                <label htmlFor="sedeActualId" className="block text-[13px] font-medium text-white mb-1.5">
-                  Sede Inicial de Destino <span className="text-[#FB7185]" aria-hidden="true">*</span>
+                <label htmlFor="sedeActualId" className="block text-[13px] font-medium text-[#0F172A] mb-1.5">
+                  Sede Inicial de Destino <span className="text-[#DC2626]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="sedeActualId"
@@ -198,7 +198,7 @@ export default function NuevoBienPage() {
                   onChange={handleChange}
                   required
                   disabled={isLoadingCatalogs}
-                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
                 >
                   {sedes.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -209,7 +209,7 @@ export default function NuevoBienPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label htmlFor="cuentadanteActualId" className="block text-[13px] font-medium text-white mb-1.5">
+                <label htmlFor="cuentadanteActualId" className="block text-[13px] font-medium text-[#0F172A] mb-1.5">
                   Funcionario Cuentadante Responsable (Opcional)
                 </label>
                 <select
@@ -218,7 +218,7 @@ export default function NuevoBienPage() {
                   value={formData.cuentadanteActualId}
                   onChange={handleChange}
                   disabled={isLoadingCatalogs}
-                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
                 >
                   <option value="">Bodega Central / Custodia Almacén General</option>
                   {cuentadantes.map((u) => (
@@ -234,11 +234,11 @@ export default function NuevoBienPage() {
 
         {/* 2. Ficha Cultural Especializada */}
         {isCultural && (
-          <Card featured className="border border-[#D44DF0]/35">
+          <Card featured className="border border-[#DDD6FE]">
             <CardHeader>
               <div>
                 <div className="flex items-center gap-2">
-                  <Landmark className="w-4 h-4 text-[#D44DF0]" aria-hidden="true" />
+                  <Landmark className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />
                   <CardTitle>02. Ficha Catalográfica de Patrimonio Cultural</CardTitle>
                 </div>
                 <CardDescription>
@@ -283,7 +283,7 @@ export default function NuevoBienPage() {
                 />
 
                 <div>
-                  <label htmlFor="estadoConservacion" className="block text-[13px] font-medium text-white mb-1.5">
+                  <label htmlFor="estadoConservacion" className="block text-[13px] font-medium text-[#0F172A] mb-1.5">
                     Estado de Conservación Patrimonial
                   </label>
                   <select
@@ -291,7 +291,7 @@ export default function NuevoBienPage() {
                     name="estadoConservacion"
                     value={formData.estadoConservacion}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
                   >
                     <option value="EXCELENTE">Excelente (Sin alteraciones)</option>
                     <option value="BUENO">Bueno (Pátina natural estable)</option>
@@ -360,8 +360,8 @@ export default function NuevoBienPage() {
               />
 
               <div>
-                <label htmlFor="estadoFisico" className="block text-[13px] font-medium text-white mb-1.5">
-                  Estado Físico en Entrega <span className="text-[#FB7185]" aria-hidden="true">*</span>
+                <label htmlFor="estadoFisico" className="block text-[13px] font-medium text-[#0F172A] mb-1.5">
+                  Estado Físico en Entrega <span className="text-[#DC2626]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="estadoFisico"
@@ -369,7 +369,7 @@ export default function NuevoBienPage() {
                   value={formData.estadoFisico}
                   onChange={handleChange}
                   required
-                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
                 >
                   <option value="EXCELENTE">Excelente (Nuevo o impecable)</option>
                   <option value="BUENO">Bueno (Uso normal funcional)</option>
@@ -380,7 +380,7 @@ export default function NuevoBienPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label htmlFor="descripcion" className="block text-[13px] font-medium text-white mb-1.5">
+                <label htmlFor="descripcion" className="block text-[13px] font-medium text-[#0F172A] mb-1.5">
                   Descripción Complementaria u Observaciones
                 </label>
                 <textarea
@@ -390,7 +390,7 @@ export default function NuevoBienPage() {
                   placeholder="Detalles de accesorios incluidos, estuches, cables o notas de entrega..."
                   value={formData.descripcion}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 bg-[#000000] border border-white/[0.12] rounded-[10px] text-[13px] text-white placeholder-[#999999] focus-visible:outline-none focus-visible:border-[#0099FF]"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus-visible:outline-none focus-visible:border-[#1D4ED8]"
                 />
               </div>
             </div>
@@ -476,18 +476,18 @@ export default function NuevoBienPage() {
           title="Activo Registrado Exitosamente"
         >
           <div className="text-center py-4 space-y-5">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#1F1F1F] text-[#22C55E] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#F1F5F9] text-[#059669] flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
             </div>
 
             <div>
-              <p className="text-xs text-[#999999]">Placa institucional única asignada</p>
-              <h3 className="text-2xl font-mono font-bold text-white mt-1">
+              <p className="text-xs text-[#64748B]">Placa institucional única asignada</p>
+              <h3 className="text-2xl font-mono font-bold text-[#0F172A] mt-1">
                 {successData.placa}
               </h3>
             </div>
 
-            <p className="text-xs text-[#999999] max-w-sm mx-auto leading-relaxed">
+            <p className="text-xs text-[#64748B] max-w-sm mx-auto leading-relaxed">
               El bien ha quedado incorporado en el inventario oficial. Ya puede imprimir la etiqueta térmica con código QR para su fijación física.
             </p>
 
